@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SI Event Hubs · Alex Grinshpoon</title>
+  <meta name="description" content="SI Event Hubs: one home on Sports Illustrated for each big event, from March Madness to the NFL Draft. A working phone prototype.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/si-hub/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="SI Event Hubs · Alex Grinshpoon">
+  <meta property="og:description" content="SI Event Hubs: one home on Sports Illustrated for each big event, from March Madness to the NFL Draft. A working phone prototype.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/si-hub/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SI Event Hubs · Alex Grinshpoon">
+  <meta name="twitter:description" content="SI Event Hubs: one home on Sports Illustrated for each big event, from March Madness to the NFL Draft. A working phone prototype.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <script src="../../ringer.js"></script>
+  <style>
+    /* SI Event Hubs page components, page-scoped (see _intake/builds/si-hub/BUILD.md): a 390 x 844 phone that runs
+       the real prototype (prototype/) in iframes, a finger that drives it, and an icon-only pause per piece. */
+    .hb-meta { margin: 0; font-size: 16px; line-height: 1.4; color: var(--ink-3); }
+    .hb-phone[data-phone="hero"] { --pw: min(calc(80vh * 390 / 844), 440px, calc(100vw - 64px)); }
+    .case-hero .hb-stage { margin-top: 8px; }
+    .hb-stage { display: flex; align-items: center; justify-content: center; gap: clamp(32px, 6vw, 112px); margin-top: 36px; }
+
+    /* phone: iPhone-class, 390 x 844 points; a 47 pt status bar, then the browser viewport (390 x 797) */
+    .hb-phone { --pw: min(calc(86vh * 390 / 844), 440px, calc(100vw - 64px)); position: relative; flex: none; width: calc(var(--pw) + 20px); padding: 10px; margin: 0;
+      border-radius: calc(var(--pw) * .125 + 10px); background: #141414;
+      box-shadow: 0 0 0 1px #000, inset 0 0 0 1.5px #3a3b3f, 0 30px 60px -28px rgb(17 18 20 / .5); }
+    .hb-vp { position: relative; width: var(--pw); aspect-ratio: 390 / 844; border-radius: calc(var(--pw) * .125); overflow: hidden; isolation: isolate; background: #0f0f10; }
+    .hb-status { position: absolute; inset: 0 0 auto; z-index: 3; height: calc(var(--pw) * 47 / 390); display: flex; align-items: center; justify-content: space-between;
+      padding: 0 calc(var(--pw) * .085) 0 calc(var(--pw) * .11); background: #0f0f10; color: #fff; font: 600 calc(var(--pw) * .042)/1 -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.01em; }
+    .hb-status svg { height: calc(var(--pw) * .03); width: auto; fill: currentColor; }
+    .hb-status span:last-child { display: flex; gap: calc(var(--pw) * .014); align-items: center; }
+    .hb-island { position: absolute; z-index: 9; left: 50%; top: calc(var(--pw) * .028); width: calc(var(--pw) * .323); aspect-ratio: 126 / 37; translate: -50% 0; border-radius: 999px; background: #000; pointer-events: none; }
+    .hb-home { position: absolute; z-index: 9; left: 50%; bottom: calc(var(--pw) * .02); width: 34%; height: calc(var(--pw) * .013); translate: -50% 0; border-radius: 999px; background: rgb(17 18 20 / .55); pointer-events: none; }
+    .hb-key { position: absolute; width: 3px; border-radius: 2px; background: #2a2a2a; }
+    .hb-screen { position: absolute; inset: calc(var(--pw) * 47 / 390) 0 0; overflow: hidden; background: #fff; }
+    .hb-screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .hb-layer { position: absolute; inset: 0; z-index: 1; overflow: hidden; opacity: 0; transition: opacity .35s ease; background: #fff; }
+    .hb-layer.is-ready { opacity: 1; }
+    .hb-layer.is-off { visibility: hidden; }
+    .hb-layer iframe { position: absolute; left: 0; top: 0; width: 390px; height: 797px; border: 0; transform-origin: 0 0; transform: scale(var(--s, 1)); }
+    .hb-dim { position: absolute; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; }
+    .hb-finger { position: absolute; z-index: 6; left: 0; top: 0; width: calc(var(--pw) * .12); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: rgb(255 255 255 / .55); box-shadow: 0 0 0 1.5px rgb(17 18 20 / .35), 0 2px 10px rgb(0 0 0 / .3); }
+    .hb-tap { position: absolute; z-index: 5; width: calc(var(--pw) * .2); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle, rgb(128 128 128 / .5) 0 38%, rgb(128 128 128 / .18) 39% 100%); }
+    /* the shield keeps the page scrolling past a playing phone; a click on it hands the phone to the visitor */
+    .hb-shield { position: absolute; inset: 0; z-index: 7; width: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; }
+    .hb-shield:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+    .is-driving:not(.is-left) .hb-shield { display: none; }
+
+    /* icon-only pause / play under a piece */
+    .hb-ctrl { display: flex; justify-content: center; margin-top: 18px; }
+    .hb-pause { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--chip); color: var(--ink); cursor: pointer; transition: background .2s; }
+    .hb-pause:hover { background: var(--chip-hover); }
+    .hb-pause:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .hb-pause svg { width: 16px; height: 16px; }
+    .hb-pause .i-play, .is-paused .hb-pause .i-pause { display: none; }
+    .is-paused .hb-pause .i-play { display: block; }
+
+    @media (max-width: 900px) {
+      .hb-stage { flex-direction: column; gap: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hb-finger, .hb-tap, .hb-ctrl { display: none; }
+      .hb-layer { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home"><span class="logo__dot" aria-hidden="true"></span>Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../about.html">About</a>
+        <a class="nav__cta" href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed" data-piece>
+      <div class="case-hero__intro">
+        <h1 class="case-title">SI Event Hubs</h1>
+        <p class="hb-meta">Sports Illustrated · Product design · Concept</p>
+      </div>
+      <div class="hb-stage">
+        <figure class="hb-phone" data-phone="hero" aria-label="SI Event Hubs on a phone: a story opens from the NCAA Tournament hub and leads back to it.">
+          <span class="hb-key" style="left:-3px;top:18%;height:5%" aria-hidden="true"></span>
+          <span class="hb-key" style="left:-3px;top:26%;height:8%" aria-hidden="true"></span>
+          <span class="hb-key" style="right:-3px;top:24%;height:12%" aria-hidden="true"></span>
+          <div class="hb-vp">
+            <div class="hb-status" aria-hidden="true"><span>8:12</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6"/><rect x="24" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div>
+            <div class="hb-screen">
+              <img src="../../assets/img/si-hub-p-ncaa-live-e0a90d-780.webp" srcset="../../assets/img/si-hub-p-ncaa-live-e0a90d-780.webp 780w" sizes="440px" width="780" height="1594" fetchpriority="high"
+                alt="The NCAA Tournament hub on a phone, on game night: the SI bar, the hub bar with its tabs, a live score rail, then the top story.">
+              <div class="hb-layer" data-src="prototype/hub.html?h=ncaa&amp;state=live"><iframe title="The NCAA Tournament hub" tabindex="-1"></iframe></div>
+              <div class="hb-dim"></div>
+              <div class="hb-layer" data-src="prototype/article.html?h=ncaa&amp;state=live"><iframe title="A story in the NCAA Tournament hub" tabindex="-1"></iframe></div>
+              <span class="hb-tap"></span><span class="hb-finger"></span>
+              <button class="hb-shield" type="button" aria-label="Use the prototype"></button>
+            </div>
+            <div class="hb-island" aria-hidden="true"></div>
+            <div class="hb-home" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+      <div class="hb-ctrl"><button class="hb-pause" type="button" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1" data-piece>
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">One page, any event</h2>
+        <p class="chapter__text">Every big event gets its own home, and an audience SI can sell.</p>
+      </div>
+      <div class="hb-stage">
+        <figure class="hb-phone" data-phone="ncaa" aria-label="The NCAA Tournament hub scrolling: the tip-off countdown and SI’s pick, top stories, betting odds.">
+          <span class="hb-key" style="left:-3px;top:18%;height:5%" aria-hidden="true"></span>
+          <span class="hb-key" style="left:-3px;top:26%;height:8%" aria-hidden="true"></span>
+          <span class="hb-key" style="right:-3px;top:24%;height:12%" aria-hidden="true"></span>
+          <div class="hb-vp">
+            <div class="hb-status" aria-hidden="true"><span>4:01</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6"/><rect x="24" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div>
+            <div class="hb-screen">
+              <img src="../../assets/img/si-hub-p-ncaa-pregame-ad6dbe-780.webp" srcset="../../assets/img/si-hub-p-ncaa-pregame-ad6dbe-780.webp 780w" sizes="440px" width="780" height="1594" loading="lazy" decoding="async"
+                alt="The NCAA Tournament hub before tip-off: a countdown to the game and SI’s pick, then the top story.">
+              <div class="hb-layer" data-src="prototype/hub.html?h=ncaa&amp;state=pregame"><iframe title="The NCAA Tournament hub" tabindex="-1"></iframe></div>
+              <span class="hb-tap"></span><span class="hb-finger"></span>
+              <button class="hb-shield" type="button" aria-label="Use the prototype"></button>
+            </div>
+            <div class="hb-island" aria-hidden="true"></div>
+            <div class="hb-home" aria-hidden="true"></div>
+          </div>
+        </figure>
+        <figure class="hb-phone" data-phone="nfl" aria-label="The NFL Draft hub scrolling: the countdown and mock draft, top stories, draft news.">
+          <span class="hb-key" style="left:-3px;top:18%;height:5%" aria-hidden="true"></span>
+          <span class="hb-key" style="left:-3px;top:26%;height:8%" aria-hidden="true"></span>
+          <span class="hb-key" style="right:-3px;top:24%;height:12%" aria-hidden="true"></span>
+          <div class="hb-vp">
+            <div class="hb-status" aria-hidden="true"><span>12:00</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6"/><rect x="24" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div>
+            <div class="hb-screen">
+              <img src="../../assets/img/si-hub-p-nfl-predraft-32d292-780.webp" srcset="../../assets/img/si-hub-p-nfl-predraft-32d292-780.webp 780w" sizes="440px" width="780" height="1594" loading="lazy" decoding="async"
+                alt="The NFL Draft hub: a countdown to Round 1, a sample mock draft and the Round 1 order.">
+              <div class="hb-layer" data-src="prototype/hub.html?h=nfl&amp;state=predraft"><iframe title="The NFL Draft hub" tabindex="-1"></iframe></div>
+              <span class="hb-tap"></span><span class="hb-finger"></span>
+              <button class="hb-shield" type="button" aria-label="Use the prototype"></button>
+            </div>
+            <div class="hb-island" aria-hidden="true"></div>
+            <div class="hb-home" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+      <div class="hb-ctrl"><button class="hb-pause" type="button" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2" data-piece>
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">Live on draft night</h2>
+        <p class="chapter__text">The clock runs out, the pick lands, the next team is up.</p>
+      </div>
+      <div class="hb-stage">
+        <figure class="hb-phone" data-phone="draft" aria-label="The NFL Draft hub on draft night: the pick clock counts down, the pick is announced and joins the list, and the next team goes on the clock.">
+          <span class="hb-key" style="left:-3px;top:18%;height:5%" aria-hidden="true"></span>
+          <span class="hb-key" style="left:-3px;top:26%;height:8%" aria-hidden="true"></span>
+          <span class="hb-key" style="right:-3px;top:24%;height:12%" aria-hidden="true"></span>
+          <div class="hb-vp">
+            <div class="hb-status" aria-hidden="true"><span>8:41</span><span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="16" height="8" rx="1.6"/><rect x="24" y="4" width="1.6" height="4" rx=".8" opacity=".45"/></svg></span></div>
+            <div class="hb-screen">
+              <img src="../../assets/img/si-hub-p-nfl-draftnight-e1dcb1-780.webp" srcset="../../assets/img/si-hub-p-nfl-draftnight-e1dcb1-780.webp 780w" sizes="440px" width="780" height="1594" loading="lazy" decoding="async"
+                alt="The NFL Draft hub on draft night: a Round 1 tracker with the Seahawks on the clock and the last pick, then the lead story.">
+              <div class="hb-layer" data-src="prototype/hub.html?h=nfl&amp;state=draftnight&amp;clock=6"><iframe title="The NFL Draft hub on draft night" tabindex="-1"></iframe></div>
+              <button class="hb-shield" type="button" aria-label="Use the prototype"></button>
+            </div>
+            <div class="hb-island" aria-hidden="true"></div>
+            <div class="hb-home" aria-hidden="true"></div>
+          </div>
+        </figure>
+      </div>
+      <div class="hb-ctrl"><button class="hb-pause" type="button" aria-label="Pause"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></div>
+    </section>
+
+    <div class="wrap next-wrap">
+      <a class="next-card" href="../arena-brands/">
+        <img srcset="../../assets/img/arena-brands-next-b99438-1756.webp 1756w" sizes="(min-width: 1600px) 1536px, 96vw" src="../../assets/img/arena-brands-next-b99438-1756.webp" width="1756" height="1096" alt="" loading="lazy" decoding="async">
+        <div class="scrim" aria-hidden="true"></div>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Arena Group Brands</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </main>
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+  <script>
+    (() => {
+      const RM = matchMedia("(prefers-reduced-motion: reduce)"), TOUCH = matchMedia("(max-width: 900px), (pointer: coarse)");
+      const EASE = "cubic-bezier(.2,.7,.1,1)", W = 390;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+      /* Prep each prototype page as it loads: hide the prototype's reviewer pill and scrollbars, and set the article's
+         filler copy as light grey word bars (filler, not content). Runs again on every navigation inside a phone. */
+      const CSS = ".sim{display:none!important}html{scrollbar-width:none}::-webkit-scrollbar{display:none}" +
+        ".hb-g{background:#ebebe7;color:transparent!important;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}";
+      function prep(f) {
+        try {
+          const d = f.contentDocument; if (!d || d.querySelector("style[data-hb]")) return;
+          const s = d.createElement("style"); s.dataset.hb = ""; s.textContent = CSS; d.head.append(s);
+          d.querySelectorAll(".article__body > p").forEach((p) => { p.innerHTML = p.textContent.trim().split(/\s+/).map((w) => `<span class="hb-g">${w}</span>`).join(" "); });
+        } catch (e) {}
+      }
+
+      /* One phone: its layers (an iframe each) and a finger that drives them. */
+      function Phone(fig) {
+        const screen = fig.querySelector(".hb-screen"), layers = [...fig.querySelectorAll(".hb-layer")];
+        const finger = fig.querySelector(".hb-finger"), tap = fig.querySelector(".hb-tap");
+        const scale = () => screen.clientWidth / W;
+        const fit = () => fig.style.setProperty("--s", scale());
+        fit(); addEventListener("resize", fit);
+        let loaded;
+        const load = () => loaded || (loaded = Promise.all(layers.map((l) => new Promise((res) => {
+          const f = l.querySelector("iframe");
+          f.addEventListener("load", () => { if (f.getAttribute("src") === "about:blank") return; prep(f); l.classList.add("is-ready"); res(); });
+          f.src = l.dataset.src;
+        }))));
+        const win = (l) => l.querySelector("iframe").contentWindow;
+        const doc = (l) => l.querySelector("iframe").contentDocument;
+        const at = (l, sel, fx = .5, fy = .5) => { const e = doc(l)?.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(), s = scale(); return [(r.left + r.width * fx) * s, (r.top + r.height * fy) * s]; };
+        const anims = [];
+        const run = (el, kf, o) => { const a = el.animate(kf, { fill: "forwards", easing: EASE, ...o }); anims.push(a); return Promise.race([a.finished.catch(() => {}), sleep(o.duration + 150)]); };
+        const pos = (p) => ({ left: p[0] + "px", top: p[1] + "px" });
+        let fp = [0, 0];
+        const show = (p) => { fp = p; Object.assign(finger.style, pos(p)); return run(finger, [{ opacity: 0, transform: "scale(1.3)" }, { opacity: 1, transform: "none" }], { duration: 260 }); };
+        const move = (p, d = 650) => { const a = run(finger, [{ ...pos(fp), opacity: 1 }, { ...pos(p), opacity: 1 }], { duration: d }); fp = p; return a; };
+        const hide = () => run(finger, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
+        const press = async () => { Object.assign(tap.style, pos(fp)); run(finger, [{ transform: "scale(1)" }, { transform: "scale(.82)" }, { transform: "scale(1)" }], { duration: 300 }); await run(tap, [{ opacity: .95, transform: "scale(.4)" }, { opacity: 0, transform: "scale(1.5)" }], { duration: 380 }); };
+        const scrollTo = (l, y, d) => new Promise((res) => { const w = win(l), y0 = w.scrollY, t0 = performance.now();
+          const step = (t) => { const k = Math.min(1, (t - t0) / d); w.scrollTo(0, y0 + (y - y0) * ease(k)); k < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); });
+        // a swipe: the finger drags while the page scrolls to y, with momentum after the finger lifts
+        const swipe = async (l, y) => {
+          const h = screen.clientHeight, x = screen.clientWidth * .62, up = y > win(l).scrollY;
+          const a = [x, h * (up ? .78 : .3)], b = [x, h * (up ? .38 : .72)];
+          await show(a);
+          const sc = scrollTo(l, y, 1000);
+          await run(finger, [{ ...pos(a), opacity: 1 }, { ...pos(b), opacity: 1 }], { duration: 420, easing: "cubic-bezier(.4,0,.6,1)" }); fp = b;
+          hide(); await sc;
+        };
+        const reset = () => { anims.splice(0).forEach((a) => a.cancel()); };
+        return { fig, screen, layers, load, win, doc, at, run, show, move, hide, press, swipe, scrollTo, reset };
+      }
+
+      /* A piece: one or more phones, a demo loop, the pause button. The demo plays only while on screen. A click on a
+         phone (desktop) hands it to the visitor; leaving it lets the page scroll again. Pause stops; play restarts. */
+      function Piece(root, phones, loop, opts = {}) {
+        const btn = root.querySelector(".hb-pause");
+        let token = 0, visible = false, paused = false, driving = false;
+        const ok = (t) => t === token && visible && !paused && !driving;
+        const stop = () => { token++; phones.forEach((p) => p.reset()); };
+        const start = async () => { const t = ++token; phones.forEach((p) => p.reset()); if (RM.matches) return; await Promise.all(phones.map((p) => p.load())); while (ok(t)) { await loop(t, ok); if (ok(t)) phones.forEach((p) => p.reset()); } };
+        const setPaused = (v) => { paused = v; root.classList.toggle("is-paused", v); btn?.setAttribute("aria-label", v ? "Play" : "Pause"); };
+        btn?.addEventListener("click", () => {
+          if (paused || driving) { driving = false; phones.forEach((p) => p.fig.classList.remove("is-driving", "is-left")); setPaused(false); opts.onPlay?.(); if (visible) start(); }
+          else { setPaused(true); stop(); opts.onPause?.(); }
+        });
+        phones.forEach((p) => {
+          const shield = p.fig.querySelector(".hb-shield");
+          shield.addEventListener("click", () => {
+            if (TOUCH.matches) return; // on touch screens the phone stays a picture, so the page never traps a scroll
+            if (driving) { p.fig.classList.remove("is-left"); return; }
+            driving = true; setPaused(true); stop(); opts.onDrive?.(p); p.load(); p.fig.classList.add("is-driving");
+          });
+          p.fig.addEventListener("mouseleave", () => { if (p.fig.classList.contains("is-driving")) p.fig.classList.add("is-left"); });
+          // live pages load ahead of time only when motion is allowed; with reduced motion a phone stays a still until clicked
+          if (!RM.matches) new IntersectionObserver(([e]) => { if (e.isIntersecting) p.load(); }, { rootMargin: "600px 0px" }).observe(p.fig);
+        });
+        new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was && !paused && !driving) start(); if (!visible) stop(); }, { threshold: .35 }).observe(phones[0].fig);
+      }
+
+      /* ---- hero: the hub → tap the top story → the story pushes in → one swipe to "More from NCAA Tournament" → tap Home
+         in the hub bar → the hub page loads (a short cross-fade). ---- */
+      const heroFig = document.querySelector('[data-phone="hero"]');
+      if (heroFig) {
+        const ph = Phone(heroFig), [A, B] = ph.layers, dim = heroFig.querySelector(".hb-dim");
+        const place = () => { A.style.transform = "none"; B.style.transform = "translateX(100%)"; B.style.zIndex = ""; dim.style.opacity = 0; A.classList.remove("is-off"); B.classList.remove("is-off"); };
+        place();
+        Piece(heroFig.closest("[data-piece]"), [ph], async (t, ok) => {
+          place(); ph.win(A).scrollTo(0, 0); ph.win(B).scrollTo(0, 0);
+          await sleep(2400); if (!ok(t)) return;
+          const top = ph.at(A, ".tile--top", .4, .62); if (!top) return sleep(1000);
+          await ph.show([ph.screen.clientWidth * .72, ph.screen.clientHeight * .9]); await ph.move(top, 700); if (!ok(t)) return;
+          await ph.press(); ph.hide();
+          ph.run(A, [{ transform: "none" }, { transform: "translateX(-28%)" }], { duration: 460 });
+          ph.run(dim, [{ opacity: 0 }, { opacity: .25 }], { duration: 460 });
+          await ph.run(B, [{ transform: "translateX(100%)" }, { transform: "none" }], { duration: 460 }); if (!ok(t)) return;
+          await sleep(1200); if (!ok(t)) return;
+          const mod = ph.doc(B).querySelector(".in-article"); if (!mod) return;
+          await ph.swipe(B, mod.getBoundingClientRect().top + ph.win(B).scrollY - 120); if (!ok(t)) return;
+          await sleep(2400); if (!ok(t)) return;
+          const home = ph.at(B, ".hubbar__tab"); if (!home) return;
+          await ph.show([ph.screen.clientWidth * .6, ph.screen.clientHeight * .45]); await ph.move(home, 650); if (!ok(t)) return;
+          await ph.press(); ph.hide();
+          // Home is a link, not Back: the hub page loads, as a short cross-fade over the story
+          ph.reset(); A.style.transform = "none"; dim.style.opacity = 0; B.style.transform = "none"; B.style.zIndex = 3;
+          await ph.run(B, [{ opacity: 1 }, { opacity: 0 }], { duration: 380 });
+          ph.reset(); B.style.transform = "translateX(100%)"; B.style.zIndex = "";
+          await sleep(1400);
+        }, {
+          onDrive: () => { const onStory = B.style.zIndex === "3" || new DOMMatrix(getComputedStyle(B).transform).m41 < 1; ph.reset();
+            (onStory ? A : B).classList.add("is-off"); (onStory ? B : A).style.transform = "none"; dim.style.opacity = 0; },
+          onPlay: () => { A.querySelector("iframe").src = A.dataset.src; B.querySelector("iframe").src = B.dataset.src; place(); },
+        });
+      }
+
+      /* ---- one page, any event: both hubs scroll side by side, stopping on their top stories and first content band,
+         then flick back to the top. ---- */
+      const nFig = document.querySelector('[data-phone="ncaa"]'), fFig = document.querySelector('[data-phone="nfl"]');
+      if (nFig && fFig) {
+        const phones = [Phone(nFig), Phone(fFig)];
+        const stops = (p) => { const d = p.doc(p.layers[0]); if (!d) return []; return [...d.querySelectorAll("#main > :not(h1)")].filter((e) => !e.classList.contains("ad-band")).slice(1, 3); };
+        Piece(nFig.closest("[data-piece]"), phones, async (t, ok) => {
+          phones.forEach((p) => p.win(p.layers[0]).scrollTo(0, 0));
+          await sleep(2000); if (!ok(t)) return;
+          const s = phones.map(stops);
+          for (let i = 0; i < 2; i++) {
+            await Promise.all(phones.map((p, k) => s[k][i] && p.swipe(p.layers[0], s[k][i].getBoundingClientRect().top + p.win(p.layers[0]).scrollY - 110))); if (!ok(t)) return;
+            await sleep(1800); if (!ok(t)) return;
+          }
+          await Promise.all(phones.map((p) => p.swipe(p.layers[0], 0))); if (!ok(t)) return;
+          await sleep(1200);
+        });
+      }
+
+      /* ---- draft night: the prototype runs on its own (a 6-second pick clock) and reloads after the last queued pick.
+         Pause swaps the live page for its still; play brings it back. ---- */
+      const dFig = document.querySelector('[data-phone="draft"]');
+      if (dFig) {
+        const ph = Phone(dFig), L = ph.layers[0], f = L.querySelector("iframe");
+        Piece(dFig.closest("[data-piece]"), [ph], async (t, ok) => {
+          for (let k = 0; k < 40 && ok(t); k++) await sleep(1000);
+          if (!ok(t)) return;
+          await ph.run(L, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 }); f.src = L.dataset.src; await sleep(500);
+        }, {
+          onPause: () => { L.classList.remove("is-ready"); f.src = "about:blank"; },
+          onPlay: () => { f.src = L.dataset.src; },
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

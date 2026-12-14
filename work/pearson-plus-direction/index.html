@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pearson+ visual direction · Alex Grinshpoon</title>
+  <meta name="description" content="How the look of Pearson+ was found: one brief tested as four complete style concepts, compared side by side on type, color, and the same product screen.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/pearson-plus-direction/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Pearson+ visual direction · Alex Grinshpoon">
+  <meta property="og:description" content="How the look of Pearson+ was found: one brief tested as four complete style concepts, compared side by side on type, color, and the same product screen.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/pearson-plus-direction/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pearson+ visual direction · Alex Grinshpoon">
+  <meta name="twitter:description" content="How the look of Pearson+ was found: one brief tested as four complete style concepts, compared side by side on type, color, and the same product screen.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <link rel="stylesheet" href="../../assets/cards.css">
+  <link rel="stylesheet" href="../../assets/notes.css">
+  <script src="../../ringer.js"></script>
+  <script src="../../assets/cards.js" defer></script>
+  <script src="../../assets/notes.js" defer></script>
+  <style>
+    /* loop component: page-scoped for now (engine, browser and phone frames, concept tabs, compare slider);
+       belongs in ringer.css later, merged with the other projects' loop CSS (see _intake/builds/pearson-plus-direction/BUILD.md) */
+    /* ---- loop component (same as the other motion pieces; proposed for ringer.css) ---- */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 9;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop figcaption { z-index: 9; }
+    .loop :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    /* ---- the visible cause: an arrow cursor (mouse) or a finger dot (touch, narrow cards) ---- */
+    .pt { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; opacity: 0; will-change: transform, opacity; }
+    .pt svg { display: block; width: 22px; height: auto; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); transform-origin: 2px 2px; transition: transform .1s; }
+    .pt__dot { display: none; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+      background: rgb(17 18 20 / .28); box-shadow: 0 0 0 2px rgb(255 255 255 / .9), 0 2px 10px rgb(0 0 0 / .3); transition: transform .1s, background .1s; }
+    .pt.is-down svg { transform: scale(.84); }
+    .pt.is-down .pt__dot { transform: scale(.82); background: rgb(17 18 20 / .42); }
+    .pt--touch svg { display: none; }
+    .pt--touch .pt__dot { display: block; }
+
+    /* ---- hotspot hint: a click outside the real controls flashes them, as in a Figma prototype ---- */
+    .hs { transition: box-shadow .25s, background-color .25s; }
+    .is-hint .hs { box-shadow: 0 0 0 2px #0d99ff, 0 0 0 6px rgb(13 153 255 / .22); background-color: rgb(13 153 255 / .12); }
+
+    /* ---- browser: a 2020 Safari window (Big Sur), viewport 1440 x 900 ---- */
+    .br { container-type: inline-size; position: relative; border-radius: 10px; overflow: hidden; background: #fff;
+      box-shadow: 0 0 0 1px rgb(17 18 20 / .16), 0 30px 60px -28px rgb(17 18 20 / .5); }
+    .br__bar { display: flex; align-items: center; gap: 1.2cqw; height: 3.6cqw; padding: 0 1.4cqw; background: linear-gradient(#f6f6f6, #ececec); border-bottom: 1px solid #d6d6d6; }
+    .br__lights { display: flex; gap: .55cqw; }
+    .br__lights i { width: .85cqw; aspect-ratio: 1; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .12); }
+    .br__lights i:nth-child(2) { background: #febc2e; }
+    .br__lights i:nth-child(3) { background: #28c840; }
+    .br__bar svg { width: 1.25cqw; height: 1.25cqw; flex: none; fill: none; stroke: #8a8a8e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .br__addr { flex: 0 1 38%; height: 2.1cqw; margin: 0 auto; border-radius: .55cqw; background: #e3e3e5; display: grid; place-items: center; }
+    .br__addr svg { width: .9cqw; height: .9cqw; stroke: #6e6e73; }
+    .br__vp { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; background: #fff; }
+
+    /* ---- phone: a 2020 iPhone (12 mini proportions: 375 x 812 points, notch, flat sides, side buttons) ---- */
+    /* .ph is the size container; the body inside it can then use cqw of the phone itself */
+    .ph { container-type: inline-size; position: relative; }
+    .ph__body { aspect-ratio: 411 / 848; border-radius: 13.6cqw; background: #1d1d1f; padding: 4.38cqw;
+      box-shadow: inset 0 0 0 .55cqw #3a3a3c, inset 0 0 0 .8cqw #0b0b0c, 0 30px 60px -26px rgb(17 18 20 / .55); }
+    .ph__btn { position: absolute; width: .9cqw; border-radius: .4cqw; background: #2c2c2e; }
+    .ph__btn--mute { left: -.7cqw; top: 17%; height: 4.2%; }
+    .ph__btn--up { left: -.7cqw; top: 25%; height: 7.4%; }
+    .ph__btn--down { left: -.7cqw; top: 34%; height: 7.4%; }
+    .ph__btn--side { right: -.7cqw; top: 27%; height: 11.5%; }
+    .ph__screen { position: relative; height: 100%; border-radius: 10.2cqw; overflow: hidden; background: #fff; isolation: isolate; }
+    .ph__notch { position: absolute; z-index: 6; left: 50%; top: 0; width: 49%; height: 3.6%; translate: -50% 0; background: #0b0b0c;
+      border-radius: 0 0 5.2cqw 5.2cqw; pointer-events: none; }
+    .ph__status { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: 5.42%; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6.2cqw 0 9.5cqw; background: #fff; color: #000; font: 600 3.9cqw/1 -apple-system, "SF Pro Text", system-ui, sans-serif; letter-spacing: -.01em; pointer-events: none; }
+    .ph__status svg { height: 2.6cqw; width: auto; fill: #000; }
+    .ph__status span:last-child { display: flex; gap: 1cqw; align-items: center; }
+    .ph__vp { position: absolute; left: 0; right: 0; top: 5.42%; bottom: 0; overflow: hidden; }
+    .ph__home { position: absolute; z-index: 6; left: 50%; bottom: .9%; width: 36%; height: .62%; translate: -50% 0; border-radius: 99px; background: rgb(0 0 0 / .85); pointer-events: none; }
+
+    /* ---- screens: a small first-frame poster until the full image is decoded ---- */
+    .sc { position: absolute; inset: 0; visibility: hidden; }
+    .sc.is-on { visibility: visible; }
+    .sc img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
+    .sc .sc__full { visibility: hidden; }
+    .sc.is-ready .sc__full { visibility: inherit; }
+    .sc.is-ready .sc__poster { visibility: hidden; }
+
+
+    /* ---- the same home page, four concepts: one browser, concept tabs under it ---- */
+    .ct .loop__stage { display: grid; justify-items: center; gap: 14px; padding: 20px 28px 56px; background: var(--soft); }
+    .ct .br { width: min(100%, max(1000px, calc((100vh - 220px) / .661)), 1280px); }
+    .ct__tabs { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+    .ct__tab { display: grid; gap: 3px; justify-items: start; min-width: 172px; padding: 10px 16px 11px; border: 0; border-radius: 12px;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .55); font: inherit; transition: transform .12s, color .2s, background-color .2s, box-shadow .25s; }
+    .ct__tab small { display: flex; align-items: center; gap: 6px; font: 700 11px/1.3 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; }
+    .ct__tab b { font: 700 19px/1.15 var(--f-display); font-stretch: var(--d-stretch); letter-spacing: -.02em; }
+    .ct__tab:hover { color: rgb(17 18 20 / .8); background-color: var(--chip-hover); }
+    .ct__tab[aria-selected="true"] { color: #fff; background-color: var(--ink); }
+    .ct__tab.is-press { transform: scale(.96); }
+    .ct__flag { padding: 1px 7px; border-radius: 99px; background: var(--accent); color: #fff; font: 700 10px/1.5 var(--f-ui); letter-spacing: .04em; }
+    .ct__line { margin: 0; min-height: 1.4em; max-width: 84ch; font: 500 15px/1.4 var(--f-ui); color: var(--ink-3); text-align: center; }
+    @container (max-width: 640px) {
+      .ct .loop__stage { padding: 14px 10px 64px; gap: 12px; }
+      .ct .br { width: 100%; border-radius: 6px; }
+      .ct__tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .ct__tab { min-width: 0; padding: 8px 10px 9px; }
+      .ct__tab b { font-size: 15px; }
+      .ct__line { font-size: 13px; min-height: 4.2em; }
+      .ct__flag-x { display: none; }
+    }
+
+
+    /* ---- two concepts in one phone: a divider that starts in the middle ---- */
+    .cmp .loop__stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 56px; padding: 3vh 32px 64px; background: var(--soft); }
+    .cmp .ph { width: calc(min(86vh, 900px) * 411 / 848); }
+    .cmp__lab { margin: 0; display: grid; gap: 6px; align-content: center; }
+    .cmp__lab--l { justify-self: end; justify-items: end; text-align: right; }
+    .cmp__lab small { font: 700 12px/1.2 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+    .cmp__lab b { font: 800 30px/1.05 var(--f-display); font-stretch: var(--d-stretch); letter-spacing: -.02em; color: var(--ink); }
+    .cmp__lab span { max-width: 22ch; font: 500 14px/1.45 var(--f-ui); color: var(--ink-3); }
+    .cmp__lab i { font-style: normal; font-size: 22px; line-height: 1; color: var(--ink-3); }
+    .cmp__pages { position: absolute; inset: 0; }
+    .cmp__a { z-index: 2; }
+    .ph__vp { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .cmp__div { position: absolute; z-index: 4; top: 0; bottom: 0; left: 50%; width: 48px; margin-left: -24px; cursor: ew-resize; touch-action: none; }
+    .cmp__div::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .16); }
+    .cmp__knob { position: absolute; left: 50%; top: 50%; width: 11.5cqw; height: 11.5cqw; min-width: 36px; min-height: 36px; translate: -50% -50%; border-radius: 50%;
+      background: #fff; color: #111214; box-shadow: 0 2px 12px rgb(0 0 0 / .3); display: grid; place-items: center; }
+    /* phone tap target: the knob gets a 44 px hit area (the 48 px wide divider already takes the drag) */
+    .cmp__knob::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); translate: -50% -50%; }
+    .cmp__knob svg { width: 58%; height: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    @container (max-width: 640px) {
+      .cmp .loop__stage { grid-template-columns: 1fr 1fr; grid-template-areas: "l r" "ph ph"; gap: 14px 12px; padding: 16px 12px 64px; }
+      .cmp__lab--l { grid-area: l; justify-self: start; justify-items: start; text-align: left; }
+      .cmp__lab--r { grid-area: r; justify-self: end; justify-items: end; text-align: right; }
+      .cmp__lab b { font-size: 20px; }
+      .cmp__lab span { display: none; }
+      .cmp .ph { grid-area: ph; justify-self: center; width: min(100%, 330px); }
+    }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* page: the two pieces may run wider than the text column, up to 1440 px (width: 100% because a size container in a grid with auto margins would otherwise shrink to 0) */
+    .case-stack .loop { width: 100%; max-width: 1440px; margin-inline: auto; }
+    /* notes cut (2026-12-04, "the work, not notes"): the facts box is one meta line */
+    .case-metaline { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--ink-3); }
+    /* Revision 1: on phones the four concept cards sit 2 x 2, so the work arrives sooner */
+    @media (max-width: 699px) {
+      .dir-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 28px; }
+      .dir-card { padding: 14px; gap: 8px; }
+      .dir-card__name { font-size: 22px; }
+      .dir-card__thesis { font-size: 14px; line-height: 1.4; }
+      .dir-card__meta { padding-top: 10px; gap: 8px; }
+      .dir-swatches { height: 24px; border-radius: 7px; }
+    }
+    /* Revision 1: on narrow cards the slider names sit on one row above the phone, arrow and name side by side */
+    @container (max-width: 640px) {
+      .cmp__lab { display: flex; align-items: center; gap: 6px; align-self: end; }
+    }
+    /* tap-pad (touch-fix-hotspots, 2026-12-04): an invisible hit area of at least 44x44 px around each small control.
+       The script below sets how far it reaches on each side; it stops halfway to a neighbour so no control takes another's tap. */
+    .ct__tab { position: relative; }
+    .ct__tab::before { content: ""; position: absolute; left: calc(-1 * var(--tp-l, 0px)); right: calc(-1 * var(--tp-r, 0px)); top: calc(-1 * var(--tp-t, 0px)); bottom: calc(-1 * var(--tp-b, 0px)); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <div class="case-hero__intro">
+        <h1 class="case-title">Finding the look of Pearson+</h1>
+        <p class="case-lede">I wrote the brief, directed four style concepts and took them to the executives. Their pick, Dark, set the look of the product and its marketing.</p>
+        <p class="case-metaline">Pearson · 2021 · Creative direction</p>
+      </div>
+      <figure class="case-hero__media">
+        <div class="dir-quad">
+          <img src="../../assets/img/ppdir-c2-home-1000.jpg" srcset="../../assets/img/ppdir-c2-home-1000.jpg 1000w, ../../assets/img/ppdir-c2-home-2000.jpg 2000w" sizes="(min-width: 1600px) 1536px, 96vw" alt="Concept 2, Rejuvenate: home screen with a yellow featured-course card" width="1000" height="563" fetchpriority="high">
+          <img src="../../assets/img/ppdir-c3-home-1000.jpg" srcset="../../assets/img/ppdir-c3-home-1000.jpg 1000w, ../../assets/img/ppdir-c3-home-2000.jpg 2000w" sizes="(min-width: 1360px) 640px, 48vw" alt="Concept 3, Contrast: home screen with an electric purple featured-course card on yellow" width="1000" height="563">
+          <img src="../../assets/img/ppdir-c5-home-1000.jpg" srcset="../../assets/img/ppdir-c5-home-1000.jpg 1000w, ../../assets/img/ppdir-c5-home-2000.jpg 2000w" sizes="(min-width: 1360px) 640px, 48vw" alt="Concept 5, Cool tones: navy course banner and pink and lime promo tiles" width="1000" height="563">
+          <img src="../../assets/img/ppdir-c6-home-1000.jpg" srcset="../../assets/img/ppdir-c6-home-1000.jpg 1000w, ../../assets/img/ppdir-c6-home-2000.jpg 2000w" sizes="(min-width: 1360px) 640px, 48vw" alt="Concept 6, Dark: deep navy home screen with a glowing coral and teal arc" width="1000" height="563">
+        </div>
+      </figure>
+    </header>
+
+    <div class="wrap">
+      <ul class="dir-cards" aria-label="The four concepts at a glance">
+        <li class="dir-card">
+          <h2 class="dir-card__name display">Rejuvenate</h2>
+          <p class="dir-card__thesis">Pearson palette, bright accents.</p>
+          <div class="dir-card__meta">
+            <ul class="dir-swatches" aria-label="Palette sample">
+              <li style="--c:#000000"></li><li style="--c:#dfe1e0"></li><li style="--c:#ffbb1c"></li><li style="--c:#ff757a"></li><li style="--c:#12b2a6"></li><li style="--c:#9f007e"></li><li style="--c:#003058"></li>
+            </ul>
+          </div>
+        </li>
+        <li class="dir-card">
+          <h2 class="dir-card__name display">Contrast</h2>
+          <p class="dir-card__thesis">Bold, pushed to the extreme.</p>
+          <div class="dir-card__meta">
+            <ul class="dir-swatches" aria-label="Palette sample">
+              <li style="--c:#9200ff"></li><li style="--c:#5f00a6"></li><li style="--c:#2c3437"></li><li style="--c:#ffd900"></li><li style="--c:#71eef2"></li><li style="--c:#ff575e"></li><li style="--c:#2cd5b6"></li>
+            </ul>
+          </div>
+        </li>
+        <li class="dir-card">
+          <h2 class="dir-card__name display">Cool tones</h2>
+          <p class="dir-card__thesis">Cool hues, in tonal families.</p>
+          <div class="dir-card__meta">
+            <ul class="dir-swatches" aria-label="Palette sample">
+              <li style="--c:#13144d"></li><li style="--c:#134ef0"></li><li style="--c:#87ebe3"></li><li style="--c:#103d29"></li><li style="--c:#d1e14a"></li><li style="--c:#480161"></li><li style="--c:#da0095"></li><li style="--c:#ffb1b4"></li>
+            </ul>
+          </div>
+        </li>
+        <li class="dir-card dir-card--break">
+          <h2 class="dir-card__name display">Dark</h2>
+          <p class="dir-card__thesis">Deep navy, sunset gradients.</p>
+          <div class="dir-card__meta">
+            <ul class="dir-swatches" aria-label="Palette sample">
+              <li style="--c:#0e0728"></li><li style="--c:#302e5f"></li><li style="--c:#01cbb7"></li><li style="--c:#efa42f"></li><li style="--c:#f86144"></li><li style="--c:#fd0781"></li><li style="--c:#ae91ff"></li>
+            </ul>
+            <p class="dir-flag">Chosen direction</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <section class="chapter wrap" aria-labelledby="c-type">
+      <div class="chapter__head">
+        <h2 id="c-type" class="chapter__title display">Typography</h2>
+        <p class="chapter__text">Wide type reads as bold; Dark’s Basier stays out of the way.</p>
+      </div>
+      <div class="shots shots--2">
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c2-type-1000.jpg" srcset="../../assets/img/ppdir-c2-type-1000.jpg 1000w, ../../assets/img/ppdir-c2-type-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 2 type slide: Manrope specimen with alphabet, numerals, and a weight ladder" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c3-type-1000.jpg" srcset="../../assets/img/ppdir-c3-type-1000.jpg 1000w, ../../assets/img/ppdir-c3-type-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 3 type slide: Nista specimen on a teal panel, with an oversized black Go marking its key characteristics" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c5-type-1000.jpg" srcset="../../assets/img/ppdir-c5-type-1000.jpg 1000w, ../../assets/img/ppdir-c5-type-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 5 type slide: the word Silka set huge in navy on a pale aqua panel above a full character set" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c6-type-1000.jpg" srcset="../../assets/img/ppdir-c6-type-1000.jpg 1000w, ../../assets/img/ppdir-c6-type-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 6 type slide: the word Basier in coral above a navy character set" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c-color">
+      <div class="chapter__head">
+        <h2 id="c-color" class="chapter__title display">Color</h2>
+        <p class="chapter__text">Each palette set a personality.</p>
+      </div>
+      <div class="shots shots--2">
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c2-color-1000.jpg" srcset="../../assets/img/ppdir-c2-color-1000.jpg 1000w, ../../assets/img/ppdir-c2-color-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 2 palette: four neutrals from ink black to chalk white, plus nine accents in light, mid, and dark rows" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c3-color-1000.jpg" srcset="../../assets/img/ppdir-c3-color-1000.jpg 1000w, ../../assets/img/ppdir-c3-color-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 3 palette: a large electric purple primary, a charcoal secondary, and five bright accents" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c5-color-1000.jpg" srcset="../../assets/img/ppdir-c5-color-1000.jpg 1000w, ../../assets/img/ppdir-c5-color-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 5 color combinations: navy, green, and plum families, each shown as a dark and a light card" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/ppdir-c6-color-1000.jpg" srcset="../../assets/img/ppdir-c6-color-1000.jpg 1000w, ../../assets/img/ppdir-c6-color-2000.jpg 2000w" sizes="(min-width: 800px) 46vw, 94vw"
+               alt="Concept 6 palette on navy: a teal primary ramp, five accent ramps, and dark text and background tones" width="1000" height="563" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c-screen">
+      <div class="chapter__head">
+        <h2 id="c-screen" class="chapter__title display">The same screen, four ways</h2>
+        <p class="chapter__text">Only type, color and tone change.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot loop ct" data-concepts>
+          <script type="application/json" data-config>{"poster":3,"concepts":[{"key":"c2","no":"Concept 2","name":"Rejuvenate","line":"Pearson palette, bright accents.","hold":1800},{"key":"c3","no":"Concept 3","name":"Contrast","line":"Bold, wide, heavy type.","hold":1800},{"key":"c5","no":"Concept 5","name":"Cool tones","line":"Cool hues, tonal combinations.","hold":1800},{"key":"c6","no":"Concept 6","name":"Dark","line":"Deep navy, sunset and sea gradients.","hold":3400}]}</script>
+          <div class="loop__stage">
+            <div class="br">
+              <div class="br__bar" aria-hidden="true">
+                <span class="br__lights"><i></i><i></i><i></i></span>
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+                <svg viewBox="0 0 24 24" style="opacity:.45"><path d="M9 5l7 7-7 7"/></svg>
+                <span class="br__addr"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+                <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </div>
+              <div class="br__vp" role="tabpanel" id="ct-panel">
+                <div class="sc"><img class="sc__poster" alt="" aria-hidden="true" width="640" height="400" data-src="../../assets/img/ppdir-c2-homepage-poster-68738d-640.webp"><img class="sc__full" alt="Concept 2, Rejuvenate, home page: a white page with a Home, Explore and Library menu, a yellow Highlighted course card for AWS Certified Cloud Practitioner over a photo with a black Start course button, and a Recommended row below." width="1440" height="900" sizes="(min-width: 1360px) 1280px, 94vw" data-src="../../assets/img/ppdir-c2-homepage-9a2efd-1440.webp" data-srcset="../../assets/img/ppdir-c2-homepage-9a2efd-1440.webp 1440w, ../../assets/img/ppdir-c2-homepage-9a2efd-2880.webp 2880w"></div>
+                <div class="sc"><img class="sc__poster" alt="" aria-hidden="true" width="640" height="400" data-src="../../assets/img/ppdir-c3-homepage-poster-bc923b-640.webp"><img class="sc__full" alt="Concept 3, Contrast, home page: an electric purple course card in heavy, wide type beside a photo, a white Start Course button, and a Recommended row on a pale pink band." width="1440" height="900" sizes="(min-width: 1360px) 1280px, 94vw" data-src="../../assets/img/ppdir-c3-homepage-b4d04f-1440.webp" data-srcset="../../assets/img/ppdir-c3-homepage-b4d04f-1440.webp 1440w, ../../assets/img/ppdir-c3-homepage-b4d04f-2880.webp 2880w"></div>
+                <div class="sc"><img class="sc__poster" alt="" aria-hidden="true" width="640" height="400" data-src="../../assets/img/ppdir-c5-homepage-poster-6ef168-640.webp"><img class="sc__full" alt="Concept 5, Cool tones, home page impression: a navy banner with aqua placeholder bars and two overlapping blue circles, then a grid of book cards with colored tags and placeholder lines." width="1440" height="900" sizes="(min-width: 1360px) 1280px, 94vw" data-src="../../assets/img/ppdir-c5-homepage-befea0-1440.webp" data-srcset="../../assets/img/ppdir-c5-homepage-befea0-1440.webp 1440w, ../../assets/img/ppdir-c5-homepage-befea0-2880.webp 2880w"></div>
+                <div class="sc"><img class="sc__poster" alt="" aria-hidden="true" width="640" height="400" data-src="../../assets/img/ppdir-c6-homepage-poster-27bf42-640.webp"><img class="sc__full" alt="Concept 6, Dark, home page impression: a deep navy page with a glowing coral and teal arc in the banner, a teal button, and a grid of gradient content cards with placeholder lines." width="1440" height="900" sizes="(min-width: 1360px) 1280px, 94vw" data-src="../../assets/img/ppdir-c6-homepage-6f9a35-1440.webp" data-srcset="../../assets/img/ppdir-c6-homepage-6f9a35-1440.webp 1440w, ../../assets/img/ppdir-c6-homepage-6f9a35-2880.webp 2880w"></div>
+              </div>
+            </div>
+            <div class="ct__tabs" role="tablist" aria-label="Pick a concept">
+              <button class="ct__tab hs" type="button" role="tab" id="ct-tab-c2" aria-controls="ct-panel" aria-selected="true" tabindex="0"><b>Rejuvenate</b></button>
+              <button class="ct__tab hs" type="button" role="tab" id="ct-tab-c3" aria-controls="ct-panel" aria-selected="false" tabindex="-1"><b>Contrast</b></button>
+              <button class="ct__tab hs" type="button" role="tab" id="ct-tab-c5" aria-controls="ct-panel" aria-selected="false" tabindex="-1"><b>Cool tones</b></button>
+              <button class="ct__tab hs" type="button" role="tab" id="ct-tab-c6" aria-controls="ct-panel" aria-selected="false" tabindex="-1"><b>Dark</b></button>
+            </div>
+            <span class="pt" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="pt__dot"></span></span>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label">Pause</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c-phone">
+      <div class="chapter__head">
+        <h2 id="c-phone" class="chapter__title display">Two concepts, one phone</h2>
+      </div>
+      <div class="shots">
+        <figure class="shot loop cmp" data-compare>
+          <script type="application/json" data-config>{"vh":768,"top":44,"pageH":1541,"posterH":768,"a":"Concept 2","b":"Concept 3"}</script>
+          <div class="loop__stage">
+            <p class="cmp__lab cmp__lab--l"><i aria-hidden="true">&larr;</i><b>Rejuvenate</b></p>
+            <div class="ph">
+              <span class="ph__btn ph__btn--mute" aria-hidden="true"></span><span class="ph__btn ph__btn--up" aria-hidden="true"></span><span class="ph__btn ph__btn--down" aria-hidden="true"></span><span class="ph__btn ph__btn--side" aria-hidden="true"></span>
+              <div class="ph__body"><div class="ph__screen">
+                <div class="ph__status" aria-hidden="true"><span>9:41</span><span>
+                  <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                  <svg viewBox="0 0 16 12"><path d="M8 11.6l2.3-2.6a3.3 3.3 0 0 0-4.6 0z"/><path d="M8 5.6a6.4 6.4 0 0 1 4.4 1.7l1.3-1.5A8.5 8.5 0 0 0 8 3.6a8.5 8.5 0 0 0-5.7 2.2l1.3 1.5A6.4 6.4 0 0 1 8 5.6z"/><path d="M8 1.6c2.9 0 5.5 1 7.5 2.9L16 3.1C13.8 1 11 0 8 0S2.2 1 0 3.1l.5 1.4C2.5 2.6 5.1 1.6 8 1.6z" opacity=".98"/></svg>
+                  <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="19" height="8" rx="1.8"/><path d="M24 4v4a2 2 0 0 0 0-4z" opacity=".45"/></svg>
+                </span></div>
+                <div class="ph__vp" tabindex="0" role="group" aria-label="Phone screen. Arrow keys scroll the page.">
+                  <div class="cmp__pages" role="img" aria-label="The same mobile home page in two concepts, split down the middle of one phone. Left, Concept 2, Rejuvenate: a white page with a photo, a yellow Highlighted course card for AWS Certified Cloud Practitioner with a black Start course button, Recommended course cards with logo tiles, and flat yellow and lime category tiles. Right, Concept 3, Contrast: the same course in an electric purple card with heavy, wide type and a white Start Course button, black Recommended cards with photos, and bright category tiles with illustrated people.">
+                    <div class="sc cmp__b"><img class="sc__poster" alt="" width="375" height="768" data-src="../../assets/img/ppdir-c3-phonepage-poster-60226b-375.webp"><img class="sc__full" alt="" width="750" height="3082" data-src="../../assets/img/ppdir-c3-phonepage-8867dd-750.webp"></div>
+                    <div class="sc cmp__a"><img class="sc__poster" alt="" width="375" height="768" data-src="../../assets/img/ppdir-c2-phonepage-poster-811a04-375.webp"><img class="sc__full" alt="" width="750" height="3082" data-src="../../assets/img/ppdir-c2-phonepage-cff1d3-750.webp"></div>
+                  </div>
+                  <div class="cmp__div hs">
+                    <span class="cmp__knob" role="slider" tabindex="0" aria-label="Divider between Concept 2 and Concept 3" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>
+                  </div>
+                </div>
+                <span class="ph__notch" aria-hidden="true"></span>
+                <span class="ph__home" aria-hidden="true"></span>
+              </div></div>
+            </div>
+            <p class="cmp__lab cmp__lab--r"><b>Contrast</b><i aria-hidden="true">&rarr;</i></p>
+            <span class="pt" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="pt__dot"></span></span>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label">Pause</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c-ship">
+      <div class="chapter__head">
+        <h2 id="c-ship" class="chapter__title display">From concept to app</h2>
+        <p class="chapter__text"><b>The call:</b> Dark broke from Pearson’s look to date, and the executives wanted a big consumer launch.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot" style="max-width:990px;margin-inline:auto">
+          <img src="../../assets/img/pearsonplus-app1-4650b6-1000.webp" srcset="../../assets/img/pearsonplus-app1-4650b6-1000.webp 1000w, ../../assets/img/pearsonplus-app1-4650b6-1500.webp 1500w" sizes="(min-width: 1060px) 990px, 94vw"
+               alt="Four shipped Pearson+ onboarding screens on deep navy and purple, with coral buttons and illustrated characters" width="1000" height="457" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card lp-next" href="../pearson-plus/" style="--field:#1e1846;--on:#fff" data-on="light">
+        <figure class="lp lp--devices lp--screen" style="--field:#1e1846;--r:0.4618" data-lp="devices" data-n="6" data-single data-field="dark" aria-hidden="true"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="../../assets/img/card-pearson-plus-1-f922fb-420.webp 420w, ../../assets/img/card-pearson-plus-1-f922fb-600.webp 600w" src="../../assets/img/card-pearson-plus-1-f922fb-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-2-4b8ae6-420.webp 420w, ../../assets/img/card-pearson-plus-2-4b8ae6-600.webp 600w" data-src="../../assets/img/card-pearson-plus-2-4b8ae6-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-3-0f9940-420.webp 420w, ../../assets/img/card-pearson-plus-3-0f9940-600.webp 600w" data-src="../../assets/img/card-pearson-plus-3-0f9940-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-4-3a4549-420.webp 420w, ../../assets/img/card-pearson-plus-4-3a4549-600.webp 600w" data-src="../../assets/img/card-pearson-plus-4-3a4549-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-5-d6e8bc-420.webp 420w, ../../assets/img/card-pearson-plus-5-d6e8bc-600.webp 600w" data-src="../../assets/img/card-pearson-plus-5-d6e8bc-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-6-7cc1d2-420.webp 420w, ../../assets/img/card-pearson-plus-6-7cc1d2-600.webp 600w" data-src="../../assets/img/card-pearson-plus-6-7cc1d2-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"></div></div></div></div></div></figure>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Pearson+</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+  <script>
+  /* loop component: engine for the two concept pieces, page-scoped (belongs in ringer.js later; see BUILD.md).
+     ringer.js makes every "main .shot img" a lightbox image on DOMContentLoaded. The loop frames are prototype
+     screens, not zoomable images, so the two loop figures drop the "shot" class until ringer.js has run, get it back
+     straight after (its card styling), and only then does the engine start. */
+  (() => {
+    const loops = [...document.querySelectorAll("main figure.loop")];
+    document.addEventListener("DOMContentLoaded", () => {
+      // Pearson+ concept study: motion engine for two prototype-style pieces. Vanilla JS, no libraries.
+      // The core is the clip engine of the other motion pieces (_intake/motion/newell/_src/engine.js, via nook/waybetter):
+      // one virtual clock runs a list of segments and every frame is a pure function of time, so autoplay, Pause,
+      // play-only-in-view and reduced motion share one code path.
+      // Load gate: each screen shows a small poster until its full image is decoded (img.decode()); the clock never enters
+      // a segment whose images aren't decoded yet, it waits on the poster, so a frame is never blank.
+      // Two controllers sit on that core:
+      //   [data-concepts]  tabs under a browser: the cursor moves to a concept tab, presses it, the screen switches in place
+      //   [data-compare]   a compare slider in a phone: a finger drags the divider; a swipe scrolls both pages together
+      // Both are clickable like a prototype: the real controls (tabs, the divider) work, a click anywhere else flashes them,
+      // and the first manual move pauses the demo (the visitor has taken over; Play resumes it).
+      (() => {
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+        const bez = (x1, y1, x2, y2) => (x) => {
+          if (x <= 0) return 0; if (x >= 1) return 1;
+          let lo = 0, hi = 1, t = x;
+          for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+          return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+        };
+        const inOut = bez(.65, 0, .35, 1), easeOut = bez(.32, .72, 0, 1);
+        const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+        const lerp = (a, b, p) => a + (b - a) * p;
+        const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+        const touchLike = () => matchMedia("(hover: none)").matches;
+
+        // ---------- screens: poster first, then the full image, both decoded before use ----------
+        function screen(el) {
+          const poster = el.querySelector(".sc__poster"), full = el.querySelector(".sc__full"), s = { el, pOk: false, fOk: false, p: null, f: null };
+          s.loadPoster = () => s.p || (s.p = (poster.src = poster.dataset.src, dec(poster)).then(() => { s.pOk = true; }));
+          s.loadFull = () => s.f || (s.f = s.loadPoster().then(() => { if (full.dataset.srcset) full.srcset = full.dataset.srcset; full.src = full.dataset.src; return dec(full); })
+            .then(() => { s.fOk = true; el.classList.add("is-ready"); }));
+          return s;
+        }
+
+        // ---------- the clock ----------
+        function clock(fig, P) {
+          let T = 0; P.segs.forEach((g) => { g.t0 = T; T += g.d; });
+          const segAt = (t) => P.segs.find((g) => t < g.t0 + g.d) || P.segs[P.segs.length - 1];
+          let t = 0, auto = false, inView = false, near = false, raf = 0, last = 0, tween = null;
+          const btn = fig.querySelector(".loop__toggle"), lbl = btn.querySelector(".loop__label");
+          const running = () => inView && (tween || auto);
+          const draw = (tt) => { const g = segAt(tt); P.render(g, clamp((tt - g.t0) / g.d)); };
+          function frame(ts) {
+            raf = 0;
+            const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+            if (tween) {
+              tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+              if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+            } else if (auto) {
+              const nt = (t + dt) % T;
+              if (P.canRun(segAt(nt))) t = nt;           // otherwise hold on the poster until the images are decoded
+              draw(t);
+            }
+            if (running()) raf = requestAnimationFrame(frame); else last = 0;
+          }
+          const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+          const C = {
+            get auto() { return auto; }, get T() { return T; }, segs: P.segs, kick, draw,
+            set t(v) { t = v; }, get t() { return t; },
+            setAuto(on) {
+              auto = on && !reduce.matches;
+              fig.classList.toggle("is-paused", !auto);
+              btn.setAttribute("aria-pressed", String(!auto)); lbl.textContent = auto ? "Pause" : "Play";
+              kick();
+            },
+            play(d, fn, done) { if (reduce.matches) { fn(1); done && done(); return; } tween = { e: 0, d, fn, done }; kick(); },
+            get busy() { return !!tween; },
+          };
+          btn.addEventListener("click", () => { if (auto) { C.setAuto(false); P.onPause && P.onPause(); } else P.resume(() => C.setAuto(true)); });
+          if ("IntersectionObserver" in window) {
+            new IntersectionObserver(([e]) => {
+              if (e.isIntersecting && !near) { near = true; P.near(); }
+              inView = e.intersectionRatio >= .25; kick();
+            }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+          } else { inView = near = true; P.near(); }
+          const start = () => {
+            btn.hidden = reduce.matches;
+            if (reduce.matches) { C.setAuto(false); P.still(); }
+            else { draw(0); C.setAuto(true); }
+          };
+          reduce.addEventListener?.("change", start);
+          start();
+          fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+          return C;
+        }
+
+        // a brief Figma-style flash of the real controls when the visitor clicks anywhere else
+        function hint(fig) { fig.classList.remove("is-hint"); void fig.offsetWidth; fig.classList.add("is-hint"); clearTimeout(fig._h); fig._h = setTimeout(() => fig.classList.remove("is-hint"), 900); }
+
+        // =====================================================================================================
+        // [data-concepts]: one browser, concept tabs under it. Cursor to tab, press, the screen switches in place.
+        // =====================================================================================================
+        document.querySelectorAll("[data-concepts]").forEach((fig) => {
+          const cfg = JSON.parse(fig.querySelector("script[data-config]").textContent);
+          const CS = cfg.concepts, N = CS.length;
+          const stage = fig.querySelector(".loop__stage"), pt = fig.querySelector(".pt");
+          const scr = [...fig.querySelectorAll(".sc")].map(screen);
+          const tabs = [...fig.querySelectorAll("[role=tab]")];
+          const panel = fig.querySelector("[role=tabpanel]"), line = fig.querySelector("[data-line]"), live = fig.querySelector("[data-live]");
+          const MOVE = 760, PRESS = 200, FADE = 380;
+
+          // timeline: hold on a concept, the cursor glides to the next tab, presses it, the screen cross-fades in place
+          const segs = [];
+          CS.forEach((c, i) => {
+            const j = (i + 1) % N;
+            segs.push({ k: "hold", i, d: c.hold, still: true });
+            segs.push({ k: "move", i, j, d: MOVE, still: true });
+            segs.push({ k: "press", i, j, d: PRESS, still: true });
+            segs.push({ k: "fade", i, j, d: FADE });
+          });
+
+          let cur = -1;
+          function select(i, announce) {
+            if (i !== cur) {
+              cur = i;
+              tabs.forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+              panel.setAttribute("aria-labelledby", tabs[i].id);
+              scr.forEach((s, k) => s.el.querySelector(".sc__full").setAttribute("aria-hidden", String(k !== i)));
+              if (line) line.textContent = CS[i].line;   // notes cut: no visible line; the live region still reads it
+            }
+            if (announce) live.textContent = `${CS[i].no}, ${CS[i].name}. ${CS[i].line}`;
+          }
+          function show(a, b = null, p = 0) {
+            scr.forEach((s, k) => { const on = k === a || k === b; s.el.classList.toggle("is-on", on); s.el.style.opacity = k === b ? p : ""; s.el.style.zIndex = k === b ? 2 : ""; });
+          }
+          // cursor rest point on a tab, in stage pixels
+          function rest(i) {
+            const s = stage.getBoundingClientRect(), r = tabs[i].getBoundingClientRect();
+            return { x: r.left - s.left + r.width * .62, y: r.top - s.top + r.height * .58 };
+          }
+          function pointer(q, o, down) {
+            if (!q || o <= 0) { pt.style.opacity = 0; return; }
+            pt.classList.toggle("pt--touch", touchLike() || stage.clientWidth < 640);
+            pt.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
+            pt.style.opacity = o; pt.classList.toggle("is-down", !!down);
+          }
+          const pressed = (j) => tabs.forEach((b, k) => b.classList.toggle("is-press", k === j));
+
+          function render(g, p) {
+            pressed(g.k === "press" && p < .8 ? g.j : -1);
+            if (g.k === "hold") { show(g.i); select(g.i); pointer(rest(g.i), 1); }
+            else if (g.k === "move") {
+              show(g.i); select(g.i);
+              const a = rest(g.i), b = rest(g.j), e = inOut(p);
+              pointer({ x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e) - Math.sin(e * Math.PI) * 14 }, 1);   // a slight arc, like a hand
+            } else if (g.k === "press") { show(g.i); select(p < .5 ? g.i : g.j); pointer(rest(g.j), 1, p < .8); }
+            else { show(g.i, g.j, inOut(p)); select(g.j); pointer(rest(g.j), 1); }
+          }
+
+          const C = clock(fig, {
+            segs, render,
+            canRun: (g) => g.k === "fade" ? scr[g.i].fOk && scr[g.j].fOk : (scr[g.i].fOk || (g.still && scr[g.i].pOk)) && (g.k !== "press" || scr[g.j].fOk),
+            near: () => { Promise.all(scr.map((s) => s.loadPoster())).then(() => { C.kick(); return scr.reduce((q, s) => q.then(() => s.loadFull()), Promise.resolve()); }).then(C.kick); },
+            all: () => Promise.all(scr.map((s) => s.loadFull())),
+            still: () => { pointer(null); pressed(-1); scr.forEach((s) => s.loadFull()); show(cfg.poster); select(cfg.poster); },
+            resume: (go) => { C.t = segs.find((g) => g.k === "hold" && g.i === cur).t0; go(); },
+          });
+
+          // the visitor takes over: a tab switches the concept in place (the same short cross-fade the demo uses)
+          function pick(i, focus) {
+            if (C.busy) return;
+            if (C.auto) C.setAuto(false);
+            pointer(null); pressed(-1);
+            if (focus) tabs[i].focus();
+            if (i === cur) { select(i, true); return; }
+            const from = cur;
+            scr[i].loadFull().then(() => C.play(FADE, (p) => show(from, i, inOut(p)), () => show(i)));
+            select(i, true);
+          }
+          tabs.forEach((b, i) => {
+            b.addEventListener("click", () => pick(i));
+            b.addEventListener("keydown", (e) => {
+              const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+              if (k) { e.preventDefault(); pick((cur + k + N) % N, true); }
+              else if (e.key === "Home" || e.key === "End") { e.preventDefault(); pick(e.key === "Home" ? 0 : N - 1, true); }
+            });
+          });
+          // a click anywhere but a tab (the browser screen, the stage) flashes the tabs
+          stage.addEventListener("click", (e) => { if (!e.target.closest("[role=tab], .loop__toggle")) hint(fig); });
+          addEventListener("resize", () => { if (!C.auto) pointer(null); else C.draw(C.t); });
+        });
+
+        // =====================================================================================================
+        // [data-compare]: two pages in one phone, a divider that starts at 50%. A finger drags it; a swipe scrolls.
+        // =====================================================================================================
+        document.querySelectorAll("[data-compare]").forEach((fig) => {
+          const cfg = JSON.parse(fig.querySelector("script[data-config]").textContent);
+          const VW = 375, VH = cfg.vh, PH = cfg.pageH, MAXY = PH - VH, TOP = cfg.top;   // points; the page area starts under the status bar
+          const stage = fig.querySelector(".loop__stage"), scrEl = fig.querySelector(".ph__screen"), vp = fig.querySelector(".ph__vp");
+          const pt = fig.querySelector(".pt"), knob = fig.querySelector("[role=slider]"), divider = fig.querySelector(".cmp__div");
+          const A = screen(fig.querySelector(".cmp__a")), B = screen(fig.querySelector(".cmp__b"));
+          const imgs = [A, B].map((s) => [...s.el.querySelectorAll("img")]);
+          const live = fig.querySelector("[data-live]");
+          const KY = TOP + VH * .5;                                       // the knob sits half-way down the page area
+
+          let pos = .5, y = 0;
+          function set(p, yy) {
+            pos = clamp(p, .02, .98); y = clamp(yy, 0, MAXY);
+            A.el.style.clipPath = `inset(0 ${((1 - pos) * 100).toFixed(3)}% 0 0)`;
+            divider.style.left = `${(pos * 100).toFixed(3)}%`;
+            imgs.forEach((list) => list.forEach((im) => { const h = im.classList.contains("sc__poster") ? cfg.posterH : PH; im.style.transform = `translateY(${(-y / h * 100).toFixed(4)}%)`; }));
+            const v = Math.round(pos * 100);
+            knob.setAttribute("aria-valuenow", v);
+            knob.setAttribute("aria-valuetext", `${cfg.a} on the left ${v}%, ${cfg.b} on the right ${100 - v}%`);
+          }
+          // finger in screen points; o = opacity; down = pressed
+          function finger(x, yy, o, down) {
+            if (o <= 0) { pt.style.opacity = 0; return; }
+            const s = scrEl.getBoundingClientRect(), st = stage.getBoundingClientRect(), k = s.width / VW;
+            pt.classList.toggle("pt--touch", true);
+            pt.style.transform = `translate(${(s.left - st.left + x * k).toFixed(1)}px, ${(s.top - st.top + yy * k).toFixed(1)}px)`;
+            pt.style.opacity = o; pt.classList.toggle("is-down", !!down);
+          }
+
+          // timeline (ms): compare at the top, swipe down the page, hold at the end, swipe back up
+          const S = [];
+          const hold = (d, p, yy) => S.push({ d, still: yy === 0, f: () => [p, yy, null] });
+          const reach = (d, x, fy, p, yy) => S.push({ d, still: yy === 0, f: (q) => [p, yy, [x, fy + 26 * (1 - easeOut(q)), clamp(q / .5), false]] });
+          const press = (d, x, fy, p, yy) => S.push({ d, still: yy === 0, f: () => [p, yy, [x, fy, 1, true]] });
+          const drag = (d, p0, p1) => S.push({ d, still: true, f: (q) => { const p = lerp(p0, p1, inOut(q)); return [p, 0, [p * VW, KY, 1, true]]; } });
+          const lift = (d, x, fy, p, yy) => S.push({ d, still: yy === 0, f: (q) => [p, yy, [x, fy, 1 - q, false]] });
+          const swipe = (d, x, fy0, fy1, y0, y1) => S.push({ d, still: false, f: (q) => {
+            const fq = inOut(clamp(q / .42)); return [.5, lerp(y0, y1, easeOut(q)), [x, lerp(fy0, fy1, fq), q < .42 ? 1 : 1 - clamp((q - .42) / .2), q < .42]]; } });
+          hold(1400, .5, 0);
+          reach(450, VW * .5, KY, .5, 0); press(150, VW * .5, KY, .5, 0);
+          drag(900, .5, .82); hold2(1000, .82);
+          drag(1300, .82, .18); hold2(1000, .18);
+          drag(800, .18, .5); lift(300, VW * .5, KY, .5, 0);
+          reach(400, 250, TOP + 600, .5, 0); press(120, 250, TOP + 600, .5, 0);
+          swipe(1500, 250, TOP + 600, TOP + 260, 0, MAXY);
+          hold(1700, .5, MAXY);
+          reach(400, 250, TOP + 220, .5, MAXY); press(120, 250, TOP + 220, .5, MAXY);
+          swipe(1200, 250, TOP + 220, TOP + 560, MAXY, 0);
+          function hold2(d, p) { S.push({ d, still: true, f: () => [p, 0, [p * VW, KY, 1, true]] }); }
+
+          function render(g, q) { const [p, yy, f] = g.f(q); set(p, yy); f ? finger(f[0], f[1], f[2], f[3]) : finger(0, 0, 0); }
+          const ready = () => A.fOk && B.fOk;
+          const C = clock(fig, {
+            segs: S, render,
+            canRun: (g) => ready() || (g.still && A.pOk && B.pOk),
+            near: () => { Promise.all([A.loadPoster(), B.loadPoster()]).then(() => { C.kick(); return Promise.all([A.loadFull(), B.loadFull()]); }).then(C.kick); },
+            all: () => Promise.all([A.loadFull(), B.loadFull()]),
+            still: () => { finger(0, 0, 0); A.loadFull(); B.loadFull(); [A, B].forEach((s) => s.el.classList.add("is-on")); set(.5, 0); },
+            // Play after the visitor moved things: ease back to the opening state, then run from the top
+            resume: (go) => { const p0 = pos, y0 = y; finger(0, 0, 0); C.play(500, (q) => set(lerp(p0, .5, inOut(q)), lerp(y0, 0, inOut(q))), () => { C.t = 0; go(); }); },
+          });
+          [A, B].forEach((s) => s.el.classList.add("is-on"));
+
+          const takeOver = () => { if (C.auto) { C.setAuto(false); finger(0, 0, 0); live.textContent = "Paused. Drag the divider or use the arrow keys."; } };
+          // drag the divider (the knob or the line)
+          let drag1 = null;
+          divider.addEventListener("pointerdown", (e) => {
+            if (e.button > 0 || C.busy) return;
+            e.preventDefault(); e.stopPropagation(); takeOver(); drag1 = e.pointerId; divider.setPointerCapture(e.pointerId); knob.focus({ preventScroll: true });
+          });
+          divider.addEventListener("pointermove", (e) => {
+            if (drag1 !== e.pointerId) return;
+            const r = vp.getBoundingClientRect(); set((e.clientX - r.left) / r.width, y);
+          });
+          const end = (e) => { if (drag1 === e.pointerId) drag1 = null; };
+          divider.addEventListener("pointerup", end); divider.addEventListener("pointercancel", end);
+          knob.addEventListener("keydown", (e) => {
+            const step = { ArrowRight: .05, ArrowUp: .05, ArrowLeft: -.05, ArrowDown: -.05, PageUp: .2, PageDown: -.2 }[e.key];
+            if (step != null) { e.preventDefault(); takeOver(); set(pos + step, y); }
+            else if (e.key === "Home" || e.key === "End") { e.preventDefault(); takeOver(); set(e.key === "Home" ? 0 : 1, y); }
+          });
+          // the page itself: mouse-drag or wheel scrolls both pages together; a plain click flashes the divider
+          let pd = null;
+          vp.addEventListener("pointerdown", (e) => { if (e.button > 0 || C.busy) return; pd = { id: e.pointerId, y: e.clientY, y0: y, moved: false }; });
+          vp.addEventListener("pointermove", (e) => {
+            if (!pd || pd.id !== e.pointerId || e.pointerType === "touch") return;
+            const dy = e.clientY - pd.y;
+            if (!pd.moved && Math.abs(dy) > 6 && ready()) { pd.moved = true; takeOver(); try { vp.setPointerCapture(e.pointerId); } catch {} }
+            if (pd.moved) set(pos, pd.y0 - dy * VW / vp.getBoundingClientRect().width);
+          });
+          vp.addEventListener("pointerup", (e) => { if (pd && pd.id === e.pointerId && !pd.moved) hint(fig); pd = null; });
+          vp.addEventListener("pointercancel", () => { pd = null; });
+          vp.addEventListener("wheel", (e) => {
+            if (C.auto || C.busy || !ready()) return;
+            const ny = clamp(y + e.deltaY * VW / vp.getBoundingClientRect().width, 0, MAXY);
+            if (ny === y) return;                                       // at either end the page scrolls instead
+            e.preventDefault(); set(pos, ny);
+          }, { passive: false });
+          vp.addEventListener("keydown", (e) => {
+            const d = { ArrowDown: 60, ArrowUp: -60, PageDown: VH * .8, PageUp: -VH * .8, " ": VH * .8, Home: -1e5, End: 1e5 }[e.key];
+            if (d == null || !ready()) return;
+            e.preventDefault(); takeOver(); set(pos, y + d);
+          });
+          stage.addEventListener("click", (e) => { if (!e.target.closest(".ph__screen, .loop__toggle")) hint(fig); });
+          addEventListener("resize", () => { if (C.auto) C.draw(C.t); });
+        });
+      })();
+    });
+  })();
+  </script>
+  <script>
+  /* live regions: clear each announcement about 5 s after it is set, so read-out text does not pile up in the page */
+  (() => {
+    document.querySelectorAll("[data-live]").forEach((el) => {
+      let t;
+      new MutationObserver(() => { clearTimeout(t); if (el.textContent) t = setTimeout(() => { el.textContent = ""; }, 5000); }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  })();
+  </script>
+  <script>
+  /* tap-pad component (touch-fix-hotspots, 2026-12-04): gives each small control a 44x44 px hit area (its ::before) without
+     changing its look. Controls are grouped by their parent; along the side facing a neighbour the reach stops halfway to it,
+     and what is lost there goes to the opposite side. */
+  (() => {
+    const SEL = ".ct__tab", MIN = 44, CLIP = null;
+    const split = (need, lo, hi) => { let a = Math.min(lo, need / 2); const b = Math.min(hi, need - a); a = Math.min(lo, need - b); return [Math.max(0, a), Math.max(0, b)]; };
+    const groups = () => { const m = new Map(); document.querySelectorAll(SEL).forEach((el) => { const g = el.parentElement; m.has(g) ? m.get(g).push(el) : m.set(g, [el]); }); return m; };
+    const pad = (g, list) => {
+      const gr = g.getBoundingClientRect(); if (!gr.width || !g.offsetWidth) return;
+      const k = gr.width / g.offsetWidth;                     // screen px per CSS px, in case the device is scaled
+      const R = list.map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left - gr.left, y: r.top - gr.top, w: r.width, h: r.height }; }).filter((a) => a.w && a.h);
+      R.forEach((a) => {
+        const lim = { l: 1e9, r: 1e9, t: 1e9, b: 1e9 }; let vw = a.w, vh = a.h;
+        if (CLIP) {                                           // stay inside what the device screen shows (it clips the rest)
+          const cr = (g.closest(CLIP) || g).getBoundingClientRect(), x0 = Math.max(0, cr.left - gr.left), y0 = Math.max(0, cr.top - gr.top);
+          const x1 = Math.min(gr.width, cr.right - gr.left), y1 = Math.min(gr.height, cr.bottom - gr.top);
+          Object.assign(lim, { l: Math.max(0, a.x - x0), r: Math.max(0, x1 - a.x - a.w), t: Math.max(0, a.y - y0), b: Math.max(0, y1 - a.y - a.h) });
+          vw = Math.max(0, Math.min(a.x + a.w, x1) - Math.max(a.x, x0)); vh = Math.max(0, Math.min(a.y + a.h, y1) - Math.max(a.y, y0));   // the part that shows
+        }
+        R.forEach((b) => {
+          if (b === a) return;
+          const gx = Math.max(b.x - a.x - a.w, a.x - b.x - b.w), gy = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
+          if (gx < 0 && gy < 0) return;                       // drawn areas overlap: the comp's own order decides
+          if (gx >= gy) {                                     // side by side: matters only if the 44 px rows meet
+            if (Math.abs(a.y + a.h / 2 - b.y - b.h / 2) >= (Math.max(a.h, MIN) + Math.max(b.h, MIN)) / 2) return;
+            const side = b.x > a.x ? "r" : "l"; lim[side] = Math.min(lim[side], gx / 2);
+          } else {                                            // stacked: matters only if the 44 px columns meet
+            if (Math.abs(a.x + a.w / 2 - b.x - b.w / 2) >= (Math.max(a.w, MIN) + Math.max(b.w, MIN)) / 2) return;
+            const side = b.y > a.y ? "b" : "t"; lim[side] = Math.min(lim[side], gy / 2);
+          }
+        });
+        const want = (s) => (s < MIN ? MIN + .5 - s : 0);
+        const off = !vw || !vh;                              // scrolled out of the device screen: no hit area
+        const [l, r] = off ? [0, 0] : split(want(vw), lim.l, lim.r), [t, b] = off ? [0, 0] : split(want(vh), lim.t, lim.b);
+        const st = a.el.style; [["l", l], ["r", r], ["t", t], ["b", b]].forEach(([s, v]) => { const val = (v / k).toFixed(2) + "px"; if (st.getPropertyValue("--tp-" + s) !== val) st.setProperty("--tp-" + s, val); });
+      });
+    };
+    let raf = 0; const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => groups().forEach((list, g) => pad(g, list))); };
+    const start = () => { const ro = new ResizeObserver(run); groups().forEach((list, g) => { ro.observe(g); list.forEach((el) => ro.observe(el)); }); run(); document.fonts?.ready.then(run); };
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+    addEventListener("load", run);
+  })();
+  </script>
+</body>
+</html>

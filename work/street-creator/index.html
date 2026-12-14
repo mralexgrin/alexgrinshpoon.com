@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Street Creator · Alex Grinshpoon</title>
+  <meta name="description" content="Street Creator, a concept for TheStreet: money advice from creators people already follow, checked by a newsroom.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/street-creator/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Street Creator · Alex Grinshpoon">
+  <meta property="og:description" content="Street Creator, a concept for TheStreet: money advice from creators people already follow, checked by a newsroom.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/street-creator/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Street Creator · Alex Grinshpoon">
+  <meta name="twitter:description" content="Street Creator, a concept for TheStreet: money advice from creators people already follow, checked by a newsroom.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <script src="../../ringer.js"></script>
+  <style>
+    /* Street Creator: a product landing page inside the site's shell (bar, footer, end row from ringer.css).
+       Inside the bands the product speaks its own language, from the prototype's DESIGN.md: ink, wash and paper surfaces,
+       mint as the one accent (mint-ink for text on light), Public Sans. Page-scoped; see BUILD.md. */
+    .sc {
+      --sc-ink: #04201E; --sc-ink-2: #0B2E2B; --sc-ink-3: #12403B; --sc-wash: #F2F7F5; --sc-line: #DCE6E2;
+      --sc-fg: #0A1715; --sc-muted: #5A6B67; --sc-on-ink: #EAF5F1; --sc-on-ink-muted: #9DB7B0;
+      --sc-mint: #2FD08A; --sc-mint-ink: #0E7A4C; --sc-mint-soft: #CDEFDD;
+      --sc-f: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .sc-band { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+    .sc-band__in { border-radius: var(--radius); padding: clamp(40px, 5vw, 88px) clamp(16px, 3vw, 56px); }
+    .sc-band + .sc-band { margin-top: clamp(16px, 2vw, 28px); }
+    .sc-band--ink .sc-band__in { background: var(--sc-ink); color: var(--sc-on-ink); }
+    .sc-band--wash .sc-band__in { background: var(--sc-wash); color: var(--sc-fg); }
+    .sc-band--paper .sc-band__in { background: #fff; color: var(--sc-fg); }
+    .sc-band--hero .sc-band__in { padding-block: clamp(24px, 3vw, 48px); }
+
+    /* ---- what it is: one statement ---- */
+    .sc-say { max-width: 30ch; margin: 0 auto; text-align: center; font: 600 clamp(26px, 2.7vw, 42px)/1.18 var(--sc-f); letter-spacing: -.015em; text-wrap: balance; }
+    .sc-say em { font-style: normal; color: var(--sc-mint-ink); }
+
+    /* ---- the copy beside each phone ---- */
+    .sc-copy { display: grid; gap: 14px; margin: 0 0 26px; padding-left: 18px; }
+    .sc-tag { justify-self: start; margin: 0; padding: 7px 13px; border-radius: 999px; background: var(--sc-mint); color: var(--sc-ink); font: 700 12px/1.2 var(--sc-f); letter-spacing: .04em; text-transform: uppercase; }
+    .sc-h1 { margin: 0; font: 800 clamp(44px, 5cqw, 80px)/.95 var(--sc-f); letter-spacing: -.03em; color: #fff; }
+    .sc-h { margin: 0; font: 700 clamp(30px, 3cqw, 46px)/1.02 var(--sc-f); letter-spacing: -.025em; text-wrap: balance; }
+    .sc-line { margin: 0; max-width: 32ch; font: 400 clamp(17px, 1.45cqw, 20px)/1.45 var(--sc-f); color: var(--sc-muted); text-wrap: pretty; }
+    .sc-hero .sc-line { color: var(--sc-on-ink); max-width: 26ch; font-size: clamp(19px, 1.7cqw, 24px); line-height: 1.35; }
+    .sc-hero .sc-line em { font-style: normal; color: var(--sc-mint); }
+    .sc-meta { margin: 2px 0 0; font: 600 13.5px/1.45 var(--sc-f); color: var(--sc-on-ink-muted); }
+    .sc-call { margin: 4px 0 0; max-width: 36ch; padding: 12px 14px; border-radius: 12px; background: var(--sc-mint-soft); color: var(--sc-ink); font: 500 14.5px/1.45 var(--sc-f); text-wrap: pretty; }
+    .sc-band--paper .sc-call { background: var(--sc-wash); }
+    .sc-call b { font-weight: 700; }
+
+    /* ---- concept note ---- */
+    .sc-band--note .sc-band__in { padding-block: clamp(16px, 2.2vw, 40px); }
+    .sc-note { max-width: 62ch; margin: 0 auto; text-align: center; font: 400 15px/1.55 var(--sc-f); color: var(--sc-muted); text-wrap: pretty; }
+    .sc-note b { color: var(--sc-fg); font-weight: 700; }
+
+    /* ---- loop component (as on work/nook-reading-app/) ---- */
+    .loop { container-type: inline-size; overflow-anchor: none; }
+    .loop__stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle { width: 36px; height: 36px; padding: 0; justify-content: center; }   /* icon only (2026-12-04) */
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop.is-paused *, .loop.is-offscreen * { animation-play-state: paused !important; }
+    .cx__tabs button:focus-visible, .loop__toggle:focus-visible { outline: 2px solid var(--sc-mint-ink); outline-offset: 2px; }
+    .cx__hint { margin: 14px 0 0; padding-left: 18px; font: 500 12.5px/1.4 var(--sc-f); color: var(--sc-muted); }
+    .loop figcaption { z-index: 5; }
+
+    /* ---- the prototype (engine v3.2): one phone, real controls as hotspots, a finger dot as the cause ---- */
+    .sc .pz { margin: 0; background: none; box-shadow: none; border-radius: 0; }
+    .pz .loop__stage {
+      aspect-ratio: auto; display: grid; grid-template-columns: auto minmax(280px, 400px);
+      justify-content: center; align-items: center; column-gap: clamp(40px, 7cqw, 120px);
+      padding: 8px 2cqw 56px;
+    }
+    .pz--flip .loop__stage { grid-template-columns: minmax(280px, 400px) auto; }
+    .pz--flip .pz__side { order: -1; }
+    /* The phone: a 390 x 844 pt screen (the prototype's own size, shot at 2x = 780 x 1688) in an iPhone-style body with
+       thin bezels, a Dynamic Island and real side buttons, drawn in CSS: 412 x 866 overall. At 1440 x 900 it is 84vh
+       tall (2026-12-04: 88vh, screen ~ 360 css px, so the 780 px frames are 2.2x). Capped at 520 px wide: the screen never
+       passes 492 px (1.58x). */
+    .pz__dev {
+      position: relative; aspect-ratio: 412 / 866;
+      width: min(calc(88vh * 412 / 866), 520px, calc(100cqw - 440px));
+      touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    @container (min-width: 761px) { .sc-hero .pz__dev { width: min(calc(84vh * 412 / 866), 520px, calc(100cqw - 440px)); } }   /* the whole phone on the first screen (side by side only) */
+    @container (min-width: 761px) { .sc-hero .loop__toggle { top: 8px; bottom: auto; } }   /* side by side, the hero's bottom edge sits at the fold at 1440 x 900 */
+    .pz__dev::before {
+      content: ""; position: absolute; inset: 0; border-radius: 15.6% / 7.42%;
+      background: linear-gradient(150deg, #39443f 0%, #121816 22%, #0a0f0e 60%, #2a3330 100%);
+      box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .16), inset 0 0 0 5px #050807,
+                  0 34px 60px -24px rgb(4 32 30 / .5), 0 12px 26px -10px rgb(4 32 30 / .35);
+    }
+    .sc-band--ink .pz__dev::before { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .2), inset 0 0 0 5px #050807, 0 0 0 1px rgb(234 245 241 / .1), 0 40px 70px -24px rgb(0 0 0 / .6); }
+    .ph__b { position: absolute; width: .95%; border-radius: 2px; background: linear-gradient(90deg, #1a211f, #3a4541 60%, #1a211f); }
+    .ph__b--act { left: -.8%; top: 17.6%; height: 3.6%; }
+    .ph__b--up { left: -.8%; top: 24.6%; height: 7.2%; }
+    .ph__b--down { left: -.8%; top: 33.4%; height: 7.2%; }
+    .ph__b--side { right: -.8%; top: 27.6%; height: 11.2%; }
+    .ph__island { position: absolute; z-index: 30; left: 50%; top: 2.3%; width: 27.2%; height: 3.7%; translate: -50% 0; border-radius: 999px; background: #000; pointer-events: none; }
+    .pz__layers {
+      position: absolute; left: 2.6699%; top: 1.2702%; width: 94.6602%; height: 97.4596%;
+      overflow: hidden; border-radius: 13.85% / 6.4%; background: var(--sc-ink); isolation: isolate;
+    }
+    .pz__scr { position: absolute; inset: 0; }
+    .pz__part { position: absolute; inset: 0; visibility: hidden; }
+    .pz__part.is-on { visibility: visible; }
+    .pz__part img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    .pz__img { will-change: transform; }
+    .pz__scr:not(.is-ready) .pz__img { visibility: hidden; }
+    .pz__scr.is-ready .pz__poster { visibility: hidden; }
+    .pz__dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+    /* the app's own sheet scrim (rgba(2,12,11,.5), 3px backdrop at 390 pt), scaled to the shown screen; on only while a sheet moves */
+    .pz__scrim { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; background: rgb(2 12 11 / .5);
+      backdrop-filter: blur(var(--sb, 3px)); -webkit-backdrop-filter: blur(var(--sb, 3px)); }
+    /* the finger dot: a fingertip on a 6-inch screen, visible on light and dark screens */
+    .pz__finger {
+      position: absolute; z-index: 20; width: 12%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle, rgb(255 255 255 / .55) 0 34%, rgb(255 255 255 / .25) 35% 100%);
+      box-shadow: 0 0 0 2px rgb(17 18 20 / .55), 0 4px 12px rgb(17 18 20 / .35);
+      transition: transform .12s;
+    }
+    .pz__finger.is-down { transform: scale(.8); }
+    .pz__tap {
+      position: absolute; z-index: 19; width: 22%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle, rgb(17 18 20 / .26) 0 40%, rgb(17 18 20 / .08) 41% 100%);
+    }
+    /* hotspots: shown briefly (Figma-style) when the visitor clicks somewhere that isn't a control */
+    .pz__hs { position: absolute; z-index: 18; border-radius: 10px; pointer-events: none; opacity: 0; visibility: hidden;
+      box-shadow: 0 0 0 2px rgb(255 90 31 / .9), 0 0 0 6px rgb(255 90 31 / .18); background: rgb(255 90 31 / .1); }
+    .pz__hs.is-cur { visibility: visible; }
+    .pz.is-flash .pz__hs.is-cur { animation: pz-flash .6s ease-in-out; }
+    .pz .pz__hs.is-cur { animation-play-state: running !important; }
+    @keyframes pz-flash { 0% { opacity: 0; } 25%, 70% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pz.is-flash .pz__hs.is-cur { animation: none; opacity: 1; } .pz__finger { transition: none; } }
+
+    /* steps: a narrow vertical list beside the phone, in the product's colours */
+    .pz__side { min-width: 0; }
+    .cx__tabs { display: flex; flex-direction: column; gap: 2px; }
+    .cx__tabs button {
+      position: relative; display: grid; gap: .15em; justify-items: start; width: 100%; padding: 9px 12px 10px 18px; border: 0; border-radius: 12px;
+      background: none; cursor: pointer; text-align: left; color: rgb(10 23 21 / .62); transition: color .3s, background .3s;
+    }
+    .cx__tabs button::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .cx__tabs button:hover { color: rgb(10 23 21 / .7); }
+    .cx__tabs b { font: 700 clamp(16px, 1.5cqw, 19px)/1.2 var(--sc-f); letter-spacing: -.01em; }
+    .cx__tabs small { font: 500 12.5px/1.35 var(--sc-f); color: inherit; opacity: .9; }
+    .cx__tabs button[aria-pressed="true"] { color: var(--sc-fg); background: #fff; }
+    .sc-band--paper .cx__tabs button[aria-pressed="true"] { background: var(--sc-wash); }
+    .cx__tabs button[aria-pressed="true"]::before { background: var(--sc-mint-ink); opacity: 1; }
+    .cx__tabs button[aria-pressed="true"] small { color: var(--sc-muted); }
+    .cx__tabs button.is-cue { background: var(--sc-mint-soft); color: var(--sc-fg); }
+    /* on ink (the hero) */
+    .sc-band--ink .cx__tabs button { color: rgb(234 245 241 / .62); }
+    .sc-band--ink .cx__tabs button:hover { color: rgb(234 245 241 / .75); }
+    .sc-band--ink .cx__tabs button[aria-pressed="true"] { color: #fff; background: var(--sc-ink-2); }
+    .sc-band--ink .cx__tabs button[aria-pressed="true"]::before { background: var(--sc-mint); }
+    .sc-band--ink .cx__tabs button[aria-pressed="true"] small { color: var(--sc-on-ink-muted); }
+    .sc-band--ink .cx__tabs button.is-cue { background: var(--sc-ink-3); color: #fff; }
+    .sc-band--ink .cx__hint { color: var(--sc-on-ink-muted); }
+    .sc-band--ink .cx__tabs button:focus-visible, .sc-band--ink .loop__toggle:focus-visible { outline-color: var(--sc-mint); }
+    .sc-band--ink .loop figcaption { background: var(--sc-ink-2); color: var(--sc-on-ink); }
+    .loop figcaption, .loop__toggle { bottom: 8px; }
+
+    @container (max-width: 760px) {
+      .pz .loop__stage, .pz--flip .loop__stage { grid-template-columns: 1fr; justify-items: center; row-gap: 22px; padding: 0 0 64px; }
+      .pz__dev { width: min(86cqw, calc(76vh * 412 / 866), 460px); }
+      .pz__side { display: contents; }
+      .sc-copy { order: -1; width: 100%; max-width: 520px; margin: 0; padding: 0 2cqw; justify-items: center; text-align: center; }
+      .sc-tag { justify-self: center; }
+      .sc-line, .sc-call { margin-inline: auto; }
+      .cx__tabs { order: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; max-width: 520px; }
+      .cx__tabs button { padding: 8px 10px 9px 14px; border-radius: 10px; }
+      .cx__tabs b { font-size: 15px; }
+      .cx__tabs small { font-size: 12px; }
+      .cx__hint { order: 2; padding: 0; text-align: center; }
+      .sc-h1 { font-size: clamp(42px, 13cqw, 60px); }
+    }
+    @media (max-width: 560px) { .sc-band { padding-inline: 12px; } .sc-band__in { padding-inline: 14px; } }
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+    .sc-end { margin-top: clamp(56px, 7vw, 104px); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack sc">
+    <header class="sc-band sc-band--ink sc-band--hero sc-hero">
+      <div class="sc-band__in">
+        <figure class="shot loop pz" data-pz>
+          <script type="application/json" data-pz-config>
+{"canvas":[780,1688],"img":"../../assets/img/","widths":[780],"sizes":"(max-width: 704px) 82vw, 480px","geo":{"x":0,"w":780,"T":92,"B":1688,"dy":0,"panel":[0,92,780,1596],"screen":[0,92,780,1596]},"poster":1,"playAt":0.5,"minHit":44,"screens":{"ck1":{"id":"sc-ck1-0b426a"},"ck2":{"id":"sc-ck2-c0b299"},"ck3":{"id":"sc-ck3-1e14ed"},"ex2":{"id":"sc-ex2-1fc96e"},"ex3":{"id":"sc-ex3-6c0b81"}},"steps":[{"screen":"ck1","label":"Watch","desc":"Maya Okafor's video, marked Disputed."},{"screen":"ck2","label":"Disputed","sub":"What the desk found","desc":"One claim doesn't hold up: what was said, what the desk found."},{"screen":"ck3","label":"Track record","sub":"2 calls, too few to judge","desc":"Maya's profile: her track record."},{"screen":"ex2","label":"Explain","sub":"Words you'll hear","desc":"Explain: the video in plain English, and words you'll hear."},{"screen":"ex3","label":"Pro","desc":"The same summary in Pro detail."}],"links":{"ck1":{"ck2":{"mode":"sheet","d":520,"sheet":[16,239,748,1433],"scrim":[0,92,780,1596]},"ex2":{"mode":"sheet","d":520,"sheet":[16,247,748,1425],"scrim":[0,92,780,1596]}},"ck2":{"ck3":{"mode":"push"},"ck1":{"mode":"sheet-down","d":440,"sheet":[16,239,748,1433],"scrim":[0,92,780,1596]}},"ck3":{"ck1":{"mode":"pop"}},"ex2":{"ex3":{"mode":"fade","d":260},"ck1":{"mode":"sheet-down","d":440,"sheet":[16,247,748,1425],"scrim":[0,92,780,1596]}},"ex3":{"ex2":{"mode":"fade","d":260},"ck1":{"mode":"sheet-down","d":440,"sheet":[16,247,748,1425],"scrim":[0,92,780,1596]}}},"hotspots":{"ck1":[{"r":[287,1235,80,88],"to":"ck2","at":[327,1279]},{"r":[566,1243,182,72],"to":"ex2","at":[657,1279]}],"ck2":[{"r":[52,1532,280,88],"to":"ck3","at":[192,1576]},{"r":[664,251,88,88],"to":"ck1","at":[708,295]}],"ck3":[{"r":[0,220,780,88],"to":"ck1","at":[390,264]}],"ex2":[{"r":[624,439,98,64],"to":"ex3","at":[673,471]},{"r":[664,259,88,88],"to":"ck1","at":[708,303]}],"ex3":[{"r":[502,439,118,64],"to":"ex2","at":[561,471]},{"r":[664,259,88,88],"to":"ck1","at":[708,303]}]},"demo":[{"s":"ck1","hold":1600,"cause":{"taps":[[327,1279]]},"to":"ck2"},{"s":"ck2","hold":2800,"cause":{"taps":[[192,1576]]},"to":"ck3"},{"s":"ck3","hold":2400,"cause":{"taps":[[390,264]]},"to":"ck1"},{"s":"ck1","hold":900,"cause":{"taps":[[657,1279]]},"to":"ex2"},{"s":"ex2","hold":2200,"cause":{"taps":[[673,471]]},"to":"ex3"},{"s":"ex3","hold":2400,"cause":{"taps":[[708,303]]},"to":"ck1"}]}
+          </script>
+          <div class="loop__stage">
+            <div class="pz__dev" data-pz-dev role="img" aria-label="The Watch feed as a clickable prototype. Maya Okafor, a sample creator: 3 businesses you can start this weekend for under $200, marked Disputed. A finger taps the check, and a sheet rises: One claim doesn't hold up. What was said, what TheStreet Money Desk found, Maya's reply, and Kept out of top slots until it's fixed. Maya's track record opens her profile: 2 calls so far, too few to judge. Back on the video, Explain opens a plain-English summary with words you'll hear; Pro rewrites it in Pro detail.">
+              <span class="ph__b ph__b--act" aria-hidden="true"></span><span class="ph__b ph__b--up" aria-hidden="true"></span><span class="ph__b ph__b--down" aria-hidden="true"></span><span class="ph__b ph__b--side" aria-hidden="true"></span>
+              <div class="pz__layers"></div>
+              <span class="ph__island" aria-hidden="true"></span>
+            </div>
+            <div class="pz__side">
+              <div class="sc-copy">
+                <h1 class="sc-h1">Street Creator</h1>
+                <p class="sc-line">Money advice from creators people already follow, <em>checked by TheStreet’s newsroom.</em></p>
+                <p class="sc-meta">TheStreet · Product design concept · 2026</p>
+              </div>
+            </div>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label sr-only">Pause</span>
+          </button>
+        </figure>
+      </div>
+    </header>
+
+    <section class="sc-band sc-band--wash" aria-labelledby="h-goals">
+      <div class="sc-band__in">
+        <figure class="shot loop pz" data-pz>
+          <script type="application/json" data-pz-config>
+{"canvas":[780,1688],"img":"../../assets/img/","widths":[780],"sizes":"(max-width: 704px) 82vw, 480px","geo":{"x":0,"w":780,"T":92,"B":1688,"dy":0,"panel":[0,92,780,1596],"screen":[0,92,780,1596]},"poster":2,"playAt":0.5,"minHit":44,"screens":{"on1":{"id":"sc-on1-9d4cca"},"fk2":{"id":"sc-fk2-80ce17"},"gl1":{"id":"sc-gl1-90f0eb"},"gl2":{"id":"sc-gl2-aac485"},"gl3":{"id":"sc-gl3-73ea64"},"gl4":{"id":"sc-gl4-ee4e3a"}},"steps":[{"screen":"on1","label":"Pick a goal","desc":"What are you working toward? Six goals, each with a host."},{"screen":"fk2","label":"First $1K","sub":"With Jordan and Ray","desc":"First $1K picked. You'll learn with Jordan and Ray."},{"screen":"gl1","label":"Set your number","sub":"$20 a week","desc":"Invest my first $1K. Set your number: $20 a week."},{"screen":"gl2","label":"$2,500","sub":"$50 a week","desc":"Target $2,500: $50 a week until Dec 2027."},{"screen":"gl3","label":"24 months","sub":"$25 a week","desc":"24 months: $25 a week until Dec 2028."},{"screen":"gl4","label":"Plan started","desc":"Plan started. This week, invest $25."}],"links":{"on1":{"fk2":{"mode":"fade","d":320}},"fk2":{"gl1":{"mode":"page","d":420},"on1":{"mode":"fade","d":320}},"gl1":{"gl2":{"mode":"fade","d":240}},"gl2":{"gl3":{"mode":"fade","d":240},"gl1":{"mode":"fade","d":240}},"gl3":{"gl4":{"mode":"page","d":380},"gl2":{"mode":"fade","d":240}},"gl4":{"on1":{"mode":"page","d":450}}},"hotspots":{"on1":[{"r":[44,422,336,304],"to":"fk2","at":[212,574]}],"fk2":[{"r":[44,1552,692,104],"to":"gl1","at":[390,1604]},{"r":[44,422,336,304],"to":"on1","at":[212,574]}],"gl1":[{"r":[367,755,150,72],"to":"gl2","at":[442,791]}],"gl2":[{"r":[455,902,190,72],"to":"gl3","at":[550,938]},{"r":[207,755,144,72],"to":"gl1","at":[279,791]}],"gl3":[{"r":[64,1235,652,104],"to":"gl4","at":[390,1287]},{"r":[254,902,185,72],"to":"gl2","at":[347,938]}],"gl4":[]},"demo":[{"s":"on1","hold":1500,"cause":{"taps":[[212,574]]},"to":"fk2"},{"s":"fk2","hold":1300,"cause":{"taps":[[390,1604]]},"to":"gl1"},{"s":"gl1","hold":1500,"cause":{"taps":[[442,791]]},"to":"gl2"},{"s":"gl2","hold":1400,"cause":{"taps":[[550,938]]},"to":"gl3"},{"s":"gl3","hold":1400,"cause":{"taps":[[390,1287]]},"to":"gl4"},{"s":"gl4","hold":2600,"to":"on1"}]}
+          </script>
+          <div class="loop__stage">
+            <div class="pz__dev" data-pz-dev role="img" aria-label="Picking a goal, then the Goals tab, as a clickable prototype. What are you working toward? A finger taps First $1K, with Jordan; it comes into colour and a bar says you'll learn with Jordan and Ray. Then the Goals tab: Invest my first $1K, with Jordan and Ray. Set your number: a finger picks a $2,500 target, and the line under it changes to $50 a week, until Dec 2027; then 24 months, $25 a week until Dec 2028. Start this plan: Plan started, $25 a week, and this week's step, Invest $25.">
+              <span class="ph__b ph__b--act" aria-hidden="true"></span><span class="ph__b ph__b--up" aria-hidden="true"></span><span class="ph__b ph__b--down" aria-hidden="true"></span><span class="ph__b ph__b--side" aria-hidden="true"></span>
+              <div class="pz__layers"></div>
+              <span class="ph__island" aria-hidden="true"></span>
+            </div>
+            <div class="pz__side">
+              <div class="sc-copy">
+                <h2 id="h-goals" class="sc-h">Start from a goal.</h2>
+                <p class="sc-call"><b>The call:</b> goals, not asset classes, because your goal then sets the feed, hosts and steps.</p>
+              </div>
+            </div>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label sr-only">Pause</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sc-band sc-band--paper" aria-labelledby="h-live">
+      <div class="sc-band__in">
+        <figure class="shot loop pz pz--flip" data-pz>
+          <script type="application/json" data-pz-config>
+{"canvas":[780,1688],"img":"../../assets/img/","widths":[780],"sizes":"(max-width: 704px) 82vw, 480px","geo":{"x":0,"w":780,"T":92,"B":1688,"dy":0,"panel":[0,92,780,1596],"screen":[0,92,780,1596]},"poster":1,"playAt":0.5,"minHit":44,"screens":{"lv1":{"id":"sc-lv1-41435b"},"lv2":{"id":"sc-lv2-8c7f3a"},"lv3":{"id":"sc-lv3-6cadea"}},"steps":[{"screen":"lv1","label":"Your crew","sub":"AI, Explained","desc":"AI, Explained: the crew, its weekly challenge and the noon Q&A."},{"screen":"lv2","label":"Noon Q&A","desc":"The noon Q&A, live with Helen and Dev, captioned."},{"screen":"lv3","label":"Ask","desc":"Ask Helen and Dev a question."}],"links":{"lv1":{"lv2":{"mode":"push"}},"lv2":{"lv3":{"mode":"sheet","d":520,"sheet":[16,792,748,880],"scrim":[0,0,780,1688]},"lv1":{"mode":"pop"}},"lv3":{"lv2":{"mode":"sheet-down","d":440,"sheet":[16,792,748,880],"scrim":[0,0,780,1688]}}},"hotspots":{"lv1":[{"r":[36,685,708,144],"to":"lv2","at":[390,757]}],"lv2":[{"r":[293,1548,455,104],"to":"lv3","at":[521,1600]},{"r":[16,112,88,88],"to":"lv1","at":[60,156]}],"lv3":[{"r":[664,804,88,88],"to":"lv2","at":[708,848]}]},"demo":[{"s":"lv1","hold":1900,"cause":{"taps":[[390,757]]},"to":"lv2"},{"s":"lv2","hold":2200,"cause":{"taps":[[521,1600]]},"to":"lv3"},{"s":"lv3","hold":2200,"cause":{"taps":[[708,848]]},"to":"lv2"},{"s":"lv2","hold":900,"cause":{"taps":[[60,156]]},"to":"lv1"}]}
+          </script>
+          <div class="loop__stage">
+            <div class="pz__dev" data-pz-dev role="img" aria-label="A crew page as a clickable prototype. AI, Explained, with Dev and Helen, 5,111 members: a live Noon Q&amp;A, This week's challenge and office hours. A finger taps Noon Q&amp;A and the live video pushes in: Helen and Dev answering, with captions. Ask a question raises a sheet, Ask Helen and Dev, with topic tags and Send to the Q&amp;A.">
+              <span class="ph__b ph__b--act" aria-hidden="true"></span><span class="ph__b ph__b--up" aria-hidden="true"></span><span class="ph__b ph__b--down" aria-hidden="true"></span><span class="ph__b ph__b--side" aria-hidden="true"></span>
+              <div class="pz__layers"></div>
+              <span class="ph__island" aria-hidden="true"></span>
+            </div>
+            <div class="pz__side">
+              <div class="sc-copy">
+                <h2 id="h-live" class="sc-h">Crews meet live.</h2>
+                <p class="sc-line">Creators run crews with a weekly challenge, office hours and a live noon Q&amp;A.</p>
+              </div>
+            </div>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label sr-only">Pause</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sc-band sc-band--wash" aria-labelledby="h-desk">
+      <div class="sc-band__in">
+        <figure class="shot loop pz" data-pz>
+          <script type="application/json" data-pz-config>
+{"canvas":[780,1688],"img":"../../assets/img/","widths":[780],"sizes":"(max-width: 704px) 82vw, 480px","geo":{"x":0,"w":780,"T":92,"B":1688,"dy":0,"panel":[0,92,780,1596],"screen":[0,92,780,1596]},"poster":0,"playAt":0.5,"minHit":44,"screens":{"dk1":{"id":"sc-dk1-13a375"},"dk2":{"id":"sc-dk2-3a78df"},"dk3":{"id":"sc-dk3-3cc7b1"}},"steps":[{"screen":"dk1","label":"Needs attention","sub":"A disputed claim","desc":"Creator Desk: a disputed claim, out of top slots until fixed."},{"screen":"dk2","label":"Correct","sub":"Rewrite the line","desc":"Your correction: mine paid back in a month; for most people it takes about 3."},{"screen":"dk3","label":"In review","desc":"Sent for review. A reviewer checks the fix first."}],"links":{"dk1":{"dk2":{"mode":"fade","d":300}},"dk2":{"dk3":{"mode":"fade","d":320}},"dk3":{"dk1":{"mode":"page","d":420}}},"hotspots":{"dk1":[{"r":[62,1351,656,104],"to":"dk2","at":[390,1403]}],"dk2":[{"r":[62,1551,656,104],"to":"dk3","at":[390,1603]}],"dk3":[]},"demo":[{"s":"dk1","hold":2400,"cause":{"taps":[[390,1403]]},"to":"dk2"},{"s":"dk2","hold":1900,"cause":{"taps":[[390,1603]]},"to":"dk3"},{"s":"dk3","hold":2800,"to":"dk1"}]}
+          </script>
+          <div class="loop__stage">
+            <div class="pz__dev" data-pz-dev role="img" aria-label="The Creator Desk as a clickable prototype, from Maya Okafor's side. Needs your attention: a Disputed card for 3 businesses you can start for under $200, with what she said, what the desk found, and This video is out of For You's top slots until you fix it. A finger taps Correct the video; a correction field appears with her new line. Post correction: Sent for review, and the card moves to In review while a reviewer checks the fix.">
+              <span class="ph__b ph__b--act" aria-hidden="true"></span><span class="ph__b ph__b--up" aria-hidden="true"></span><span class="ph__b ph__b--down" aria-hidden="true"></span><span class="ph__b ph__b--side" aria-hidden="true"></span>
+              <div class="pz__layers"></div>
+              <span class="ph__island" aria-hidden="true"></span>
+            </div>
+            <div class="pz__side">
+              <div class="sc-copy">
+                <h2 id="h-desk" class="sc-h">Creators correct the record.</h2>
+                <p class="sc-line">A disputed video drops out of the top slots until its creator posts a fix.</p>
+              </div>
+            </div>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false" aria-label="Pause">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label sr-only">Pause</span>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="sc-band sc-band--note" aria-label="About this concept">
+      <div class="sc-band__in">
+        <p class="sc-note">A concept. Everyone shown is fictional.</p>
+      </div>
+    </section>
+
+    <div class="wrap next-wrap end sc-end">
+      <a class="next-card" href="../street-score/">
+        <img srcset="../../assets/img/sc-next-street-score-d0dbe7-1500.webp 1500w, ../../assets/img/sc-next-street-score-d0dbe7-2500.webp 2500w" sizes="(min-width: 861px) 1520px, 1020px" src="../../assets/img/sc-next-street-score-d0dbe7-2500.webp" alt="" width="2500" height="691" loading="lazy" decoding="async">
+        <div class="scrim" aria-hidden="true"></div>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Street Score</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+  <script>
+  /* loop component: the NOOK prototype engine v3.1 (as on work/nook-reading-app/), copied, plus v3.2 for Street Creator:
+     "sheet" / "sheet-down" links (a bottom sheet rises over the page while the app's own scrim fades in behind it) and a
+     per-link "win" for "swap"; the step list is optional (2026-12-04: no step lists on the page). Belongs in ringer.js later (see the Street Creator BUILD.md). No time-seek review aid, no test
+     handle. Runs on DOMContentLoaded, after ringer.js has set up the lightbox, so the prototype frames never become
+     zoomable images. */
+  document.addEventListener("DOMContentLoaded", () => {
+
+  // NOOK HD prototype engine (v3, 2026-11-24). Replaces the loop engine for the NOOK HD pieces after Alex's review:
+  // every change has a visible cause, the transition matches the action, and the comp's real controls are clickable.
+  // Vanilla JS, no libraries. Each <figure data-pz> carries a JSON config:
+  //   screens  one frame per screen (a cut-out NOOK HD on a 1238 x 1893 canvas; the device frame is in the image)
+  //   steps    the step list (one per screen), with a four-word description for the live region
+  //   links    from -> to: the transition that control really makes (fade, page, swap, panel-up, panel-down, push,
+  //            pop), its duration, an optional "press" rectangle (the target frame's pixels there show the pressed
+  //            control, e.g. the bar icon) and an optional "then" (a second step that follows on its own)
+  //   hotspots per screen: the comp's real controls, [x, y, w, h] in canvas px, and where each goes
+  //   demo     the autoplay script: hold on a screen, then a cause (finger taps on the comp, a lift, or a press on
+  //            the step list for changes the comp has no control for), then that link's transition
+  // One virtual clock drives the demo; rendering is a pure function of time, so autoplay, Pause and play-only-in-view
+  // share one code path. Visitor input (a hotspot, the step list, a click elsewhere, which
+  // flashes the hotspots) takes over: the demo pauses and Play resumes it from the screen on show.
+  // Loading: each screen shows a small poster until its full image is decoded (img.decode()); the clock never
+  // enters a segment whose images aren't decoded, so a frame is never blank.
+  // Transitions move clipped copies of the frames: panels rise out of the bottom bar while the page above scrolls up
+  // with them (the comps show the page scrolled up by exactly the panel's travel), pushes move only the screen below
+  // the status bar, and fades are in place. Nothing zooms.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);              // fades, panels, the finger's travel
+    const ios = bez(.32, .72, 0, 1);                 // pushes and pops
+    const TAP = 600, TAP_NEXT = 340, CUE = 420, LIFT = 320, TAP_MANUAL = 380, FLASH = 600;
+    const DEF = { sheet: 520, "sheet-down": 440, fade: 350, page: 420, swap: 300, "panel-up": 520, "panel-down": 460, push: 480, pop: 420, drawer: 420, "drawer-close": 380 };
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+
+    document.querySelectorAll("[data-pz]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-pz-config]").textContent);
+      const [CW, CH] = C.canvas, G = C.geo, IMG = C.img, S = C.screens, KEYS = Object.keys(S);
+      const STEPS = C.steps, N = STEPS.length, D = C.demo, HS = C.hotspots || {};
+      const stepOf = (s) => STEPS.findIndex((st) => st.screen === s);
+      const link = (a, b) => { const l = (C.links[a] || {})[b] || {}; const mode = l.mode || "fade"; return { ...l, mode, d: l.d || DEF[mode] }; };
+      const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+      const inset = ([x, y, w, h]) => `inset(${pct(y, CH)} ${pct(CW - x - w, CW)} ${pct(CH - y - h, CH)} ${pct(x, CW)})`;
+      const mid = (r) => [r[0] + r[2] / 2, r[1] + r[3] / 2];
+
+      // ---------- build: three copies of each frame (still, moving, pressed), the finger, the hotspots ----------
+      const dev = fig.querySelector("[data-pz-dev]"), layers = dev.querySelector(".pz__layers");
+      const scr = {};
+      KEYS.forEach((k) => {
+        const sp = S[k], el = document.createElement("div");
+        const srcset = C.widths.map((w) => `${IMG}${sp.id}-${w}.webp ${w}w`).join(", ");
+        const im = `<img class="pz__img" alt="" width="${CW}" height="${CH}" sizes="${C.sizes}" data-srcset="${srcset}" data-src="${IMG}${sp.id}-${C.widths[0]}.webp">`;
+        el.className = "pz__scr";
+        el.innerHTML = `<div class="pz__part pz__base"><img class="pz__poster" alt="" width="${CW}" height="${CH}" data-src="${IMG}${sp.id}-poster.webp">${im}</div>`
+          + `<div class="pz__part pz__mov">${im}<span class="pz__dim"></span></div><div class="pz__part pz__prs">${im}</div>`;
+        layers.append(el);
+        const [base, mov, prs] = el.children;
+        scr[k] = { el, base, mov, prs, movImg: mov.querySelector(".pz__img"), dim: mov.querySelector(".pz__dim"),
+          poster: el.querySelector(".pz__poster"), full: [...el.querySelectorAll(".pz__img")] };
+        (HS[k] || []).forEach((h) => {
+          const b = document.createElement("span");
+          b.className = "pz__hs"; b.dataset.s = k;
+          Object.assign(b.style, { left: pct(h.r[0], CW), top: pct(h.r[1], CH), width: pct(h.r[2], CW), height: pct(h.r[3], CH) });
+          layers.append(b);
+        });
+      });
+      const fingerEl = document.createElement("span"), tapEl = document.createElement("span");
+      fingerEl.className = "pz__finger"; tapEl.className = "pz__tap";
+      fingerEl.setAttribute("aria-hidden", "true"); tapEl.setAttribute("aria-hidden", "true");
+      const scrimEl = document.createElement("span"); scrimEl.className = "pz__scrim"; scrimEl.setAttribute("aria-hidden", "true");
+      layers.append(scrimEl, tapEl, fingerEl);
+      if ("ResizeObserver" in window) new ResizeObserver(([e]) => layers.style.setProperty("--sb", (e.contentRect.width / (C.screenPt || 390) * 3).toFixed(2) + "px")).observe(layers);
+      const hsEls = [...layers.querySelectorAll(".pz__hs")];
+
+      // ---------- step list ----------
+      const stepsBox = fig.querySelector("[data-steps]");
+      const stepBtns = !stepsBox ? [] : STEPS.map((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-pressed", "false");
+        b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`;
+        b.addEventListener("click", () => jump(i));
+        stepsBox.append(b);
+        return b;
+      });
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster first, then the full frame (all three copies), each decoded before use ----------
+      const L = {}; KEYS.forEach((k) => { L[k] = { p: null, f: null, pOk: false, fOk: false }; });
+      function posterOf(k) {
+        const s = L[k];
+        if (!s.p) { const im = scr[k].poster; im.src = im.dataset.src; s.p = dec(im).then(() => { s.pOk = true; kick(); }); }
+        return s.p;
+      }
+      function fullOf(k) {
+        const s = L[k];
+        if (!s.f) s.f = posterOf(k).then(() => Promise.all(scr[k].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; scr[k].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const ORDER = [...new Set(D.map((b) => b.s).concat(KEYS))];
+      function preload(k) {                          // the screen on show first, then the rest in demo order
+        KEYS.forEach(posterOf);
+        const rest = ORDER.slice(ORDER.indexOf(k)).concat(ORDER.slice(0, ORDER.indexOf(k)));
+        rest.reduce((p, s) => p.then(() => fullOf(s)), Promise.resolve());
+      }
+
+      // ---------- timeline ----------
+      const segs = []; let T = 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      D.forEach((b, j) => {
+        const held = D[(j - 1 + D.length) % D.length].keep || null;   // the finger is still down from the beat before
+        add({ k: "hold", b: j, s: b.s, d: b.hold, held });
+        const c = b.cause || {};
+        const cd = c.taps ? TAP + (c.taps.length - 1) * TAP_NEXT : c.tab ? CUE : c.lift ? LIFT : 0;
+        if (cd) add({ k: "cause", b: j, s: b.s, d: cd, held });
+        const ln = link(b.s, b.to);
+        add({ k: "trans", b: j, s: b.s, to: b.to, d: ln.d, ln, held });
+      });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const canRun = (g) => g.k === "hold" ? L[g.s].pOk || L[g.s].fOk : L[g.s].fOk && L[D[g.b].to].fOk;
+
+      // ---------- drawing ----------
+      let on = [];
+      function begin() {
+        on.forEach(([k, w]) => {
+          const o = scr[k], el = o[w];
+          el.classList.remove("is-on"); el.style.cssText = "";
+          if (w === "mov") { o.movImg.style.transform = ""; o.movImg.style.clipPath = ""; o.dim.style.opacity = ""; }
+        });
+        on = []; scrimEl.style.opacity = 0;
+      }
+      function part(k, w, o = {}) {
+        const s = scr[k], el = s[w];
+        el.classList.add("is-on"); on.push([k, w]);
+        el.style.zIndex = o.z || 1;
+        if (o.op != null) el.style.opacity = o.op;
+        if (o.win) el.style.clipPath = inset(o.win);
+        if (w === "mov") {
+          s.movImg.style.transform = `translate(${pct(o.tx || 0, CW)}, ${pct(o.ty || 0, CH)})`;
+          s.movImg.style.clipPath = o.clip ? inset(o.clip) : "";
+          s.dim.style.opacity = o.dim || 0;
+        }
+      }
+      const CONTENT = [G.x, G.T, G.w, G.B - G.T];       // between the header and the bottom bar
+      function still(k) { begin(); part(k, "base"); }
+      // a panel over a page: q = 0 closed, 1 open. The page's content scrolls up by dy while the panel rises from the
+      // bar; the panel frame's own content (its scrolled page strip and the panel) comes up beneath, clipped.
+      function panel(base, pan, q) {
+        part(base, "base", { z: 1 });
+        part(base, "mov", { z: 3, win: CONTENT, clip: CONTENT, ty: -G.dy * q });
+        const top = G.panel[1] + G.dy * (1 - q);       // only the panel rises; the page strip above it is the page itself
+        part(pan, "mov", { z: 4, win: [G.x, top, G.w, Math.max(0, G.B - top)], clip: G.panel, ty: G.dy * (1 - q) });
+      }
+      // a drill-in: only the screen below the status bar moves; the page behind slides a little and dims
+      function push(a, b, e) {
+        const R = G.screen, W = R[2];
+        part(a, "base", { z: 1 });
+        part(a, "mov", { z: 3, win: R, clip: R, tx: -.28 * W * e, dim: .22 * e });
+        part(b, "mov", { z: 4, win: R, clip: R, tx: W * (1 - e) });
+      }
+      function trans(a, b, ln, p) {
+        const m = ln.mode, e = m === "push" || m === "pop" || m === "sheet" || m === "sheet-down" ? ios(p) : inOut(p);
+        begin();
+        if (m === "panel-up") panel(a, b, e);
+        else if (m === "panel-down") panel(b, a, 1 - e);
+        else if (m === "push") push(a, b, e);
+        else if (m === "pop") push(b, a, 1 - e);
+        else if (m === "swap") { const R = ln.win || G.panel; part(a, "base", { z: 1 }); part(b, "mov", { z: 3, win: R, clip: R, op: e }); }
+        else if (m === "sheet" || m === "sheet-down") {      // a bottom sheet rises from the bottom edge (or sinks back); the page stays put under the app's scrim
+          const q = m === "sheet" ? e : 1 - e, [sx, sy, sw] = ln.sheet, dy = (CH - sy) * (1 - q);
+          part(m === "sheet" ? a : b, "base", { z: 1 });
+          scrimEl.style.clipPath = inset(ln.scrim || [0, 0, CW, CH]); scrimEl.style.opacity = q;
+          part(m === "sheet" ? b : a, "mov", { z: 4, win: [sx, sy + dy, sw, Math.max(0, CH - sy - dy)], clip: [sx, sy, sw, CH - sy], ty: dy });
+        }
+        else if (m === "drawer") { const R = G.drawer; part(a, "base", { z: 1 }); part(b, "mov", { z: 3, win: R, clip: R, tx: -R[2] * (1 - e) }); }   // a menu slides in from its edge
+        else if (m === "drawer-close") { const R = G.drawer; part(b, "base", { z: 1 }); part(a, "mov", { z: 3, win: R, clip: R, tx: -R[2] * e }); }
+        else { part(a, "base", { z: 1 }); part(b, "base", { z: 2, op: e }); }   // fade (in place) and page (a page load)
+        if (ln.press) part(b, "prs", { z: 6, win: ln.press });
+      }
+      function finger(f) {
+        if (!f || f.op <= 0) { fingerEl.style.opacity = 0; fingerEl.classList.remove("is-down"); return; }
+        fingerEl.style.left = pct(f.x, CW); fingerEl.style.top = pct(f.y, CH);
+        fingerEl.style.opacity = Math.min(1, f.op); fingerEl.classList.toggle("is-down", !!f.down);
+      }
+      function ripple(r) {
+        if (!r || r.q <= 0 || r.q >= 1) { tapEl.style.opacity = 0; return; }
+        tapEl.style.left = pct(r.x, CW); tapEl.style.top = pct(r.y, CH);
+        tapEl.style.opacity = r.q < .2 ? r.q / .2 : 1 - (r.q - .2) / .8;
+        tapEl.style.transform = `scale(${.5 + .9 * Math.min(1, r.q / .7)})`;
+      }
+      let cueIdx = -1;
+      function cue(i) { if (i === cueIdx) return; stepBtns[cueIdx]?.classList.remove("is-cue"); cueIdx = i; stepBtns[i]?.classList.add("is-cue"); }
+
+      // where the finger is after a beat's cause (null if it has lifted or there was none)
+      const lastPt = (b, held) => b.cause?.taps ? b.cause.taps[b.cause.taps.length - 1] : b.cause?.lift ? null : held;
+
+      let cur = null, curStep = -1, near = false, busy = false;
+      function setStep(i, announce) {
+        if (i !== curStep) {
+          curStep = i;
+          stepBtns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+        }
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+      }
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), b = D[g.b], c = b.cause || {}, ln = link(b.s, b.to);
+        let f = null, r = null, ci = -1;
+        if (g.k === "hold") { still(g.s); if (g.held) f = { x: g.held[0], y: g.held[1], op: 1, down: true }; }
+        else if (g.k === "cause") {
+          still(g.s);
+          if (c.tab) ci = stepOf(b.to);
+          else if (c.lift) { const [x, y] = g.held || c.at; f = { x, y, op: 1 - p, down: p < .3 }; r = { x, y, q: p }; }
+          else if (c.taps) {
+            const P = c.taps, u = t - g.t0, first = u < TAP;
+            const i = first ? 0 : Math.min(P.length - 1, 1 + Math.floor((u - TAP) / TAP_NEXT));
+            const q = first ? u / TAP : clamp((u - TAP - (i - 1) * TAP_NEXT) / TAP_NEXT);
+            const from = first ? [P[0][0] + 70, P[0][1] + 110] : P[i - 1], at = first ? .45 : .5, end = first ? .62 : .75;
+            const e = inOut(clamp(q / at)), last = i === P.length - 1;
+            f = { x: from[0] + (P[i][0] - from[0]) * e, y: from[1] + (P[i][1] - from[1]) * e, op: first ? q / .15 : 1,
+              down: q >= at && (q < end || (last && b.keep)) };
+            if (q >= at) r = { x: P[i][0], y: P[i][1], q: (q - at) / (1 - at) };
+            if (last && q >= at && ln.press) part(b.to, "prs", { z: 6, win: ln.press });
+          }
+        } else {
+          trans(g.s, g.to, ln, p);
+          const lp = lastPt(b, g.held);
+          if (b.keep && lp) { const e = inOut(p); f = { x: lp[0] + (b.keep[0] - lp[0]) * e, y: lp[1] + (b.keep[1] - lp[1]) * e, op: 1, down: true }; }
+          else if (lp) f = { x: lp[0], y: lp[1], op: 1 - p / .3, down: false };
+        }
+        finger(f); ripple(r); cue(ci);
+        cur = g.k === "trans" && p >= .5 ? g.to : g.s;
+        setStep(stepOf(cur), false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                       // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      function kick() { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } }
+
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play"; btn.setAttribute("aria-label", on ? "Pause" : "Play");
+        if (on && dirty) {                             // resume the demo from the screen on show
+          const j = D.findIndex((b) => b.s === cur);
+          t = j < 0 ? 0 : segs.find((g) => g.b === j).t0;
+          dirty = false;
+        }
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) { setAuto(false); if (cur) { still(cur); finger(null); ripple(null); } } };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      // the visitor takes over: pause on the screen on show, with nothing half-drawn
+      function takeover() {
+        if (auto) setAuto(false);
+        dirty = true; cue(-1); finger(null); ripple(null);
+        if (cur) still(cur);
+      }
+      // go to a screen the way its control goes there; "at" is where the visitor's tap landed (a hotspot)
+      function goTo(to, at, chain) {
+        if (busy || tween || !to || to === cur) return;
+        takeover(); busy = true;
+        const from = cur, ln = link(from, to);
+        Promise.all([fullOf(from), fullOf(to)]).then(() => {
+          const run = () => play(ln.d, (p) => trans(from, to, ln, p), () => {
+            still(to); cur = to; busy = false; setStep(stepOf(to), true);
+            if (chain && ln.then) setTimeout(() => goTo(ln.then.to, ln.then.at, true), reduce.matches ? 0 : ln.then.after || 260);
+          });
+          if (at && !reduce.matches) {
+            play(TAP_MANUAL, (p) => {
+              still(from);
+              if (p > .3 && ln.press) part(to, "prs", { z: 6, win: ln.press });
+              finger({ x: at[0], y: at[1], op: p < .15 ? p / .15 : 1, down: p > .3 && p < .75 });
+              ripple({ x: at[0], y: at[1], q: (p - .3) / .7 });
+            }, () => { finger(null); ripple(null); run(); });
+          } else run();
+        });
+      }
+      function jump(i) {
+        if (busy || tween) return;
+        const to = STEPS[i].screen;
+        if (to === cur) { takeover(); setStep(i, true); return; }
+        goTo(to, null, false);
+      }
+
+      // ---------- the device: hotspots go where the control goes; a click elsewhere flashes the hotspots ----------
+      const toCanvas = (e) => { const r = layers.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CW, (e.clientY - r.top) / r.height * CH]; };
+      // the hit area is at least MIN css px square around each control (the outline stays the drawn size); nearest wins
+      const MIN = C.minHit || 44;
+      const hit = (k, [x, y]) => {
+        const m = MIN / (layers.getBoundingClientRect().width / CW);
+        let best = null, bd = Infinity;
+        (HS[k] || []).forEach((h) => {
+          const [cx, cy] = mid(h.r), hw = Math.max(h.r[2], m) / 2, hh = Math.max(h.r[3], m) / 2;
+          if (Math.abs(x - cx) <= hw && Math.abs(y - cy) <= hh) { const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = h; } }
+        });
+        return best;
+      };
+      let flashT = 0;
+      function flash() {
+        hsEls.forEach((el) => el.classList.toggle("is-cur", el.dataset.s === cur));
+        fig.classList.remove("is-flash"); void fig.offsetWidth; fig.classList.add("is-flash");
+        clearTimeout(flashT); flashT = setTimeout(() => fig.classList.remove("is-flash"), FLASH);
+      }
+      dev.addEventListener("click", (e) => {
+        if (busy || tween || !cur) return;
+        const pt = toCanvas(e), h = hit(cur, pt);
+        if (h) { goTo(h.to, h.at || mid(h.r), true); return; }
+        takeover(); flash();
+        if (C.blankGoesOn !== false && !(HS[cur] || []).length) {               // a screen with no controls drawn: go on, as the demo does
+          const b = D.find((x) => x.s === cur);
+          if (b) setTimeout(() => goTo(b.to, null, false), reduce.matches ? 0 : FLASH * .5);
+        }
+      });
+      dev.addEventListener("pointermove", (e) => { dev.style.cursor = cur && hit(cur, toCanvas(e)) ? "pointer" : "default"; });
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      const first = reduce.matches ? STEPS[C.poster].screen : D[0].s;
+      if ("IntersectionObserver" in window) {
+        // load as the figure nears the viewport; play only while enough of the device itself is on screen
+        const PLAY = C.playAt || .25;
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(cur || first); }
+        }, { rootMargin: "300px 0px" }).observe(fig);
+        new IntersectionObserver(([e]) => {
+          inView = e.intersectionRatio >= PLAY - .001; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, PLAY - .001, 1] }).observe(dev);
+      } else { inView = near = true; preload(first); }
+      if (reduce.matches) { cur = first; still(first); setStep(C.poster, false); syncReduce(); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+  });
+  </script>
+</body>
+</html>

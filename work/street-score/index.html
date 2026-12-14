@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Street Score · Alex Grinshpoon</title>
+  <meta name="description" content="Street Score, a concept for TheStreet: AI reads what top analysts say about a stock and turns it into one score, with the reasons and sources.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/street-score/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Street Score · Alex Grinshpoon">
+  <meta property="og:description" content="Street Score, a concept for TheStreet: AI reads what top analysts say about a stock and turns it into one score, with the reasons and sources.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/street-score/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Street Score · Alex Grinshpoon">
+  <meta name="twitter:description" content="Street Score, a concept for TheStreet: AI reads what top analysts say about a stock and turns it into one score, with the reasons and sources.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <link rel="stylesheet" href="../../assets/cards.css">
+  <script src="../../ringer.js"></script>
+  <script src="../../assets/cards.js" defer></script>
+  <style>
+    /* Street Score case page: the Pearson+ v3 prototype engine (copied in _intake/builds/street-score/_src/engine.css), an
+       iPhone 15 Pro Max frame for the prototype's 430 x 932 screens, and the layouts. Page-scoped for now; belongs in
+       ringer.css with the engine once approved (see BUILD.md). */
+    /* ---- loop component (as proposed for ringer.css in the earlier Pearson+ notes) ---- */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+
+    /* ---- prototype engine ([data-pp]) ---- */
+    .pp__vp { overflow: hidden; overflow: clip; background: #111316; isolation: isolate; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .pp__layers { position: absolute; inset: 0; }
+    .pp__vp img { -webkit-user-drag: none; }
+    .pp__scr { position: absolute; inset: 0; visibility: hidden; }
+    .pp__scr.is-on { visibility: visible; }
+    .pp__body { position: absolute; inset: 0; overflow: hidden; background: #111316; will-change: transform; }
+    .pp__poster { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+    .pp__scroll { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+    .pp__page { display: block; width: 100%; height: auto; }
+    .pp__hots, .pp__fixed { position: absolute; inset: 0; pointer-events: none; }
+    .pp__hots .pp__hot, .pp__fixed .pp__hot { pointer-events: auto; }
+    .pp__pin, .pp__stat { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; z-index: 2; pointer-events: none; }
+    .pp__stat { z-index: 4; }
+    .pp__pin img, .pp__stat img { display: block; width: 100%; height: auto; }
+    .pp__bar { position: absolute; left: 0; bottom: 0; width: 100%; z-index: 2; pointer-events: none; }
+    .pp__fixed { z-index: 3; }
+    .pp__dim { position: absolute; inset: 0; z-index: 5; background: #000; opacity: 0; pointer-events: none; }
+    .pp__scr .pp__page, .pp__scr .pp__pin, .pp__scr .pp__stat, .pp__scr .pp__bar { visibility: hidden; }
+    .pp__scr.is-on.is-ready .pp__page, .pp__scr.is-on.is-ready .pp__pin, .pp__scr.is-on.is-ready .pp__stat, .pp__scr.is-on.has-poster .pp__bar { visibility: visible; }
+    .pp__scr.is-ready .pp__poster { visibility: hidden; }
+    .pp__hot { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+    .pp__scr:not(.is-cur) .pp__hot { visibility: hidden; }
+    .pp__hot:hover { box-shadow: inset 0 0 0 1.5px rgb(96 165 255 / .55); }
+    .pp__hot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .pp.is-hint .pp__scr.is-cur .pp__hot { background: rgb(64 140 255 / .2); box-shadow: inset 0 0 0 2px rgb(96 165 255 / .95); animation: pp-hint .6s ease-out forwards; }
+    @keyframes pp-hint { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    .pp__press { position: absolute; z-index: 7; border-radius: 12px; background: #000; opacity: 0; pointer-events: none; }
+    .pp__finger { position: absolute; z-index: 8; width: 11%; aspect-ratio: 1; margin: -5.5% 0 0 -5.5%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: rgb(255 255 255 / .4); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8), 0 4px 14px rgb(0 0 0 / .35); }
+    .pp__sb { position: absolute; z-index: 7; right: .35%; width: .45%; min-height: 24px; border-radius: 99px; background: rgb(255 255 255 / .5); opacity: 0; pointer-events: none; }
+    .pp__cursor { position: absolute; z-index: 9; width: calc(var(--u, 1px) * 19); left: 80%; top: 90%; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .12s; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
+    .pp__cursor svg { display: block; width: 100%; height: auto; }
+
+
+    /* ---- iPhone 15 Pro Max (2023), drawn to scale in 0.1 mm: body 76.7 x 160 mm, 2.7 mm borders, 430 x 932 screen,
+       Dynamic Island, titanium edge; Action button and volume on the left, side button on the right ---- */
+    .ip15 { position: relative; aspect-ratio: 767 / 1600; flex: none; filter: drop-shadow(0 26px 34px rgb(17 18 20 / .26)); }
+    .ip15__frame { position: absolute; left: -1.3038%; top: 0; width: 102.6076%; height: 100%; overflow: visible; }
+    .ip15__screen { position: absolute; left: 3.5202%; top: 1.7063%; width: 92.9596%; height: 96.5875%; border-radius: 12.79% / 5.901%; overflow: hidden; background: #0d2a25; isolation: isolate; }
+    .ip15__screen .pp__vp { position: absolute; inset: 0; }
+    .ip15__island { position: absolute; z-index: 9; left: 50%; top: 1.1803%; width: 29.3023%; height: 3.97%; translate: -50% 0; border-radius: 999px; background: #000; pointer-events: none; }
+    .ip15__island i { position: absolute; right: 9%; top: 27%; height: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #23304a, #050608 70%); }
+    .ip15__home { position: absolute; z-index: 9; left: 50%; bottom: .858%; width: 32.558%; height: .5365%; translate: -50% 0; border-radius: 99px; background: #fff; mix-blend-mode: difference; pointer-events: none; }
+
+    /* ---- layouts: one large phone; the hero sets the title beside it. No step lists, labels or captions. ---- */
+    .pp .loop__stage { background: var(--soft); display: grid; justify-content: center; align-items: center; padding: 24px; }
+    .pp--solo .ip15 { height: min(88svh, 960px); }
+    .pp--hero .loop__stage, .pp--solo .loop__stage { grid-template-columns: auto minmax(300px, 400px); column-gap: clamp(40px, 6cqw, 104px); }
+    .pp--flip .loop__stage { grid-template-columns: minmax(300px, 400px) auto; }
+    .pp--flip .pp__intro { order: -1; }
+    .pp__intro .chapter__title { margin: 0; }
+    .pp__intro .chapter__text { margin: 0; max-width: 30ch; text-wrap: pretty; }
+    .pp__dev { position: relative; }
+    .pp .pp__dev .loop__toggle { right: auto; left: calc(100% + 18px); bottom: 2%; }
+    .pp--hero .ip15 { height: min(86svh, 920px); }
+    .pp .loop__toggle { padding: 9px; }
+    /* the pointer first enters a phone: its tappable controls flash once, as in Figma (no words needed) */
+    .pp__intro { display: grid; gap: 14px; }
+    .pp__intro .case-title { margin: 0; font-size: clamp(44px, 4.6cqw, 72px); line-height: .95; }
+    .pp__intro .case-lede { margin: 0; max-width: 30ch; font-size: 18px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+    .pp__meta { margin: 0; max-width: 40ch; font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--ink-3); }
+    .chapter__text.call { margin-top: 12px; }
+    @container (max-width: 700px) {
+      .pp .loop__stage { grid-template-columns: 1fr; justify-items: center; row-gap: 22px; padding: 16px 12px 60px; }
+      .pp--solo .ip15, .pp--hero .ip15 { height: min(84svh, (100cqw - 32px) * 1600 / 767); }
+      .pp--hero .pp__intro, .pp--solo .pp__intro { order: -1; padding: 8px 2cqw 4px; text-align: center; justify-items: center; }
+      .pp .pp__dev .loop__toggle { left: auto; right: 0; bottom: -48px; }
+      .pp--hero .pp__intro .case-title { font-size: clamp(40px, 13cqw, 56px); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <figure class="shot loop pp pp--hero pp--hero" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/","poster":4,"devices":[{"key":"phone","kind":"phone","vw":860,"vh":1864,"widths":[860],"sizes":"(max-width: 700px) 84vw, 410px","status":108}],"screens":{"intro":{"dev":"phone","id":"ss-intro-78893a","h":1864,"sticky":260,"hots":[{"r":[40,1534,780,122],"label":"Search","to":1,"mode":"push","aria":"Search for companies and stocks to follow"}]},"search":{"dev":"phone","id":"ss-search-eb8ab7","h":2630,"sticky":260,"hots":[{"r":[659,1319,161,62],"label":"Follow Apple","to":2,"mode":"fade"},{"r":[52,156,56,56],"fixed":true,"label":"Back","to":0,"mode":"pop"}],"bar":{"id":"ss-search-eb8ab7-dock-860","h":194}},"followed":{"dev":"phone","id":"ss-followed-ae5457","h":1864,"sticky":260,"hots":[{"r":[659,1319,161,62],"label":"Following Apple","to":1,"mode":"fade","aria":"Unfollow Apple"},{"r":[40,1696,780,100],"fixed":true,"label":"Done","to":3,"mode":"push","aria":"Done, following 7"},{"r":[52,156,56,56],"fixed":true,"label":"Back","to":0,"mode":"pop"}]},"following":{"dev":"phone","id":"ss-following-b61a36","h":3282,"sticky":260,"hots":[{"r":[82,828,696,154],"label":"Tesla Inc","to":4,"mode":"push"}]},"stock":{"dev":"phone","id":"ss-stock-74eb94","h":4160,"sticky":260,"hots":[{"r":[52,156,56,56],"fixed":true,"label":"Back","to":3,"mode":"pop"}]}},"steps":[{"label":"Welcome","show":{"phone":"intro"},"desc":"A wall of stocks and a search box."},{"label":"Search","show":{"phone":"search"},"desc":"Search, with each stock's score."},{"label":"Follow","show":{"phone":"followed"},"desc":"Apple followed."},{"label":"My stocks","show":{"phone":"following"},"desc":"My stocks, each with its score."},{"label":"Street Score","show":{"phone":"stock"},"desc":"Tesla's Street Score: 67%, leaning bull."}],"demo":[{"hold":1700},{"tap":{"phone":"Search"}},{"hold":1200},{"tap":{"phone":"Follow Apple"}},{"hold":1700},{"tap":{"phone":"Done"}},{"hold":1300},{"tap":{"phone":"Tesla Inc"}},{"hold":1600},{"scroll":{"phone":520}},{"hold":1500},{"auto":0,"mode":"fade","d":600}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Street Score prototype on a phone" aria-describedby="ss-hero-desc">
+            <div class="ip15">
+              <svg class="ip15__frame" viewBox="-10 0 787 1600" aria-hidden="true">
+                <g fill="#4a4b4e"><rect x="-8" y="300" width="12" height="74" rx="4"/><rect x="-8" y="452" width="12" height="122" rx="4"/><rect x="-8" y="612" width="12" height="122" rx="4"/><rect x="763" y="470" width="12" height="196" rx="4"/></g>
+                <rect width="767" height="1600" rx="124" fill="#5b5d61"/>
+                <rect x="3" y="3" width="761" height="1594" rx="121" fill="#2a2b2e"/>
+                <rect x="9" y="9" width="749" height="1582" rx="115" fill="#050506"/>
+              </svg>
+              <div class="ip15__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip15__island" aria-hidden="true"><i></i></span>
+                <span class="ip15__home" aria-hidden="true"></span>
+              </div>
+            </div>
+            <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label sr-only">Pause</span>
+        </button>
+          </div>
+          <div class="pp__intro">
+            <h1 class="case-title">Street Score</h1>
+            <p class="case-lede">A Rotten Tomatoes score for stocks: AI turns top analysts’ takes into one verdict.</p>
+            <p class="pp__meta">TheStreet · Product design · Concept with sample data</p>
+          </div>
+          <p class="sr-only" id="ss-hero-desc">Street Score concept on an iPhone, played as a prototype: the welcome screen, a wall of stock tiles with a line saying AI reads analyst reports and a search box; search, listing popular stocks with their scores and Follow buttons; Apple followed, with a confirmation; My stocks, each stock with its score, analyst count and a bull and bear bar, Tesla showing its top takes; and Tesla's Street Score page: 67%, leaning bull, 8 bull, 1 neutral and 3 bear takes, and an AI summary.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+      </figure>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <figure class="shot loop pp pp--solo pp--sources" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/","poster":1,"devices":[{"key":"phone","kind":"phone","vw":860,"vh":1864,"widths":[860],"sizes":"(max-width: 700px) 84vw, 410px","status":108}],"screens":{"stock":{"dev":"phone","id":"ss-stock-74eb94","h":4160,"sticky":260,"hots":[{"r":[546,1194,136,38],"label":"Kamich","to":1,"mode":"push","aria":"Source: Kamich"}]},"detail":{"dev":"phone","id":"ss-detail-69d37e","h":2692,"sticky":260,"hots":[{"r":[40,706,780,140],"label":"Bruce Kamich","to":3,"mode":"push","aria":"Analyst: Bruce Kamich"},{"r":[225,1704,189,36],"label":"How scores work","to":2,"mode":"rise"},{"r":[52,156,56,56],"fixed":true,"label":"Back","to":0,"mode":"pop"}]},"how":{"dev":"phone","id":"ss-how-3b9400","h":1864,"sticky":260,"hots":[{"r":[44,1692,772,100],"label":"Got it","to":1,"mode":"sink"},{"r":[0,0,860,870],"label":"Close","aria":"Close the sheet","to":1,"mode":"sink"}],"sheet":882,"scrim":"rgb(5 31 36)","dim":0.5},"profile":{"dev":"phone","id":"ss-profile-3a9794","h":2740,"sticky":260,"hots":[{"r":[52,156,56,56],"fixed":true,"label":"Back","to":1,"mode":"pop"}]}},"steps":[{"label":"AI summary","show":{"phone":"stock"},"y":{"phone":734},"desc":"The AI summary, each point tagged with its source."},{"label":"The take","show":{"phone":"detail"},"desc":"One take, summarized in 30 seconds, with why it scored 94%."},{"label":"How it's scored","show":{"phone":"how"},"desc":"How the Street Score works: score, conviction, track record and AI summaries, explained."},{"label":"The analyst","show":{"phone":"profile"},"desc":"The analyst: calls right, calls tracked, latest takes."}],"demo":[{"hold":1900},{"tap":{"phone":"Kamich"}},{"hold":1500},{"tap":{"phone":"How scores work"}},{"hold":3000},{"tap":{"phone":"Got it"}},{"hold":700},{"tap":{"phone":"Bruce Kamich"}},{"hold":1300},{"scroll":{"phone":600}},{"hold":1700},{"auto":0,"mode":"fade","d":600}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Street Score prototype: from the AI summary to a take and its analyst" aria-describedby="ss-sources-desc">
+            <div class="ip15">
+              <svg class="ip15__frame" viewBox="-10 0 787 1600" aria-hidden="true">
+                <g fill="#4a4b4e"><rect x="-8" y="300" width="12" height="74" rx="4"/><rect x="-8" y="452" width="12" height="122" rx="4"/><rect x="-8" y="612" width="12" height="122" rx="4"/><rect x="763" y="470" width="12" height="196" rx="4"/></g>
+                <rect width="767" height="1600" rx="124" fill="#5b5d61"/>
+                <rect x="3" y="3" width="761" height="1594" rx="121" fill="#2a2b2e"/>
+                <rect x="9" y="9" width="749" height="1582" rx="115" fill="#050506"/>
+              </svg>
+              <div class="ip15__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip15__island" aria-hidden="true"><i></i></span>
+                <span class="ip15__home" aria-hidden="true"></span>
+              </div>
+            </div>
+            <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label sr-only">Pause</span>
+        </button>
+          </div>
+          <div class="pp__intro">
+            <h2 id="c1" class="chapter__title display">Every point shows its source</h2>
+            <p class="chapter__text"><b>The call:</b> name the analyst behind every point, so anyone can check the score.</p>
+          </div>
+          <p class="sr-only" id="ss-sources-desc">Street Score concept on an iPhone: the AI summary on Tesla's Street Score page, each point tagged with the analyst it came from; a tap on one tag opens that take, a bull call with a 30-second AI summary and why it scored 94%; a tap on How scores work raises a sheet explaining the score, conviction, track record and AI summaries; a tap on the analyst opens their profile with a track record of calls right, calls tracked and past calls.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <figure class="shot loop pp pp--solo pp--flip pp--sides" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/","poster":1,"devices":[{"key":"phone","kind":"phone","vw":860,"vh":1864,"widths":[860],"sizes":"(max-width: 700px) 84vw, 410px","status":108}],"screens":{"stock":{"dev":"phone","id":"ss-stock-74eb94","h":4160,"sticky":260,"hots":[{"r":[40,1632,380,100],"label":"Bull vs Bear","to":1,"mode":"push"}]},"bvb":{"dev":"phone","id":"ss-bvb-15c066","h":2512,"sticky":260,"hots":[{"r":[52,156,56,56],"fixed":true,"label":"Back","to":0,"mode":"pop"}]}},"steps":[{"label":"Street Score","show":{"phone":"stock"},"y":{"phone":1300},"desc":"Tesla's Street Score, with Bull vs Bear and Ask AI."},{"label":"Bull vs Bear","show":{"phone":"bvb"},"desc":"Bull vs Bear: the bull case and the bear case, where they agree, and what could flip the score."}],"demo":[{"hold":1700},{"tap":{"phone":"Bull vs Bear"}},{"hold":1900},{"scroll":{"phone":648}},{"hold":2200},{"auto":0,"mode":"fade","d":600}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Street Score prototype: Bull vs Bear" aria-describedby="ss-sides-desc">
+            <div class="ip15">
+              <svg class="ip15__frame" viewBox="-10 0 787 1600" aria-hidden="true">
+                <g fill="#4a4b4e"><rect x="-8" y="300" width="12" height="74" rx="4"/><rect x="-8" y="452" width="12" height="122" rx="4"/><rect x="-8" y="612" width="12" height="122" rx="4"/><rect x="763" y="470" width="12" height="196" rx="4"/></g>
+                <rect width="767" height="1600" rx="124" fill="#5b5d61"/>
+                <rect x="3" y="3" width="761" height="1594" rx="121" fill="#2a2b2e"/>
+                <rect x="9" y="9" width="749" height="1582" rx="115" fill="#050506"/>
+              </svg>
+              <div class="ip15__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip15__island" aria-hidden="true"><i></i></span>
+                <span class="ip15__home" aria-hidden="true"></span>
+              </div>
+            </div>
+            <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label sr-only">Pause</span>
+        </button>
+          </div>
+          <div class="pp__intro">
+            <h2 id="c2" class="chapter__title display">Both sides, side by side</h2>
+            <p class="chapter__text">Where bulls and bears disagree, where they agree, and what could flip it.</p>
+          </div>
+          <p class="sr-only" id="ss-sides-desc">Street Score concept on an iPhone: Tesla's Street Score page with Bull vs Bear and Ask AI buttons over a sentiment versus price chart; a tap on Bull vs Bear opens the debate, 8 bull and 3 bear takes, the bull case and the bear case in two columns with each analyst named, where they agree, and the dates that could flip the score.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c3">
+      <figure class="shot loop pp pp--solo pp--ask" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/","poster":2,"devices":[{"key":"phone","kind":"phone","vw":860,"vh":1864,"widths":[860],"sizes":"(max-width: 700px) 84vw, 410px","status":108}],"screens":{"ask":{"dev":"phone","id":"ss-ask-947f2f","h":1864,"sticky":260,"hots":[{"r":[40,699,551,78],"label":"Why are some analysts bearish on TSLA?","to":1,"mode":"fade"}]},"asking":{"dev":"phone","id":"ss-asking-4a0b7e","h":1864,"sticky":260,"hots":[]},"answer":{"dev":"phone","id":"ss-answer-d5e92f","h":1864,"sticky":260,"hots":[{"r":[517,936,123,38],"label":"Price","to":3,"mode":"push"}]},"take":{"dev":"phone","id":"ss-take-920058","h":2592,"sticky":260,"hots":[{"r":[52,156,56,56],"fixed":true,"label":"Back","to":2,"mode":"pop"}]}},"steps":[{"label":"Ask","show":{"phone":"ask"},"desc":"Ask about Tesla, with suggested questions."},{"label":"Reading the takes","show":{"phone":"asking"},"desc":"The question asked; the answer on its way."},{"label":"Answer","show":{"phone":"answer"},"desc":"The answer, citing three analyst takes."},{"label":"The source","show":{"phone":"take"},"desc":"The cited take, a bear call."}],"demo":[{"hold":1800},{"tap":{"phone":"Why are some analysts bearish on TSLA?"}},{"hold":1100},{"auto":2,"mode":"fade"},{"hold":2600},{"tap":{"phone":"Price"}},{"hold":1300},{"scroll":{"phone":560}},{"hold":1600},{"auto":0,"mode":"fade","d":600}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Street Score prototype: Ask AI" aria-describedby="ss-ask-desc">
+            <div class="ip15">
+              <svg class="ip15__frame" viewBox="-10 0 787 1600" aria-hidden="true">
+                <g fill="#4a4b4e"><rect x="-8" y="300" width="12" height="74" rx="4"/><rect x="-8" y="452" width="12" height="122" rx="4"/><rect x="-8" y="612" width="12" height="122" rx="4"/><rect x="763" y="470" width="12" height="196" rx="4"/></g>
+                <rect width="767" height="1600" rx="124" fill="#5b5d61"/>
+                <rect x="3" y="3" width="761" height="1594" rx="121" fill="#2a2b2e"/>
+                <rect x="9" y="9" width="749" height="1582" rx="115" fill="#050506"/>
+              </svg>
+              <div class="ip15__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip15__island" aria-hidden="true"><i></i></span>
+                <span class="ip15__home" aria-hidden="true"></span>
+              </div>
+            </div>
+            <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label sr-only">Pause</span>
+        </button>
+          </div>
+          <div class="pp__intro">
+            <h2 id="c3" class="chapter__title display">Ask in your own words</h2>
+            <p class="chapter__text">Answers come only from the analyst takes, and cite each one.</p>
+          </div>
+          <p class="sr-only" id="ss-ask-desc">Street Score concept on an iPhone: Ask about TSLA, which answers only from the 12 analyst takes; a tap on a suggested question, why are some analysts bearish on Tesla, then an answer citing three analysts by name; a tap on one citation opens that bear take with its AI summary.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+      </figure>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card lp-next" href="../si-hub/" style="--field:#1c1c1e;--on:#fff" data-on="light">
+        <figure class="lp lp--devices lp--screen" style="--field:#1c1c1e;--r:0.4621" data-lp="devices" data-n="4" data-single data-field="dark" aria-hidden="true"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="../../assets/img/card-si-hub-1-de5737-420.webp 420w, ../../assets/img/card-si-hub-1-de5737-600.webp 600w" src="../../assets/img/card-si-hub-1-de5737-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-si-hub-2-bb730c-420.webp 420w, ../../assets/img/card-si-hub-2-bb730c-600.webp 600w" data-src="../../assets/img/card-si-hub-2-bb730c-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-si-hub-3-abd8ad-420.webp 420w, ../../assets/img/card-si-hub-3-abd8ad-600.webp 600w" data-src="../../assets/img/card-si-hub-3-abd8ad-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-si-hub-4-c2743c-420.webp 420w, ../../assets/img/card-si-hub-4-c2743c-600.webp 600w" data-src="../../assets/img/card-si-hub-4-c2743c-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"></div></div></div></div></div></figure>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">SI Event Hubs</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+  <script>
+  // Prototype engine, copied from the Pearson+ v3 engine (_intake/motion/pearson-plus/app/_src/engine.js) for Street Score: bar images use their full id; an `auto` beat (the system responds, no control). Pearson+ prototype engine, v3 (2026-11-24, job motion-pearson-plus-v3). Alex's prototype rules: every change has a
+  // visible cause, the transition matches the action, the comp's real controls are hotspots, a click elsewhere shows
+  // them, autoplay is the demo until the visitor takes over. Grown from the B&N v2 engine (_intake/motion/bn-web/_src/),
+  // with what the Pearson+ app comps need:
+  //   - a scripted demo per piece (hold, scroll, tap, cue) instead of one fixed shape per step, so a page can scroll
+  //     before its control is pressed and a step can be reached by a control on another device;
+  //   - phone transitions that match iOS: "pager" (onboarding Next: both pages slide), "push" / "pop" (drill-in and
+  //     Back), "sheet" / "dismiss" (a full-screen modal rises from the bottom edge and slides back down); web "page"
+  //     (a short page-load cross-fade); "fade" (in place: a state tab, or the same lesson page with its video playing);
+  //   - the status bar (phone) stays put while screens move under it, and pinned headers (status bar, web nav, the
+  //     Cancel / Done header) stay pinned while a page scrolls;
+  //   - scroll causes: a finger dot swipes up on the phone; the browser shows its overlay scroll bar;
+  //   - hotspots are real <button>s (keyboard reachable, labelled), in page units, scrolling with the page or fixed
+  //     (pinned headers, the tab bar). A cue on the step list is the cause where the comps have no control
+  //     (the home states, and each loop seam).
+  // Kept: one virtual clock and a list of segments, rendering as a pure function of time (autoplay, Pause,
+  // play-in-view and the #t= review aid share one code path); the decode gate (each screen shows a first-frame poster
+  // until its full page is decoded, and the clock never enters a segment whose images aren't ready); the live region;
+  // reduced motion (a still; tabs, the rail and hotspots cut, nothing moves; the toggle hidden).
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);               // scrolls, glides, fades
+    const ios = bez(.32, .72, 0, 1);                  // pushes, pops, pager, sheets: iOS-like ease-out
+    const AIM = 460, PRESS = 320, PRESS_TOUCH = 440, PRESS_MANUAL = 280, CUE = 420, HINT = 600;
+    const TRANS = { page: 280, fade: 420, push: 460, pop: 420, pager: 480, sheet: 520, dismiss: 460, rise: 480, sink: 400, cut: 120 };
+    const SLIDE = new Set(["push", "pop", "pager", "sheet", "dismiss", "rise", "sink"]);
+    const SCROLL = (dy) => Math.round(Math.min(1800, 420 + Math.abs(dy) * .38));
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+    const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+
+    document.querySelectorAll("[data-pp]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-pp-config]").textContent);
+      const IMG = C.img, STEPS = C.steps, N = STEPS.length, SC = C.screens, NAMES = Object.keys(SC);
+      const DEVS = C.devices.map((d) => ({ ...d, vp: fig.querySelector(`[data-vp="${d.key}"]`) }));
+      const DK = Object.fromEntries(DEVS.map((d, k) => [d.key, k]));
+      const scrOf = (i, k) => STEPS[i].show[DEVS[k].key];
+      const enter = (i) => DEVS.map((d) => (STEPS[i].y || {})[d.key] || 0);
+      const maxY = (n) => Math.max(0, SC[n].h - DEVS[DK[SC[n].dev]].vh);
+      const hotsOf = (n) => SC[n].hots || [];
+      const hotByLabel = (n, label) => hotsOf(n).find((h) => h.label === label);
+      const modeOf = (h, key) => (typeof h.mode === "string" ? h.mode : (h.mode || {})[key]) || (DEVS[DK[key]].kind === "web" ? "page" : "fade");
+      let vis = DEVS.map(() => true);
+
+      // ---------- screens: poster, page (scrolls), pinned header, tab bar, hotspot buttons, dim; phone status bar ----------
+      const S = {};
+      NAMES.forEach((n) => {
+        const sp = SC[n], k = DK[sp.dev], d = DEVS[k], pre = sp.img || IMG, widths = sp.widths || d.widths;
+        const srcset = widths.map((w) => `${pre}${sp.id}-${w}.webp ${w}w`).join(", "), src = `${pre}${sp.id}-${widths[0]}.webp`;
+        const page = (cls) => `<img class="${cls}" alt="" width="${d.vw}" height="${sp.h}" sizes="${d.sizes}" data-srcset="${srcset}" data-src="${src}">`;
+        const el = document.createElement("div");
+        el.className = "pp__scr"; el.dataset.screen = n;
+        el.innerHTML = `<div class="pp__body">` +
+          `<img class="pp__poster" alt="" width="${d.vw}" height="${d.vh}" data-src="${pre}${sp.poster || `${sp.id}-poster`}.webp">` +
+          `<div class="pp__scroll" style="height:${pct(sp.h, d.vh)}">${page("pp__page")}<div class="pp__hots"></div></div>` +
+          (sp.sticky ? `<div class="pp__pin" style="height:${pct(sp.sticky, d.vh)}">${page("pp__pinimg")}</div>` : "") +
+          (sp.bar ? `<img class="pp__bar" alt="" width="${d.vw}" height="${sp.bar.h}" style="height:${pct(sp.bar.h, d.vh)}" data-src="${pre}${sp.bar.id}.webp">` : "") +
+          `<div class="pp__fixed"></div><span class="pp__dim"></span></div>` +
+          (d.status ? `<div class="pp__stat" style="height:${pct(d.status, d.vh)}">${page("pp__statimg")}</div>` : "");
+        d.vp.querySelector(".pp__layers").append(el);
+        const o = { el, k, body: el.querySelector(".pp__body"), stat: el.querySelector(".pp__stat"), scroll: el.querySelector(".pp__scroll"), dim: el.querySelector(".pp__dim"),
+          first: [...el.querySelectorAll(".pp__poster, .pp__bar")], full: [...el.querySelectorAll(".pp__page, .pp__pinimg, .pp__statimg")], btns: [] };
+        hotsOf(n).forEach((h) => {
+          const b = document.createElement("button"), [x, y, w, hh] = h.r, H = h.fixed ? d.vh : sp.h;
+          b.type = "button"; b.className = "pp__hot"; b.setAttribute("aria-label", h.aria || h.label); b.tabIndex = -1;
+          Object.assign(b.style, { left: pct(x, d.vw), top: pct(y, H), width: pct(w, d.vw), height: pct(hh, H) });
+          b.addEventListener("click", (e) => { e.stopPropagation(); hotGo(n, h, e); });
+          b.addEventListener("focus", () => { if (b.matches(":focus-visible")) reveal(n, h); });
+          el.querySelector(h.fixed ? ".pp__fixed" : ".pp__hots").append(b);
+          o.btns.push(b);
+        });
+        S[n] = o;
+      });
+      DEVS.forEach((d) => {
+        const fx = (cls) => { const e = document.createElement("span"); e.className = cls; e.setAttribute("aria-hidden", "true"); d.vp.append(e); return e; };
+        d.press = fx("pp__press");
+        if (d.kind === "web") { d.sb = fx("pp__sb"); d.cursor = d.vp.querySelector(".pp__cursor"); }
+        else d.finger = fx("pp__finger");
+      });
+
+      // ---------- step list: tabs (states) or a rail (a journey) ----------
+      const stepsBox = fig.querySelector("[data-steps]") || document.createElement("ol"), isTabs = stepsBox.dataset.steps === "tabs";
+      const stepBtns = STEPS.map((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        if (isTabs) { b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`; b.setAttribute("aria-pressed", "false"); }
+        else b.innerHTML = `<span>${String(i + 1).padStart(2, "0")}</span>${s.label}`;
+        b.addEventListener("click", () => jump(i));
+        if (stepsBox.tagName === "OL") { const li = document.createElement("li"); li.append(b); stepsBox.append(li); } else stepsBox.append(b);
+        return b;
+      });
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster (and tab bar) first, then the full page, each decoded before use ----------
+      const readVis = () => DEVS.map((d) => d.vp.getClientRects().length > 0);
+      vis = readVis();
+      const L = {}; NAMES.forEach((n) => { L[n] = { p: null, f: null, pOk: false, fOk: false }; });
+      function posterOf(n) {
+        const s = L[n];
+        if (!s.p) s.p = Promise.all(S[n].first.map((im) => { im.src = im.dataset.src; return dec(im); }))
+          .then(() => { s.pOk = true; S[n].el.classList.add("has-poster"); kick(); });
+        return s.p;
+      }
+      function fullOf(n) {
+        const s = L[n];
+        if (!s.f) s.f = posterOf(n).then(() => Promise.all(S[n].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; S[n].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const ensure = (i) => Promise.all(DEVS.map((_, k) => vis[k] && fullOf(scrOf(i, k))));
+      const pOk = (i) => DEVS.every((_, k) => !vis[k] || L[scrOf(i, k)].pOk || L[scrOf(i, k)].fOk);
+      const fOk = (i) => DEVS.every((_, k) => !vis[k] || L[scrOf(i, k)].fOk);
+      let ORDER = [];
+      function preload(i) {                              // the step on show first, then the rest in demo order
+        STEPS.forEach((_, j) => DEVS.forEach((__, k) => vis[k] && posterOf(scrOf(j, k))));
+        const at = Math.max(0, ORDER.indexOf(i)), rest = ORDER.slice(at).concat(ORDER.slice(0, at));
+        rest.reduce((p, j) => p.then(() => ensure(j)), ensure(i));
+      }
+
+      // ---------- timeline: the demo script, for the devices on show ----------
+      let segs = [], stepStart = [], T = 0;
+      const ctrOf = (n, h, y) => ({ x: h.r[0] + h.r[2] / 2, y: h.r[1] + h.r[3] / 2 - (h.fixed ? 0 : y) });
+      const beatHots = (st, b) => {                      // { k: hotspot } for the visible devices a tap beat touches
+        const o = {};
+        Object.entries(b.tap).forEach(([key, label]) => { const k = DK[key]; if (vis[k]) o[k] = hotByLabel(scrOf(st, k), label); });
+        return o;
+      };
+      function build() {
+        const pass = (start) => {
+          segs = []; stepStart = []; T = 0;
+          let st = C.start || 0, ys = enter(st), cur = start.slice();
+          const add = (o) => { o.t0 = T; T += o.d; o.cur = cur.slice(); segs.push(o); if (stepStart[o.step] == null) stepStart[o.step] = o.t0; };
+          ORDER = [st];
+          C.demo.forEach((b) => {
+            if (b.hold) add({ k: "hold", step: st, ys, d: b.hold });
+            else if (b.scroll) {
+              const ys1 = ys.slice(); let dy = 0;
+              Object.entries(b.scroll).forEach(([key, y]) => { const k = DK[key]; ys1[k] = y; if (vis[k]) dy = Math.max(dy, Math.abs(y - ys[k])); });
+              if (dy) add({ k: "scroll", step: st, ys0: ys, ys1, ys, d: b.d || SCROLL(dy) });
+              ys = ys1;
+            } else if (b.tap) {
+              const taps = beatHots(st, b), ks = Object.keys(taps).map(Number), any = Object.values(taps)[0] || hotByLabel(scrOf(st, DK[Object.keys(b.tap)[0]]), Object.values(b.tap)[0]);
+              const to = any.to, ptr = ks.some((k) => DEVS[k].kind === "web"), tch = ks.some((k) => DEVS[k].kind !== "web");
+              const modes = DEVS.map((d) => modeOf(any, d.key));
+              ks.forEach((k) => { const m = modeOf(taps[k], DEVS[k].key); modes[k] = m; });
+              if (ptr) add({ k: "aim", step: st, ys, taps, d: AIM });
+              if (ks.length) add({ k: "press", step: st, ys, taps, ptr, d: ptr ? PRESS + (tch ? 160 : 0) : PRESS_TOUCH });
+              ks.forEach((k) => { if (DEVS[k].kind === "web") { const c = ctrOf(scrOf(st, k), taps[k], ys[k]); cur[k] = c; } });
+              const d = b.d || Math.max(...DEVS.map((_, k) => (vis[k] ? TRANS[modes[k]] : 0)));
+              add({ k: "trans", step: st, to, ys, ys2: enter(to), modes, d });
+              st = to; ys = enter(to); if (!ORDER.includes(st)) ORDER.push(st);
+            } else if (b.auto != null) {                // the system responds on its own (an AI answer arriving): no control, no cue
+              add({ k: "trans", step: st, to: b.auto, ys, ys2: enter(b.auto), modes: DEVS.map(() => b.mode || "fade"), d: b.d || TRANS[b.mode || "fade"] });
+              st = b.auto; ys = enter(st); if (!ORDER.includes(st)) ORDER.push(st);
+            } else if (b.cue != null) {
+              const modes = DEVS.map(() => b.mode || "fade");
+              add({ k: "cue", step: st, ys, to: b.cue, d: CUE });
+              add({ k: "trans", step: st, to: b.cue, ys, ys2: enter(b.cue), modes, d: b.d || TRANS[b.mode || "fade"] });
+              st = b.cue; ys = enter(st); if (!ORDER.includes(st)) ORDER.push(st);
+            }
+          });
+          return cur;
+        };
+        pass(pass(DEVS.map(() => null)));                // twice, so the cursor starts the loop where it ended it
+        fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+      }
+      build();
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const atEnter = (i, ys) => enter(i).every((y, k) => !vis[k] || y === ys[k]);
+      const canRun = (g) => {
+        const here = g.k === "scroll" || !atEnter(g.step, g.ys) ? fOk(g.step) : pOk(g.step);
+        return g.k === "trans" ? here && pOk(g.to) : here;
+      };
+
+      // ---------- drawing ----------
+      const ys = {}; NAMES.forEach((n) => { ys[n] = 0; });
+      const shown = DEVS.map(() => []);
+      function setScroll(n, y) { ys[n] = y; S[n].scroll.style.transform = `translateY(${(-y / SC[n].h * 100).toFixed(4)}%)`; }
+      function reset(o) { o.el.style.zIndex = o.el.style.opacity = o.body.style.transform = o.body.style.clipPath = o.dim.style.background = ""; o.dim.style.opacity = 0; if (o.stat) o.stat.style.opacity = ""; }
+      // device k: a is the screen in front, b the incoming one (null when still), p the linear progress
+      function draw(k, a, ya, b = null, yb = 0, mode = "fade", p = 0) {
+        const on = b == null || b === a ? [a] : [a, b];
+        shown[k].forEach((n) => { if (!on.includes(n)) { S[n].el.classList.remove("is-on"); reset(S[n]); } });
+        on.forEach((n) => { S[n].el.classList.add("is-on"); reset(S[n]); });
+        shown[k] = on;
+        if (b == null) { setScroll(a, ya); return; }
+        if (b === a) { setScroll(a, ya + (yb - ya) * inOut(p)); return; }
+        setScroll(a, ya); setScroll(b, yb);
+        const A = S[a], B = S[b], e = SLIDE.has(mode) ? ios(p) : inOut(p);
+        const tx = (o, v) => { o.body.style.transform = `translateX(${v.toFixed(3)}%)`; };
+        const ty = (o, v) => { o.body.style.transform = `translateY(${v.toFixed(3)}%)`; };
+        // a sheet carries its own copy of the status bar in the comp; the system one stays put, so the moving copy is cut off
+        const noStat = (o) => { if (DEVS[k].status) o.body.style.clipPath = `inset(${pct(DEVS[k].status, DEVS[k].vh)} 0 0 0)`; };
+        if (mode === "push") { B.el.style.zIndex = 2; tx(A, -28 * e); A.dim.style.opacity = .3 * e; tx(B, 100 * (1 - e)); }
+        else if (mode === "pop") { A.el.style.zIndex = 2; tx(B, -28 * (1 - e)); B.dim.style.opacity = .3 * (1 - e); tx(A, 100 * e); }
+        else if (mode === "pager") { B.el.style.zIndex = 2; tx(A, -100 * e); tx(B, 100 * (1 - e)); }
+        else if (mode === "sheet") { B.el.style.zIndex = 2; A.dim.style.opacity = .4 * e; noStat(B); ty(B, 100 * (1 - e)); }
+        // a partial sheet (Street Score): the screen behind dims to the sheet's scrim while only the sheet slides; the
+        // sheet frame carries the dimmed status bar, which cross-fades in over the live one
+        else if (mode === "rise" || mode === "sink") {
+          const up = mode === "rise", S1 = up ? B : A, S0 = up ? A : B, sp = SC[up ? b : a], vh = DEVS[k].vh, q = up ? e : 1 - e;
+          S1.el.style.zIndex = 2; S0.dim.style.background = sp.scrim; S0.dim.style.opacity = (sp.dim || .5) * q;
+          S1.body.style.clipPath = `inset(${pct(sp.sheet, vh)} 0 0 0)`; ty(S1, (vh - sp.sheet) / vh * 100 * (1 - q));
+          if (S1.stat) S1.stat.style.opacity = q.toFixed(3);
+        }
+        else if (mode === "dismiss") { A.el.style.zIndex = 2; B.dim.style.opacity = .4 * (1 - e); noStat(A); ty(A, 100 * e); }
+        else { B.el.style.zIndex = 2; B.el.style.opacity = mode === "cut" ? (p >= .5 ? 1 : 0) : e; }
+      }
+      const drawStep = (i, y) => DEVS.forEach((_, k) => draw(k, scrOf(i, k), y[k]));
+      const drawTrans = (a, ya, b, yb, modes, p) => DEVS.forEach((_, k) => draw(k, scrOf(a, k), ya[k], scrOf(b, k), yb[k], modes[k], p));
+      const now = (i) => DEVS.map((_, k) => ys[scrOf(i, k)]);
+
+      // ---------- causes: cursor, pressed control, finger dot, scroll bar, step-list cue ----------
+      function cursorAt(k, q, pressed) {
+        const d = DEVS[k], el = d.cursor; if (!el) return;
+        if (!q) { el.style.opacity = 0; return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh); el.style.opacity = 1;
+        el.style.transform = pressed ? "scale(.86)" : "";
+      }
+      function pressAt(k, h, y, a) {                     // darkens the control, like :active
+        const d = DEVS[k], el = d.press;
+        if (!h || a <= 0) { el.style.opacity = 0; return; }
+        const [x, yy, w, hh] = h.r;
+        el.style.left = pct(x, d.vw); el.style.top = pct(yy - (h.fixed ? 0 : y), d.vh); el.style.width = pct(w, d.vw); el.style.height = pct(hh, d.vh);
+        el.style.opacity = a;
+      }
+      function finger(k, q, p, swipe) {                  // lands, presses and lifts (or, for a scroll, swipes up)
+        const d = DEVS[k], el = d.finger; if (!el) return;
+        if (!q || p <= 0 || p >= 1) { el.style.opacity = 0; return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh);
+        el.style.opacity = p < .18 ? p / .18 : p > .72 ? 1 - (p - .72) / .28 : 1;
+        el.style.transform = swipe ? "scale(.9)" : `scale(${(1.25 - .35 * inOut(clamp(p / .4))).toFixed(3)})`;
+      }
+      function scrollBar(k, n, y, a) {
+        const d = DEVS[k], el = d.sb; if (!el) return;
+        if (!n || a <= 0) { el.style.opacity = 0; return; }
+        const h = SC[n].h, top = SC[n].sticky || 0;
+        el.style.top = `calc(${pct(top, d.vh)} + ${(y / h * (100 - top / d.vh * 100)).toFixed(3)}%)`;
+        el.style.height = `${(d.vh / h * (100 - top / d.vh * 100)).toFixed(3)}%`;
+        el.style.opacity = a;
+      }
+      const pressCurve = (p) => (p < .12 ? p / .12 : p < .6 ? 1 : 1 - (p - .6) / .4);
+      const hideFx = () => DEVS.forEach((_, k) => { pressAt(k, null); finger(k, null, 0); scrollBar(k, null); });
+      const hideCursor = () => DEVS.forEach((_, k) => cursorAt(k, null));
+      let cueIdx = -1;
+      function cue(i) { if (i === cueIdx) return; stepBtns[cueIdx]?.classList.remove("is-cue"); cueIdx = i; stepBtns[i]?.classList.add("is-cue"); }
+
+      let cur = -1, near = false, pending = false;
+      function setStep(i, announce) {
+        if (i !== cur) {
+          cur = i;
+          stepBtns.forEach((b, k) => {
+            if (isTabs) b.setAttribute("aria-pressed", String(k === i));
+            else if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+          });
+          NAMES.forEach((n) => { const on = DEVS.some((_, k) => scrOf(i, k) === n); S[n].el.classList.toggle("is-cur", on); S[n].btns.forEach((b) => { b.tabIndex = on ? 0 : -1; }); });
+          if (near) preload(i);
+        }
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+      }
+
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), i = g.step;
+        hideFx();
+        if (g.k === "scroll") {
+          const e = inOut(p), y = g.ys0.map((v, k) => v + (g.ys1[k] - v) * e);
+          drawStep(i, y);
+          DEVS.forEach((d, k) => {
+            if (!vis[k] || g.ys1[k] === g.ys0[k]) return;
+            if (d.kind === "web") scrollBar(k, scrOf(i, k), y[k], p < .15 ? p / .15 : p > .8 ? 1 - (p - .8) / .2 : 1);
+            else { const q = clamp(p / .7), up = g.ys1[k] > g.ys0[k] ? 1 : -1;
+              finger(k, { x: d.vw * .62, y: d.vh * (.5 + up * (.2 - .42 * inOut(q))) }, q, true); }
+          });
+        } else if (g.k === "trans") drawTrans(i, g.ys, g.to, g.ys2, g.modes, p);
+        else drawStep(i, g.ys);
+        DEVS.forEach((d, k) => {
+          if (!vis[k]) return;
+          const h = g.taps && g.taps[k], n = scrOf(i, k);
+          if (d.kind === "web") {                          // the cursor rests where it last clicked, then glides to the next control
+            const to = h ? ctrOf(n, h, g.ys[k]) : null, from = g.cur[k] || { x: d.vw * .86, y: d.vh * .92 };
+            let q = g.cur[k], pressed = false;
+            if (to && g.k === "aim") { const e = inOut(p); q = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; }
+            else if (to && g.k === "press") { q = to; pressed = p > .1 && p < .6; pressAt(k, h, g.ys[k], .22 * pressCurve(p)); }
+            cursorAt(k, q, pressed);
+          } else if (h && g.k === "press") {               // the phone taps just after the click lands (or alone)
+            const q = clamp(g.ptr ? (p - .25) / .75 : p);
+            finger(k, ctrOf(n, h, g.ys[k]), q); pressAt(k, h, g.ys[k], .2 * pressCurve(clamp((q - .25) / .6)));
+          }
+        });
+        cue(g.k === "cue" && p > .15 ? g.to : -1);
+        setStep(g.k === "trans" && p >= .5 ? g.to : i, false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                         // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) { t = stepStart[Math.max(0, cur)] || 0; dirty = false; }   // resume from the start of the step on show
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      function takeover() {                              // the visitor drives: autoplay stops, nothing is left half-drawn
+        if (auto) setAuto(false);
+        dirty = true; hideFx(); hideCursor(); cue(-1);
+        if (!tween && !pending && cur >= 0) drawStep(cur, now(cur));
+      }
+      // go to step `to` the way its control goes there: modes per device; `at` = the pressed hotspot { k, h, q }
+      function go(to, modes, at, kb) {
+        if (tween || pending || to === cur || to == null) return;
+        takeover();
+        const from = cur, ya = now(from), yb = enter(to), d = Math.max(...DEVS.map((_, k) => (vis[k] ? TRANS[modes[k]] : 0)));
+        pending = true;
+        Promise.all([ensure(to), ensure(from)]).then(() => {
+          pending = false;
+          const run = () => play(d, (p) => drawTrans(from, ya, to, yb, modes, p), () => {
+            drawStep(to, yb); setStep(to, true);
+            if (kb) {                                     // keyboard: focus follows the journey to the next screen's first control
+              const k = at ? at.k : 0, nb = S[scrOf(to, k)].btns[0] || stepBtns[to];
+              nb.focus({ preventScroll: true });
+            }
+          });
+          if (at && !reduce.matches) play(PRESS_MANUAL, (p) => { pressAt(at.k, at.h, ya[at.k], .22 * pressCurve(p)); if (DEVS[at.k].finger) finger(at.k, at.q, p); }, () => { hideFx(); run(); });
+          else run();
+        });
+      }
+      const modesFor = (h) => DEVS.map((d) => modeOf(h, d.key));
+      function hotGo(n, h, e) {
+        if (tween || pending || cur < 0) return;
+        const k = DK[SC[n].dev], d = DEVS[k], r = d.vp.getBoundingClientRect();
+        const q = e && e.detail ? { x: (e.clientX - r.left) / r.width * d.vw, y: (e.clientY - r.top) / r.height * d.vh } : ctrOf(n, h, ys[n]);
+        go(h.to, modesFor(h), { k, h, q }, !(e && e.detail));
+      }
+      // the step list: the caused transition when the screen on show has a control for it, else a fade in place
+      function jump(i) {
+        if (tween || pending) return;
+        if (i === cur) { takeover(); live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`; return; }
+        let h = null;
+        DEVS.forEach((_, k) => { if (!h && vis[k]) h = hotsOf(scrOf(cur, k)).find((x) => x.to === i) || null; });
+        go(i, h ? modesFor(h) : DEVS.map(() => "fade"), null);
+      }
+      // keyboard focus on a hotspot: scroll its page so the control is in view
+      function reveal(n, h) {
+        takeover();
+        const k = DK[SC[n].dev], d = DEVS[k]; d.vp.scrollTop = 0; d.vp.scrollLeft = 0;
+        if (h.fixed || cur < 0) return;
+        const y = ys[n];
+        if (h.r[1] - y < (SC[n].sticky || 0) || h.r[1] + h.r[3] - y > d.vh * .9) setScroll(n, Math.max(0, Math.min(maxY(n), h.r[1] - d.vh * .4)));
+      }
+      let hintT = 0;
+      function hint() { fig.classList.remove("is-hint"); void fig.offsetWidth; fig.classList.add("is-hint"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hint"), HINT); }
+      const nextBeat = (i) => { const g = segs.find((s) => s.k === "trans" && s.step === i); return g ? { to: g.to, modes: g.modes } : null; };
+
+      // pointer: a click away from the hotspots takes over and outlines them (on a screen with none, it goes on, as the
+      // demo does); the wheel scrolls a long screen once the visitor has taken over
+      DEVS.forEach((d, k) => {
+        const vp = d.vp;
+        vp.addEventListener("click", () => {
+          if (tween || pending || cur < 0) return;
+          const has = DEVS.some((_, j) => vis[j] && hotsOf(scrOf(cur, j)).length);
+          takeover();
+          if (has) hint();
+          else { const b = nextBeat(cur); hint(); if (b) setTimeout(() => go(b.to, b.modes, null), reduce.matches ? 0 : HINT * .5); }
+        });
+        vp.addEventListener("wheel", (e) => {
+          if (auto || tween || cur < 0) return;
+          const n = scrOf(cur, k); if (!L[n].fOk) return;
+          const max = maxY(n); if (max <= 0) return;
+          const y = Math.max(0, Math.min(max, ys[n] + e.deltaY * d.vh / vp.getBoundingClientRect().height));
+          if (y === ys[n]) return;
+          e.preventDefault(); setScroll(n, y);
+        }, { passive: false });
+      });
+
+      let rz = 0;
+      addEventListener("resize", () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => {
+          const v = readVis(); if (v.every((x, k) => x === vis[k])) return;
+          vis = v; build(); if (near) preload(Math.max(0, cur));
+          if (auto) t = stepStart[Math.max(0, cur)] || 0; else dirty = true;
+          hideCursor();
+        }, 200);
+      });
+
+      // review and test handle
+      fig.pp = {
+        jump, hint, get step() { return cur; }, get busy() { return !!tween || pending; }, get auto() { return auto; },
+        get seconds() { return T / 1000; }, segs: () => segs, screen: (i, key) => scrOf(i, DK[key]),
+        hots: (i, key) => hotsOf(scrOf(i, DK[key])).map((h) => ({ label: h.label, to: h.to, fixed: !!h.fixed })),
+      };
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(Math.max(0, cur)); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25, .5], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; }
+
+      const hash = location.hash.match(/t=([\d.]+)/);  // review aid: #t=9.5 freezes the demo at 9.5 seconds
+      if (reduce.matches) { setStep(C.poster, false); drawStep(C.poster, enter(C.poster)); syncReduce(); }
+      else if (hash) { t = (+hash[1] * 1000) % T; setAuto(false); near = true; Promise.all(STEPS.map((_, i) => ensure(i))).then(() => renderAt(t)); renderAt(t); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+    });
+  })();
+
+    document.querySelectorAll("[data-pp]").forEach((f) => f.querySelector(".pp__vp").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && f.pp) f.pp.hint(); }, { once: true }));
+  </script>
+</body>
+</html>

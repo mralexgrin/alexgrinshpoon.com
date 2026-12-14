@@ -1,0 +1,5 @@
+/* Self-hosted variable fonts (both SIL OFL 1.1), latin subset, full axes.
+   Ship as assets/fonts.css next to assets/fonts/*.woff2 and link it from every page instead of the Google Fonts <link>.
+   ringer.css is not touched: it already names the families "Mona Sans" and "Manrope". */
+@font-face { font-family: "Mona Sans"; src: url(fonts/mona-sans-latin.woff2) format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-style: normal; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url(fonts/manrope-latin.woff2) format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }

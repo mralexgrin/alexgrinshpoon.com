@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Newell · Alex Grinshpoon</title>
+  <meta name="description" content="New Stack: the design system and front end that moved 120+ Newell brands onto one system.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/newell/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Newell · Alex Grinshpoon">
+  <meta property="og:description" content="New Stack: the design system and front end that moved 120+ Newell brands onto one system.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/newell/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Newell · Alex Grinshpoon">
+  <meta name="twitter:description" content="New Stack: the design system and front end that moved 120+ Newell brands onto one system.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <script src="../../ringer.js"></script>
+  <style>
+    /* loop component: page-scoped for now; belongs in ringer.css once a second project uses it (see _intake/builds/newell/BUILD.md) */
+    /* ---- loop component (copied from the Pearson+ app pieces; proposed for ringer.css, see ../NOTES.md) ---- */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop.is-paused *, .loop.is-offscreen * { animation-play-state: paused !important; }
+
+    /* ---- browser frame: dark chrome bar, the comp's viewport takes --vp ---- */
+    .dev-web { border-radius: 10px; overflow: hidden; background: #26282c; box-shadow: 0 0 0 1px rgb(17 18 20 / .12), 0 28px 56px -24px rgb(17 18 20 / .45); }
+    .dev-web__bar { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; }
+    .dev-web__bar i { width: 10px; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .22); }
+    .dev-web__bar b { flex: 0 1 34%; height: 16px; margin: 0 auto; border-radius: 999px; background: rgb(255 255 255 / .1); }
+    .dev-web__vp { position: relative; aspect-ratio: var(--vp, 1440 / 1024); overflow: hidden; background: #fff; isolation: isolate; }
+
+    /* ---- iPhone SE-style phone (2016; the 4-inch, 320-point phone the 2018 New Stack 320 templates were drawn for). Drawn
+       to the real object in 0.1 mm: a 58.6 x 123.8 mm body with squarish corners, a 49.9 x 88.6 mm screen (320:568) with
+       4.35 mm side bezels and 17.6 mm top and bottom bezels, the front camera above the earpiece slot, a 10.5 mm round home
+       button, the ring/silent switch and volume buttons on the left and the sleep/wake button on the top edge; a space-grey
+       edge around black glass. Inline SVG (viewBox -12..598 x -12..1238 so the buttons fit); the comp viewport sits
+       exactly on the drawn screen. ---- */
+    .dev-se { position: relative; flex: none; aspect-ratio: 610 / 1250; }
+    .dev-se__body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 22px 26px rgb(17 18 20 / .26)) drop-shadow(0 2px 3px rgb(17 18 20 / .2)); }
+    .dev-se__vp { position: absolute; left: 9.0984%; top: 15.056%; width: 81.803%; aspect-ratio: 320 / 568; overflow: hidden; background: #fff; isolation: isolate; }
+
+    /* ---- engine: screens, posters, hotspots, the cause (cursor, pressed state, finger dot) ---- */
+    .cx__vp { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .cx__layers { position: absolute; inset: 0; }
+    .cx__screen { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: #fff; will-change: transform; }
+    .cx__screen.is-on { visibility: visible; }
+    .cx__screen img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    /* first-frame poster: shown until the full page is decoded, then the page takes over */
+    .cx__poster { position: absolute; left: 0; top: 0; }
+    .cx__page { will-change: transform; }
+    .cx__screen .cx__page { visibility: hidden; }
+    .cx__screen.is-on.is-ready .cx__page { visibility: visible; }
+    .cx__screen.is-ready .cx__poster { visibility: hidden; }
+    .cx__dim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
+    .cx__screen.is-front { box-shadow: -10px 0 30px rgb(0 0 0 / .35); }
+    /* hotspots: the comp's real controls; outlined for a moment when the visitor clicks somewhere else (Figma-style) */
+    .cx__hots { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; pointer-events: none; will-change: transform; }
+    .cx__hot { position: absolute; border-radius: 4px; background: rgb(51 120 255 / .14); box-shadow: inset 0 0 0 2px rgb(51 120 255 / .85); opacity: 0; transition: opacity .15s; }
+    .is-hint .cx__hot { opacity: 1; }
+    .cx__press { position: absolute; z-index: 4; border-radius: 4px; background: #111214; opacity: 0; pointer-events: none; }
+    .cx__tap {                                         /* finger dot, about 44 pt across */
+      position: absolute; z-index: 5; width: 12%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(circle, rgb(17 18 20 / .34) 0 54%, rgb(17 18 20 / .14) 56% 100%);
+      box-shadow: 0 0 0 1.5px rgb(255 255 255 / .7); opacity: 0; pointer-events: none;
+    }
+    .dev-web .cx__tap { display: none; }
+    .cx__cursor { position: absolute; z-index: 6; width: 1.7%; min-width: 14px; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .1s; }
+    .cx__cursor svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+
+    /* controls: state tabs, in a row under the devices or (--col) a narrow column beside one browser */
+    .cx__tabs { display: flex; justify-content: center; gap: 4px; }
+    .cx__tabs button {
+      position: relative; display: grid; gap: .15em; justify-items: start; min-width: 0; padding: 10px 14px 10px; border: 0; border-radius: 10px;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .4); transition: color .3s, background .3s;
+    }
+    .cx__tabs button::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .cx__tabs button:hover { color: rgb(17 18 20 / .64); }
+    .cx__tabs b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: 17px; letter-spacing: -0.015em; line-height: 1.15; }
+    .cx__tabs small { font: 600 12px/1.3 var(--f-ui); color: inherit; opacity: .9; }
+    .cx__tabs button[aria-pressed="true"] { color: var(--ink); }
+    .cx__tabs button[aria-pressed="true"]::before { background: var(--accent); opacity: 1; }
+    .cx__tabs button[aria-pressed="true"] small { color: var(--ink-3); }
+    .cx__tabs--col { flex-direction: column; justify-content: center; gap: 2px; }
+    .cx__tabs--col button { padding: 8px 12px 8px 16px; }
+    .cx__tabs--col button::before { left: 0; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; }
+    .cx__tabs button:focus-visible, .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cx__hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+    .loop figcaption { z-index: 5; }
+
+    /* NV3: the step control the demo presses when the comp has no control of its own (a press, then the change) */
+    .cx__tabs button { transition: color .3s, background .2s, transform .15s; }
+    .cx__tabs button.is-cause { color: var(--ink); background: rgb(17 18 20 / .09); transform: scale(.97); box-shadow: inset 0 0 0 2px rgb(51 120 255 / .55); }
+
+    /* ---- one browser (1280 x 800 boards) as wide as the card allows, up to 1100 px; a narrow column of layers and themes ---- */
+    .sb { background: var(--soft); }
+    .sb .loop__stage {
+      --bw: min(1100px, calc(100cqw - 300px), calc((100svh - 150px) * 1.6));
+      aspect-ratio: auto; display: grid; grid-template-columns: var(--bw) minmax(0, 220px); justify-content: center; align-items: center;
+      gap: 24px; padding: 20px 16px 60px;
+    }
+    .sb .dev-web { width: var(--bw); --vp: 1280 / 800; }
+    .sb__col { display: grid; align-content: center; }
+    .sb .cx__tabs { justify-content: start; }
+    .sb__eyebrow { margin: 0 0 6px 16px; font: 700 11px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .sb__eyebrow + * { margin-top: 0; }
+    .sb__eyebrow:not(:first-child) { margin-top: 18px; }
+    .sb__cta { display: inline-block; width: 18px; height: 9px; margin-right: 8px; vertical-align: 2px; }
+    @container (max-width: 760px) {
+      .sb .loop__stage { grid-template-columns: minmax(0, 1fr); padding: 5cqw 3cqw 104px; gap: 4cqw; }
+      .sb .dev-web { width: 100%; border-radius: 8px; }
+      .sb .dev-web__bar { height: 20px; gap: 5px; padding: 0 9px; }
+      .sb .dev-web__bar i { width: 7px; }
+      .sb .dev-web__bar b { height: 11px; }
+      .sb .cx__tabs { flex-direction: row; flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+      .sb .cx__tabs button { padding: 9px 10px 8px; }
+      .sb .cx__tabs button::before { left: 10px; right: 10px; top: 0; bottom: auto; width: auto; height: 2px; }
+      .sb .cx__tabs b { font-size: 14px; }
+      .sb .cx__tabs small { display: none; }
+      .sb__eyebrow { flex-basis: 100%; text-align: center; margin: 6px 0 2px; }
+    }
+
+    /* ---- browser and iPhone SE side by side (one shopping flow, search); narrow cards show the phone alone ---- */
+    .duo { background: var(--soft); }
+    .duo .loop__stage {
+      --pad: 12px; --gap: 28px; --ph: min(80svh, 820px); --pw: calc(var(--ph) * .488);
+      --bw: min(1100px, calc(100cqw - 2 * var(--pad) - var(--gap) - var(--pw)));
+      aspect-ratio: auto; display: grid; align-content: center; justify-items: center; gap: 12px; padding: 16px var(--pad) 58px;
+    }
+    .duo__devices { display: flex; align-items: center; gap: var(--gap); }
+    .duo .dev-web { width: var(--bw); --vp: 1280 / 719; }
+    .duo .dev-se { height: var(--ph); }
+    @container (max-width: 760px) {
+      .duo .loop__stage { padding: 6cqw 0 104px; gap: 5cqw; }
+      .duo .dev-web { display: none; }
+      .duo .dev-se { height: auto; width: min(78cqw, calc((100svh - 150px) * .488)); }
+      .duo .cx__tabs { flex-wrap: wrap; gap: 2px 0; padding: 0 3cqw; }
+      .duo .cx__tabs button { padding: 9px 9px 8px; }
+      .duo .cx__tabs button::before { left: 9px; right: 9px; }
+      .duo .cx__tabs b { font-size: 14px; }
+      .duo .cx__tabs small { display: none; }
+    }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* page: the loops run wider than the text column (Alex's prototype size rule, 2026-11-24), up to 1560 px and 16 px from
+       the window edges, centred on the column. At 1440 x 900 the hero browser is about 1100 px wide; in the two flows the
+       browser is about 1005 px, beside an iPhone SE at 80% of the window height. overflow-anchor: none keeps the browser's
+       scroll anchoring from picking a loop frame (frames change size and visibility as the loops run). */
+    .case-stack .loop { --w: min(1560px, 100vw - 32px); width: var(--w); max-width: none; margin-inline: calc(50% - var(--w) / 2); overflow-anchor: none; }
+    .case-hero > .loop { margin-top: 0; }
+    .case-hero > .loop + .facts-box { max-width: 1280px; margin-inline: auto; }
+    /* page: the three sketches, a row from 800 px (held back from full width: the sources are 434 to 645 px);
+       below 800 px a horizontal snap row, one sketch at about 70% of the screen, captions shown */
+    .case-stack .sketches { max-width: 1100px; margin-inline: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 799px) {
+      .case-stack .sketches { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+        margin-inline: calc(-1 * var(--gutter)); padding: 0 var(--gutter) 24px; scroll-padding-inline: var(--gutter); }
+      .case-stack .sketches::-webkit-scrollbar { display: none; }
+      .case-stack .sketches .shot { flex: 0 0 min(70vw, 360px); scroll-snap-align: start; }
+    }
+    /* page: the outcomes strip has two numbers: a centred pair on wide screens, stacked on phones */
+    .case-stack .stats--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 860px; }
+    @media (max-width: 599px) { .case-stack .stats--2 { grid-template-columns: 1fr; } .case-stack .stats--2 li { padding: 20px 24px; } }
+    /* page: the three themed product pages, a row from 800 px, stacked below */
+    .case-stack .themes { max-width: 1280px; margin-inline: auto; }
+    .case-stack .chapter__head + .themes { margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home"><span class="logo__dot" aria-hidden="true"></span>Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../about.html">About</a>
+        <a class="nav__cta" href="../../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <div class="case-hero__intro">
+        <h1 class="case-title">Newell</h1>
+        <p class="case-lede">I led the team behind New Stack, the design system and front end that moved 120+ brands onto one system.</p>
+      </div>
+      <figure class="shot loop sb" data-cx>
+        <script type="application/json" data-cx-config>
+    {"img":"../../assets/img/","poster":3,"devices":[{"key":"web","vw":1280,"vh":800,"widths":[1000,1500],"sizes":"(min-width: 1400px) 1100px, (max-width: 760px) 94vw, 76vw"}],
+     "steps": [
+      {"label":"Principles","sub":"What a brand can turn","hold":1700,"cause":"ui","out":{"mode":"page"},"desc":"Principles, the knobs each brand can turn: shape sets, one meaning drawn with a different icon per brand, and two type families in three weights.","screens":{"web":{"id":"newell-ns-principles-ba12f3","h":800}}},
+      {"label":"Elements","sub":"Buttons and states","hold":1300,"cause":"ui","out":{"mode":"page"},"desc":"Elements: primary and secondary buttons in default, hover, focus and disabled states.","screens":{"web":{"id":"newell-ns-elements-buttons-6e6b25","h":799}}},
+      {"label":"Component","sub":"Commerce zone","hold":1300,"cause":"ui","out":{"mode":"page"},"desc":"A component: the product page commerce zone, with gallery, price, colour, size, quantity and Add to Cart.","screens":{"web":{"id":"newell-ns-component-commerce-zone-7db14d","h":800}}},
+      {"label":"Template","sub":"Unbranded product page","hold":1300,"cause":"ui","out":{"mode":"fade","d":320},"desc":"A template: the product page built from those parts, unbranded.","screens":{"web":{"id":"newell-ns-template-pdp-61259c","h":800}}},
+      {"label":"Multi-brand","sub":"Newell store","hold":1200,"cause":"ui","out":{"mode":"fade","d":320},"desc":"The same template, multi-brand theme: a Newell store selling a Coleman grill, with blue pill-shaped buttons.","screens":{"web":{"id":"newell-ns-pdp-multibrand-2d3f3b","h":800,"widths":[800,1600],"posterFile":"newell-ns-pdp-multibrand-2d3f3b-800.webp"}}},
+      {"label":"Catalog","sub":"Elmer's","hold":1200,"cause":"ui","out":{"mode":"fade","d":320},"desc":"Brand catalog theme: an Elmer's product page with an orange Where to Buy button instead of a cart.","screens":{"web":{"id":"newell-ns-pdp-catalog-ca2ec3","h":800,"widths":[800,1600],"posterFile":"newell-ns-pdp-catalog-ca2ec3-800.webp"}}},
+      {"label":"Single brand","sub":"Calphalon","hold":1300,"cause":"ui","out":{"mode":"page"},"desc":"Single-brand theme: a Calphalon store with square black buttons and its own type.","screens":{"web":{"id":"newell-ns-pdp-single-b9a332","h":800,"widths":[800,1600],"posterFile":"newell-ns-pdp-single-b9a332-800.webp"}}}]}
+    </script>
+        <div class="loop__stage">
+          <div class="sb__devices" role="img" aria-label="The New Stack design system in a browser. Principles: shape sets (square, rounded, fully round), one meaning drawn with a different icon per brand, and two type families in three weights. Elements: primary and secondary buttons in default, hover, focus and disabled states. A component: the product page commerce zone, with gallery, price, colour, quantity and Add to Cart. A template: an unbranded product page for a countertop oven, with a placeholder name and price. Then the same template themed for three brands: a multi-brand Newell store selling a Coleman grill, with blue pill-shaped buttons; an Elmer's catalog page with an orange Where to Buy button instead of a cart; and a Calphalon store with square black buttons.">
+            <div class="dev-web" aria-hidden="true">
+              <div class="dev-web__bar"><i></i><i></i><i></i><b></b></div>
+              <div class="dev-web__vp cx__vp" data-vp="web">
+                <div class="cx__layers"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sb__col">
+            <div class="cx__tabs cx__tabs--col" data-steps="tabs" role="group" aria-label="Show a layer of the system or a brand theme"></div>
+          </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>Placeholder content · product photos: brand imagery</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      <dl class="facts-box" style="--n:4">
+        <div><dt>Client</dt><dd>Newell Brands</dd></div>
+        <div><dt>Role</dt><dd>Director of UX Design</dd></div>
+        <div><dt>Team</dt><dd>Studio team, Hoboken, NJ</dd></div>
+        <div><dt>Year</dt><dd>2018</dd></div>
+      </dl>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">Many stacks became one</h2>
+        <p class="chapter__text">Brands left separate stacks, architectures and content systems for one framework powering Drupal, Elasticsearch and other systems.</p>
+      </div>
+      <ul class="stats stats--2">
+        <li><b>120+</b><span>Brands migrated</span></li>
+        <li><b>Almost all</b><span>Brands upgraded, from Coleman to Calphalon to Yankee Candle</span></li>
+      </ul>
+      <div class="chapter__head" style="margin-top:40px">
+        <p class="chapter__text"><b>My call:</b> share everything but the principles, so each brand keeps its own look.</p>
+      </div>
+      <div class="chapter__head" style="margin-top:56px">
+        <p class="chapter__text"><b>One template, three brands</b></p>
+      </div>
+      <div class="shots shots--3 themes">
+        <figure class="shot">
+          <img src="../../assets/img/newell-ns-pdp-multibrand-2d3f3b-800.webp" srcset="../../assets/img/newell-ns-pdp-multibrand-2d3f3b-800.webp 800w, ../../assets/img/newell-ns-pdp-multibrand-2d3f3b-1600.webp 1600w" sizes="(min-width: 1360px) 410px, (min-width: 800px) 31vw, 92vw"
+               alt="The New Stack product page template themed for the Newell multi-brand store: a Coleman grill, with blue pill-shaped buttons." width="1600" height="1000" loading="lazy" decoding="async">
+          <figcaption>Newell store</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/newell-ns-pdp-catalog-ca2ec3-800.webp" srcset="../../assets/img/newell-ns-pdp-catalog-ca2ec3-800.webp 800w, ../../assets/img/newell-ns-pdp-catalog-ca2ec3-1600.webp 1600w" sizes="(min-width: 1360px) 410px, (min-width: 800px) 31vw, 92vw"
+               alt="The same template themed for Elmer's: a glue product page with an orange Where to Buy button instead of a cart." width="1600" height="1000" loading="lazy" decoding="async">
+          <figcaption>Elmer's</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/newell-ns-pdp-single-b9a332-800.webp" srcset="../../assets/img/newell-ns-pdp-single-b9a332-800.webp 800w, ../../assets/img/newell-ns-pdp-single-b9a332-1600.webp 1600w" sizes="(min-width: 1360px) 410px, (min-width: 800px) 31vw, 92vw"
+               alt="The same template themed for Calphalon: a stock pot product page with square black buttons." width="1600" height="1000" loading="lazy" decoding="async">
+          <figcaption>Calphalon</figcaption>
+        </figure>
+      </div>
+      <p class="stats-note">Placeholder content · product photos: brand imagery</p>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">I sketched the templates first</h2>
+        <p class="chapter__text">Marker wireframes for the pages every brand would share.</p>
+      </div>
+      <div class="shots shots--3 sketches">
+        <figure class="shot">
+          <img src="../../assets/img/newell-ns-sketch-home-6861d0-645.webp" srcset="../../assets/img/newell-ns-sketch-home-6861d0-645.webp 645w" sizes="(min-width: 1200px) 350px, (min-width: 800px) 30vw, min(70vw, 360px)"
+               alt="Marker sketch of the home page template: a header with menu, search and bag, a banner carousel with arrows, then a staggered two-column grid of content tiles." width="645" height="939" loading="lazy" decoding="async">
+          <figcaption>Home</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/newell-ns-sketch-landing-94cb82-631.webp" srcset="../../assets/img/newell-ns-sketch-landing-94cb82-631.webp 631w" sizes="(min-width: 1200px) 350px, (min-width: 800px) 30vw, min(70vw, 360px)"
+               alt="Marker sketch of the content landing page: header, a full-width image, two images side by side, a carousel of three product cards, and a two-column block below." width="631" height="918" loading="lazy" decoding="async">
+          <figcaption>Content landing page</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="../../assets/img/newell-ns-sketch-pdp-b66c00-434.webp" srcset="../../assets/img/newell-ns-sketch-pdp-b66c00-434.webp 434w" sizes="(min-width: 1200px) 350px, (min-width: 800px) 30vw, min(70vw, 360px)"
+               alt="Marker sketch of the product page: header, a product image beside the title, price, a quantity selector and an add-to-cart button, then tabs, description lines and two images." width="434" height="632" loading="lazy" decoding="async">
+          <figcaption>Product page</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c3">
+      <div class="chapter__head">
+        <h2 id="c3" class="chapter__title display">One shopping flow</h2>
+        <p class="chapter__text">The shared templates take a shopper from search to checkout, on desktop and phone.</p>
+      </div>
+      <figure class="shot loop duo cf" data-cx>
+        <script type="application/json" data-cx-config>
+    {"img":"../../assets/img/","poster":3,"devices":[{"key":"web","vw":1280,"vh":719,"widths":[1000,1500],"sizes":"(min-width: 1400px) 1010px, 72vw"},{"key":"phone","vw":320,"vh":568,"widths":[640],"sizes":"(max-width: 704px) 64vw, 290px"}],
+     "steps": [
+      {"label":"Search","sub":"Suggestions","hold":1100,"out":{"mode":"page"},"desc":"Search: typing blender opens suggested searches and suggested products, with a link to all results.","screens":{"web":{"id":"newell-ns-search-products-web-e31bce","h":719,"tap":{"x":735,"y":468,"w":206,"h":24},"hots":[{"x":737,"y":150,"w":310,"h":330,"to":2},{"x":433,"y":105,"w":284,"h":36,"to":1}]},"phone":{"id":"newell-ns-search-products-scroll-phone-3b88cc","h":759,"tap":{"x":18,"y":706,"w":226,"h":24},"scroll":191}}},
+      {"label":"Results","sub":"Product grid","hold":800,"out":{"mode":"page"},"desc":"Results: a product listing page with filters, sort and a grid of product tiles.","screens":{"web":{"id":"newell-ns-plp-web-ae516b","h":1400,"tap":{"x":64,"y":732,"w":273,"h":350},"scroll":480,"hots":[{"x":433,"y":55,"w":585,"h":41,"to":0},{"x":1222,"y":56,"w":40,"h":50,"to":3}]},"phone":{"id":"newell-ns-plp-phone-737f3b","h":1300,"tap":{"x":9,"y":535,"w":145,"h":140},"scroll":380,"hots":[{"x":48,"y":38,"w":34,"h":34,"to":0},{"x":278,"y":36,"w":38,"h":38,"to":3}]}}},
+      {"label":"Product","sub":"Add to cart","hold":900,"out":{"mode":"page"},"desc":"Product: the product page, with an image gallery, price, stock, quantity and Add to Cart.","screens":{"web":{"id":"newell-ns-pdp-web-f4def0","h":1300,"tap":{"x":850,"y":483,"w":264,"h":49},"hots":[{"x":433,"y":55,"w":585,"h":41,"to":0},{"x":947,"y":930,"w":166,"h":40,"to":3}]},"phone":{"id":"newell-ns-pdp-phone-ccc7c3","h":1100,"tap":{"x":15,"y":636,"w":290,"h":50},"scroll":260,"hots":[{"x":48,"y":38,"w":34,"h":34,"to":0}]}}},
+      {"label":"Cart","sub":"Order summary","hold":700,"out":{"mode":"page"},"desc":"Cart: two items, recommendations, and an order summary with a promo code field, Checkout and Express Checkout.","screens":{"web":{"id":"newell-ns-cart-web-38f4ac","h":1400,"tap":{"x":860,"y":1108,"w":334,"h":49},"scroll":560,"hots":[{"x":433,"y":55,"w":585,"h":41,"to":0},{"x":64,"y":170,"w":170,"h":22,"to":1}]},"phone":{"id":"newell-ns-cart-phone-0b1820","h":1700,"tap":{"x":10,"y":1413,"w":299,"h":50},"scroll":1000,"hots":[{"x":48,"y":38,"w":34,"h":34,"to":0},{"x":8,"y":104,"w":124,"h":20,"to":1}]}}},
+      {"label":"Checkout","sub":"Guest or sign in","hold":1900,"out":{"mode":"fade","d":600},"desc":"Checkout: choose a secure checkout method, as a guest or as a returning customer signing in.","screens":{"web":{"id":"newell-ns-checkout-method-web-a06c74","h":1024,"hots":[{"x":1222,"y":18,"w":40,"h":50,"to":3}]},"phone":{"id":"newell-ns-checkout-method-phone-c65433","h":799}}}]}
+    </script>
+        <div class="loop__stage">
+          <div class="duo__devices" role="img" aria-label="One shopping flow through New Stack's shared commerce templates in a browser, with the same pages at 320 pixels wide on an iPhone SE beside it: search suggestions for blender with suggested products and a link to all results, a product listing page with filters and a grid of product tiles, a product page for a countertop oven with Add to Cart, a cart with two items, an order summary and a Checkout button, and the checkout choice between checking out as a guest and signing in. The templates carry placeholder names and prices.">
+            <div class="dev-web" aria-hidden="true">
+              <div class="dev-web__bar"><i></i><i></i><i></i><b></b></div>
+              <div class="dev-web__vp cx__vp" data-vp="web">
+                <div class="cx__layers"></div>
+                <span class="cx__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+              </div>
+            </div>
+            <div class="dev-se" aria-hidden="true">
+              <svg class="dev-se__body" viewBox="-12 -12 610 1250" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="cf-se-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55585e"/><stop offset=".014" stop-color="#b4b7bd"/><stop offset=".032" stop-color="#4a4d52"/><stop offset=".5" stop-color="#3b3e43"/><stop offset=".968" stop-color="#4a4d52"/><stop offset=".986" stop-color="#b4b7bd"/><stop offset="1" stop-color="#55585e"/></linearGradient>
+                  <linearGradient id="cf-se-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9da3"/><stop offset=".5" stop-color="#5b5e64"/><stop offset="1" stop-color="#868990"/></linearGradient>
+                  <linearGradient id="cf-se-btn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c4f54"/><stop offset=".5" stop-color="#9a9da3"/><stop offset="1" stop-color="#55585d"/></linearGradient>
+                  <linearGradient id="cf-se-btnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c4f54"/><stop offset=".5" stop-color="#9a9da3"/><stop offset="1" stop-color="#55585d"/></linearGradient>
+                  <radialGradient id="cf-se-home" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#232428"/><stop offset="1" stop-color="#0a0a0b"/></radialGradient>
+                  <radialGradient id="cf-se-lens" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3b4a66"/><stop offset=".55" stop-color="#151925"/><stop offset="1" stop-color="#07080b"/></radialGradient>
+                  <linearGradient id="cf-se-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                </defs>
+                <rect x="-6" y="150" width="10" height="56" rx="3" fill="url(#cf-se-btn)"/>
+                <rect x="-6" y="290" width="10" height="80" rx="4" fill="url(#cf-se-btn)"/>
+                <rect x="-6" y="410" width="10" height="80" rx="4" fill="url(#cf-se-btn)"/>
+                <rect x="400" y="-6" width="104" height="10" rx="4" fill="url(#cf-se-btnt)"/>
+                <rect x="0" y="0" width="586" height="1238" rx="80" fill="url(#cf-se-edge)"/>
+                <rect x="1.5" y="1.5" width="583" height="1235" rx="78.5" fill="none" stroke="url(#cf-se-rim)" stroke-width="3"/>
+                <rect x="8" y="8" width="570" height="1222" rx="72" fill="#0b0b0d"/>
+                <rect x="8" y="8" width="570" height="1222" rx="72" fill="url(#cf-se-glass)"/>
+                <rect x="8.75" y="8.75" width="568.5" height="1220.5" rx="71.25" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+                <rect x="43.5" y="176.2" width="499" height="885.6" fill="#000"/>
+                <circle cx="293" cy="62" r="13" fill="#121316"/>
+                <circle cx="293" cy="62" r="7.5" fill="url(#cf-se-lens)"/>
+                <circle cx="290.5" cy="59.5" r="2" fill="#fff" fill-opacity=".25"/>
+                <rect x="243" y="106" width="100" height="13" rx="6.5" fill="#18191c" stroke="#2c2e32" stroke-width="2"/>
+                <circle cx="293" cy="1150" r="53" fill="url(#cf-se-home)"/>
+                <circle cx="293" cy="1150" r="51.5" fill="none" stroke="#45484d" stroke-width="3"/>
+              </svg>
+              <div class="dev-se__vp cx__vp" data-vp="phone">
+                <div class="cx__layers"></div>
+                <span class="cx__tap"></span>
+              </div>
+            </div>
+          </div>
+          <div class="cx__tabs" data-steps="tabs" role="group" aria-label="Show the step"></div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>Placeholder content · product photos: brand imagery</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c4">
+      <div class="chapter__head">
+        <h2 id="c4" class="chapter__title display">Search with no dead ends</h2>
+        <p class="chapter__text">Suggestions start at two letters, and a search with no match still offers products.</p>
+      </div>
+      <figure class="shot loop duo ss" data-cx>
+        <script type="application/json" data-cx-config>
+    {"img":"../../assets/img/","poster":4,"devices":[{"key":"web","vw":1280,"vh":719,"widths":[1000,1500],"sizes":"(min-width: 1400px) 1010px, 72vw"},{"key":"phone","vw":320,"vh":568,"widths":[640],"sizes":"(max-width: 704px) 64vw, 290px"}],
+     "steps": [
+      {"label":"Empty","sub":"Popular, recent","hold":1500,"out":{"mode":"fade","d":220},"desc":"Before typing: popular searches and recent searches.","screens":{"web":{"id":"newell-ns-search-popular-web-e7c869","h":719},"phone":{"id":"newell-ns-search-popular-phone-a3e7e8","h":599,"enter":31,"tap":{"x":273,"y":466,"w":29,"h":38}}}},
+      {"label":"2 letters","sub":"Suggestions start","hold":1500,"out":{"mode":"fade","d":220},"desc":"After two letters, bl: word suggestions, with the completion in bold.","screens":{"web":{"id":"newell-ns-search-2letters-web-fba21b","h":719},"phone":{"id":"newell-ns-search-2letters-phone-c931fa","h":599,"enter":31,"tap":{"x":81,"y":466,"w":29,"h":38}}}},
+      {"label":"Word","sub":"Where it matches","hold":1600,"out":{"mode":"fade","d":220},"desc":"A word match, blend: each suggestion says where it matches, in products or in content such as recipes.","screens":{"web":{"id":"newell-ns-search-word-web-951b75","h":719},"phone":{"id":"newell-ns-search-word-phone-e872cf","h":599,"enter":31,"tap":{"x":97,"y":421,"w":29,"h":38}}}},
+      {"label":"Products","sub":"Words and products","hold":1700,"cause":"ui","out":{"mode":"fade","d":300},"desc":"Words and products, blender: suggested searches beside suggested products with prices, and a link to all results.","screens":{"web":{"id":"newell-ns-search-products-web-e31bce","h":719},"phone":{"id":"newell-ns-search-products-phone-066f72","h":599,"enter":31}}},
+      {"label":"No match","sub":"Suggests instead","hold":1800,"out":{"mode":"fade","d":300},"desc":"No matches, for red metallic mixing tool: an apology, a prompt to search again, and products that contain some of the search words.","screens":{"web":{"id":"newell-ns-search-nomatch-web-c31c83","h":719,"tap":{"x":978,"y":61,"w":28,"h":30}},"phone":{"id":"newell-ns-search-nomatch-phone-751849","h":683,"tap":{"x":236,"y":64,"w":30,"h":32}}}}]}
+    </script>
+        <div class="loop__stage">
+          <div class="duo__devices" role="img" aria-label="The New Stack search template on the web and on an iPhone SE, in five states that change in place as the shopper types. Before typing: popular and recent searches. After two letters, bl: word suggestions with the completion in bold. A word match, blend: suggestions that say where each one matches, in products or in content such as recipes. Words and products, blender: suggested searches beside three suggested products with prices, and a link to all results. No matches, for red metallic mixing tool: an apology, a prompt to search again, and products that contain some of the search words.">
+            <div class="dev-web" aria-hidden="true">
+              <div class="dev-web__bar"><i></i><i></i><i></i><b></b></div>
+              <div class="dev-web__vp cx__vp" data-vp="web">
+                <div class="cx__layers"></div>
+                <span class="cx__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+              </div>
+            </div>
+            <div class="dev-se" aria-hidden="true">
+              <svg class="dev-se__body" viewBox="-12 -12 610 1250" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="ss-se-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55585e"/><stop offset=".014" stop-color="#b4b7bd"/><stop offset=".032" stop-color="#4a4d52"/><stop offset=".5" stop-color="#3b3e43"/><stop offset=".968" stop-color="#4a4d52"/><stop offset=".986" stop-color="#b4b7bd"/><stop offset="1" stop-color="#55585e"/></linearGradient>
+                  <linearGradient id="ss-se-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9da3"/><stop offset=".5" stop-color="#5b5e64"/><stop offset="1" stop-color="#868990"/></linearGradient>
+                  <linearGradient id="ss-se-btn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c4f54"/><stop offset=".5" stop-color="#9a9da3"/><stop offset="1" stop-color="#55585d"/></linearGradient>
+                  <linearGradient id="ss-se-btnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c4f54"/><stop offset=".5" stop-color="#9a9da3"/><stop offset="1" stop-color="#55585d"/></linearGradient>
+                  <radialGradient id="ss-se-home" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#232428"/><stop offset="1" stop-color="#0a0a0b"/></radialGradient>
+                  <radialGradient id="ss-se-lens" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3b4a66"/><stop offset=".55" stop-color="#151925"/><stop offset="1" stop-color="#07080b"/></radialGradient>
+                  <linearGradient id="ss-se-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                </defs>
+                <rect x="-6" y="150" width="10" height="56" rx="3" fill="url(#ss-se-btn)"/>
+                <rect x="-6" y="290" width="10" height="80" rx="4" fill="url(#ss-se-btn)"/>
+                <rect x="-6" y="410" width="10" height="80" rx="4" fill="url(#ss-se-btn)"/>
+                <rect x="400" y="-6" width="104" height="10" rx="4" fill="url(#ss-se-btnt)"/>
+                <rect x="0" y="0" width="586" height="1238" rx="80" fill="url(#ss-se-edge)"/>
+                <rect x="1.5" y="1.5" width="583" height="1235" rx="78.5" fill="none" stroke="url(#ss-se-rim)" stroke-width="3"/>
+                <rect x="8" y="8" width="570" height="1222" rx="72" fill="#0b0b0d"/>
+                <rect x="8" y="8" width="570" height="1222" rx="72" fill="url(#ss-se-glass)"/>
+                <rect x="8.75" y="8.75" width="568.5" height="1220.5" rx="71.25" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+                <rect x="43.5" y="176.2" width="499" height="885.6" fill="#000"/>
+                <circle cx="293" cy="62" r="13" fill="#121316"/>
+                <circle cx="293" cy="62" r="7.5" fill="url(#ss-se-lens)"/>
+                <circle cx="290.5" cy="59.5" r="2" fill="#fff" fill-opacity=".25"/>
+                <rect x="243" y="106" width="100" height="13" rx="6.5" fill="#18191c" stroke="#2c2e32" stroke-width="2"/>
+                <circle cx="293" cy="1150" r="53" fill="url(#ss-se-home)"/>
+                <circle cx="293" cy="1150" r="51.5" fill="none" stroke="#45484d" stroke-width="3"/>
+              </svg>
+              <div class="dev-se__vp cx__vp" data-vp="phone">
+                <div class="cx__layers"></div>
+                <span class="cx__tap"></span>
+              </div>
+            </div>
+          </div>
+          <div class="cx__tabs" data-steps="tabs" role="group" aria-label="Show the search state"></div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>Placeholder content</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <div class="wrap next-wrap">
+      <a class="next-card" href="../candle-power/">
+        <img srcset="../../assets/img/candle-power-intro-e6512e-1000.webp 1000w, ../../assets/img/candle-power-intro-e6512e-1500.webp 1500w, ../../assets/img/candle-power-intro-e6512e-2500.webp 2500w" sizes="(min-width: 1600px) 1536px, 96vw" src="../../assets/img/candle-power-intro-e6512e-1000.webp" alt="" width="1000" height="655" loading="lazy" decoding="async">
+        <div class="scrim" aria-hidden="true"></div>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Candle Power</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <script>
+  /* loop component: the Newell v3 engine (_intake/motion/newell/v3/_src/engine.js) and the hero's tab grouping, page-scoped
+     (belongs in ringer.js later; see BUILD.md). Runs on DOMContentLoaded, after ringer.js has set up the lightbox, so the
+     loop frames never become zoomable images. */
+  document.addEventListener("DOMContentLoaded", () => {
+    // Newell v3 copy (2026-11-24) of the B&N v2 engine, three additions marked NV3: a screen's "enter" position (a 599-tall
+    // keyboard comp sits bottom-aligned on a 568-tall iPhone SE screen), a "ui" cause (the demo presses the step control
+    // that causes a change when the comp has no control of its own), and a click on a screen with no controls goes on.
+    // B&N engine, v2 (2026-11-24): prototype-style click-through. Grown from the B&N copy of the Newell engine (v1 kept in
+    // _intake/.backups/2026-11-24-bn-web-motion/bn-web/_src/engine.js). Alex, 2026-11-24: "make the transitions a little bit
+    // more intuitive, or maybe even prototype them". Every change has a visible cause:
+    //   - the cursor (browser) glides from where it last clicked to the comp's real control and clicks it, with a pressed
+    //     state on the control; a finger dot (phone) taps its own matching control; then the page responds the way a site
+    //     does: "page" (a short page-load cross-fade), "drawer" (a panel slides in from the right edge over the page),
+    //     "push", or "fade" (the loop seam only). A long page scrolls first when its control is below the fold.
+    //   - one thing moves at a time: hold, then the phone scrolls (if it must), then the cursor glides, then the click and
+    //     the tap land together, then both screens respond.
+    //   - clickable like a prototype: each screen's real controls are hotspots ({x, y, w, h, to} in page units). Clicking
+    //     one presses it and goes to the step it causes (forward with the step's own transition, back by reversing it,
+    //     anywhere else with a page load). A click elsewhere takes over and outlines the hotspots for 600 ms (Figma-style).
+    // Kept from v1: one virtual clock and a list of segments, rendering as a pure function of time (autoplay, Pause,
+    // play-in-view and manual steps share one code path (the #t= review aid is left out on the site)); the decode gate (each screen shows a
+    // first-frame poster until its full page is decoded, and the clock never enters a segment whose images aren't
+    // ready); tabs; the live region; reduced motion (a still poster step; tabs and hotspots cut, nothing moves); the fig.cx
+    // API and the "cx:step" event for page scripts (the wire-to-final compare slider).
+    // Config per screen: { id, h, tap: {x, y, w, h} (the control the demo clicks; goes to the next step), scroll: y (page
+    // position when the control is pressed), hots: [{x, y, w, h, to}] (more controls), drawer: {x0, y0, y1, dim} (when this
+    // screen arrives by "drawer": the panel's left edge and its top and bottom, in viewport units) }.
+    (() => {
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const bez = (x1, y1, x2, y2) => (x) => {          // cubic-bezier, solved by bisection (plenty for 60 fps)
+        if (x <= 0) return 0; if (x >= 1) return 1;
+        let lo = 0, hi = 1, t = x;
+        for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+        return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+      };
+      const inOut = bez(.65, 0, .35, 1);               // scrolls, glides and fades
+      const ios = bez(.32, .72, 0, 1);                  // pushes and drawers: iOS-like ease-out
+      const AIM = 440, PRESS = 300, PRESS_TOUCH = 440, PRESS_MANUAL = 200, HINT = 600, SETTLE = 120;
+      const TRANS = { page: 260, fade: 500, push: 420, drawer: 460 };
+      const SCROLL = (dy) => Math.round(Math.min(760, 380 + Math.abs(dy) * .38));
+      const clamp = (v) => Math.min(1, Math.max(0, v));
+      const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+
+      document.querySelectorAll("[data-cx]").forEach((fig) => {
+        const C = JSON.parse(fig.querySelector("script[data-cx-config]").textContent);
+        const IMG = C.img, STEPS = C.steps, N = STEPS.length;
+        const DEVS = C.devices.map((d) => ({ ...d, vp: fig.querySelector(`[data-vp="${d.key}"]`) }));
+        const SP = (i, k) => STEPS[i].screens[DEVS[k].key];
+        const maxY = (i, k) => Math.max(0, SP(i, k).h - DEVS[k].vh);
+        const enterY = (i, k) => Math.min(maxY(i, k), SP(i, k).enter || 0);   // NV3
+        const ent = (i) => DEVS.map((_, k) => enterY(i, k));
+        const aimY = (i, k) => Math.min(maxY(i, k), SP(i, k).scroll ?? enterY(i, k));   // page position when the demo presses the control
+        const zeros = DEVS.map(() => 0);
+        let vis = DEVS.map(() => true);
+        const modeOf = (i, k) => { const m = STEPS[i].out.mode; return typeof m === "string" ? m : (m[DEVS[k].key] || "page"); };
+        const durOf = (i) => STEPS[i].out.d || Math.max(...DEVS.map((_, k) => (vis[k] ? TRANS[modeOf(i, k)] : 0)));
+        const hotsOf = (i, k) => { const sp = SP(i, k); return [...(sp.tap ? [{ ...sp.tap, to: (i + 1) % N }] : []), ...(sp.hots || [])]; };
+
+        // ---------- build the screens: poster, page, hotspot outlines (they scroll with the page) ----------
+        const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+        const srcset = (d, sp) => (sp.widths || d.widths).map((w) => `${sp.img || IMG}${sp.id}-${w}.webp ${w}w`).join(", ");
+        const scr = STEPS.map((s, i) => DEVS.map((d, k) => {
+          const sp = SP(i, k), el = document.createElement("div"), pre = sp.img || IMG;
+          el.className = "cx__screen";
+          el.innerHTML =
+            `<img class="cx__poster" alt="" width="${d.vw}" height="${d.vh}" data-src="${pre}${sp.posterFile || `${sp.id}-poster.webp`}">` +
+            `<img class="cx__page" alt="" width="${d.vw}" height="${sp.h}" sizes="${d.sizes}" data-srcset="${srcset(d, sp)}" data-src="${pre}${sp.id}-${(sp.widths || d.widths)[0]}.webp">` +
+            `<div class="cx__hots" style="height:${pct(sp.h, d.vh)}">` +
+            hotsOf(i, k).map((h) => `<i class="cx__hot" style="left:${pct(h.x, d.vw)};top:${pct(h.y, sp.h)};width:${pct(h.w, d.vw)};height:${pct(h.h, sp.h)}"></i>`).join("") +
+            `</div><span class="cx__dim"></span>`;
+          d.vp.querySelector(".cx__layers").append(el);
+          return { el, page: el.querySelector(".cx__page"), hots: el.querySelector(".cx__hots"), dim: el.querySelector(".cx__dim"),
+            first: [el.querySelector(".cx__poster")], full: [el.querySelector(".cx__page")] };
+        }));
+        DEVS.forEach((d) => {
+          d.tap = d.vp.querySelector(".cx__tap");           // finger dot (touch devices)
+          d.cursor = d.vp.querySelector(".cx__cursor");     // pointer (browser)
+          d.press = document.createElement("span"); d.press.className = "cx__press"; d.press.setAttribute("aria-hidden", "true");
+          d.vp.append(d.press);
+        });
+
+        // ---------- steps UI: tabs (state buttons) or a numbered rail ----------
+        const stepsBox = fig.querySelector("[data-steps]");
+        const stepBtns = STEPS.map((s, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          if (stepsBox.dataset.steps === "tabs") { b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`; b.setAttribute("aria-pressed", "false"); }
+          else b.innerHTML = `<span>0${i + 1}</span>${s.label}`;
+          b.addEventListener("click", () => jump(i));
+          if (stepsBox.tagName === "OL") { const li = document.createElement("li"); li.append(b); stepsBox.append(li); } else stepsBox.append(b);
+          return b;
+        });
+        const live = fig.querySelector("[data-live]");
+        const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+        // ---------- loading: poster first, then the full page, both decoded before use (displayed devices only) ----------
+        const readVis = () => DEVS.map((d) => d.vp.getClientRects().length > 0);
+        vis = readVis();
+        const L = STEPS.map(() => DEVS.map(() => ({ p: null, f: null, pOk: false, fOk: false })));
+        const want = new Set();
+        function posterDev(i, k) {
+          const s = L[i][k];
+          if (!s.p) s.p = Promise.all(scr[i][k].first.map((im) => { im.src = im.dataset.src; return dec(im); }))
+            .then(() => { s.pOk = true; scr[i][k].el.classList.add("has-poster"); kick(); });
+          return s.p;
+        }
+        function fullDev(i, k) {
+          const s = L[i][k];
+          if (!s.f) s.f = posterDev(i, k).then(() => Promise.all(scr[i][k].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+            .then(() => { s.fOk = true; scr[i][k].el.classList.add("is-ready"); kick(); });
+          return s.f;
+        }
+        const poster = (i) => { i = (i + N) % N; return Promise.all(DEVS.map((_, k) => vis[k] && posterDev(i, k))); };
+        const ensure = (i) => { i = (i + N) % N; want.add(i); return Promise.all(DEVS.map((_, k) => vis[k] && fullDev(i, k))); };
+        const pOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].pOk);
+        const fOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].fOk);
+        const preload = (i) => { ensure(i).then(() => ensure(i + 1)); poster(i + 1); poster(i + 2); };
+
+        // ---------- timeline (rebuilt if the visible devices change: narrow cards show the phone alone) ----------
+        let segs = [], stepStart = [], T = 0;
+        const pointerOn = (i, k) => vis[k] && DEVS[k].cursor && SP(i, k).tap;
+        const touchOn = (i, k) => vis[k] && !DEVS[k].cursor && SP(i, k).tap;
+        function build() {
+          segs = []; stepStart = []; T = 0;
+          const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+          STEPS.forEach((s, i) => {
+            stepStart[i] = T;
+            let y = ent(i);
+            add({ k: "hold", step: i, y, d: s.hold });
+            DEVS.forEach((_, k) => {                        // a page whose control is below the fold scrolls to it, one device at a time
+              if (!vis[k] || !SP(i, k).tap || aimY(i, k) === enterY(i, k)) return;
+              const y1 = y.slice(); y1[k] = aimY(i, k);
+              add({ k: "scroll", step: i, y0: y, y1, d: SCROLL(y1[k]) }); y = y1;
+              add({ k: "hold", step: i, y, d: SETTLE });
+            });
+            const ptr = DEVS.some((_, k) => pointerOn(i, k)), tch = DEVS.some((_, k) => touchOn(i, k));
+            if (ptr) add({ k: "aim", step: i, y, d: AIM });
+            if (ptr || tch) add({ k: "press", step: i, y, d: ptr ? PRESS : PRESS_TOUCH, ptr });
+            else if (s.cause === "ui") add({ k: "ui", step: i, y, d: 480, to0: (i + 1) % N });   // NV3: the step control is pressed
+            add({ k: "trans", step: i, y, to: (i + 1) % N, d: durOf(i) });
+          });
+          fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+        }
+        build();
+        const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+        const top = (y, i) => y.every((v, k) => v === enterY(i, k));
+        const canRun = (g) => {
+          const here = g.k === "scroll" || !top(g.y, g.step) ? fOk(g.step) : fOk(g.step) || (top(g.y, g.step) && pOk(g.step));
+          return g.k === "trans" ? here && pOk(g.to) : here;
+        };
+
+        // ---------- drawing ----------
+        const ys = DEVS.map(() => STEPS.map(() => 0));
+        const shown = DEVS.map(() => []);
+        function setScroll(k, i, y) {
+          ys[k][i] = y; const tr = `translateY(${(-y / SP(i, k).h * 100).toFixed(4)}%)`;
+          scr[i][k].page.style.transform = tr; scr[i][k].hots.style.transform = tr;
+        }
+        function reset(o) {
+          const s = o.el.style;
+          s.transform = s.opacity = s.zIndex = s.maskImage = s.webkitMaskImage = s.maskSize = s.webkitMaskSize = s.maskPosition = s.webkitMaskPosition = s.maskRepeat = s.webkitMaskRepeat = "";
+          o.el.classList.remove("is-front"); o.dim.style.opacity = 0;
+        }
+        // device k: a is the screen in front, b the incoming one, p the linear progress
+        function draw(k, a, ya, b = null, yb = 0, mode = null, p = 0) {
+          const on = b == null ? [a] : [a, b];
+          shown[k].forEach((i) => { if (!on.includes(i)) { scr[i][k].el.classList.remove("is-on"); reset(scr[i][k]); fig.dispatchEvent(new CustomEvent("cx:off", { detail: { step: i, dev: DEVS[k].key } })); } });
+          on.forEach((i) => { scr[i][k].el.classList.add("is-on"); reset(scr[i][k]); });
+          shown[k] = on;
+          setScroll(k, a, ya);
+          if (b == null) return;
+          setScroll(k, b, yb);
+          const A = scr[a][k], B = scr[b][k], d = DEVS[k];
+          B.el.style.zIndex = 2;
+          if (mode === "push") {
+            const e = ios(p);
+            A.el.style.transform = `translateX(${-28 * e}%)`; A.dim.style.opacity = .3 * e;
+            B.el.style.transform = `translateX(${100 * (1 - e)}%)`; B.el.classList.add("is-front");
+          } else if (mode === "drawer") {
+            // the panel (x >= x0, y0..y1 of the incoming screen) slides in from the right edge over the page, which dims if
+            // the comp dims it; once it lands, the rest of the incoming screen settles in (identical in the comps, or the
+            // comp's own dimmed page)
+            const r = SP(b, k).drawer, e = ios(clamp(p / .75)), rest = clamp((p - .75) / .25);
+            const band = (r.y1 - r.y0) / d.vh, pos = band < 1 ? r.y0 / (d.vh - (r.y1 - r.y0)) * 100 : 0;
+            const s = B.el.style;
+            s.transform = `translateX(${((1 - e) * (d.vw - r.x0) / d.vw * 100).toFixed(3)}%)`;
+            s.maskImage = s.webkitMaskImage = `linear-gradient(rgb(0 0 0 / ${rest}), rgb(0 0 0 / ${rest})), linear-gradient(90deg, transparent ${pct(r.x0, d.vw)}, #000 ${pct(r.x0, d.vw)})`;
+            s.maskSize = s.webkitMaskSize = `100% 100%, 100% ${(band * 100).toFixed(3)}%`;
+            s.maskPosition = s.webkitMaskPosition = `0 0, 0 ${pos.toFixed(3)}%`;
+            s.maskRepeat = s.webkitMaskRepeat = "no-repeat";
+            A.dim.style.opacity = (r.dim || 0) * e;
+          } else B.el.style.opacity = inOut(p);              // "page" and "fade": a plain cross-fade (page: short, like a page load)
+        }
+        const drawAll = (i, y) => DEVS.forEach((_, k) => draw(k, i, y[k]));
+        const drawTrans = (a, ya, b, yb, p) => DEVS.forEach((_, k) => draw(k, a, ya[k], b, yb[k], modeOf(a, k), p));
+        const now = (i) => DEVS.map((_, k) => ys[k][i]);
+
+        // ---------- cause: cursor, pressed state, finger dot ----------
+        const ctr = (i, k) => { const t = SP(i, k).tap; return { x: t.x + t.w / 2, y: t.y + t.h / 2 - aimY(i, k) }; };   // viewport units
+        const lastTap = (i, k) => { for (let j = 1; j <= N; j++) { const s = (i - j + N) % N; if (SP(s, k).tap) return s; } return -1; };
+        function cursorAt(k, q, pressed) {
+          const d = DEVS[k], el = d.cursor; if (!el) return;
+          if (!q) { el.style.opacity = 0; return; }
+          el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh); el.style.opacity = 1;
+          el.style.transform = pressed ? "scale(.86)" : "";
+        }
+        function pressAt(k, r, y, a) {                     // darkens the control, like :active
+          const d = DEVS[k], el = d.press;
+          if (!r || a <= 0) { el.style.opacity = 0; return; }
+          el.style.left = pct(r.x, d.vw); el.style.top = pct(r.y - y, d.vh); el.style.width = pct(r.w, d.vw); el.style.height = pct(r.h, d.vh);
+          el.style.opacity = a;
+        }
+        function finger(k, q, p) {                         // a finger dot lands, presses and lifts
+          const d = DEVS[k], el = d.tap; if (!el) return;
+          if (!q || p <= 0 || p >= 1) { el.style.opacity = 0; return; }
+          el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh);
+          el.style.opacity = p < .18 ? p / .18 : p > .72 ? 1 - (p - .72) / .28 : 1;
+          el.style.transform = `scale(${(1.25 - .35 * inOut(clamp(p / .4))).toFixed(3)})`;
+        }
+        const pressCurve = (p) => (p < .12 ? p / .12 : p < .6 ? 1 : 1 - (p - .6) / .4);
+        const hideFx = () => DEVS.forEach((_, k) => { pressAt(k, null); finger(k, null, 0); });
+        const hideCursor = () => DEVS.forEach((_, k) => cursorAt(k, null));
+
+        let cur = -1, near = false, pending = false;
+        function setStep(i, announce) {
+          if (i === cur) return;
+          cur = i;
+          stepBtns.forEach((b, k) => {
+            if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(k === i));
+            else if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+          });
+          if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+          if (near) preload(i);
+          fig.dispatchEvent(new CustomEvent("cx:step", { detail: { step: i } }));
+        }
+
+        function renderAt(t) {
+          const g = segAt(t), p = clamp((t - g.t0) / g.d), i = g.step;
+          hideFx();
+          if (g.k === "scroll") drawAll(i, g.y0.map((v, k) => v + (g.y1[k] - v) * inOut(p)));
+          else if (g.k === "trans") drawTrans(i, g.y, g.to, ent(g.to), p);
+          else drawAll(i, g.y);
+          DEVS.forEach((d, k) => {
+            if (!vis[k]) return;
+            if (d.cursor) {                                  // the cursor stays where it last clicked until it glides to the next control
+              const from = lastTap(i, k) >= 0 ? ctr(lastTap(i, k), k) : null, has = !!SP(i, k).tap;
+              let q = from, pressed = false;
+              if (has && g.k === "aim") { const e = inOut(p); q = from ? { x: from.x + (ctr(i, k).x - from.x) * e, y: from.y + (ctr(i, k).y - from.y) * e } : ctr(i, k); }
+              else if (has && (g.k === "press" || g.k === "trans")) q = ctr(i, k);
+              if (has && g.k === "press") { pressed = p > .1 && p < .6; pressAt(k, SP(i, k).tap, g.y[k], .2 * pressCurve(p)); }
+              cursorAt(k, q, pressed);
+            } else if (g.k === "press" && SP(i, k).tap) {    // the phone taps just after the click lands (or alone, on narrow cards)
+              const q = clamp(g.ptr ? (p - .2) / .8 : p);
+              finger(k, ctr(i, k), q); pressAt(k, SP(i, k).tap, g.y[k], .16 * pressCurve(clamp((q - .25) / .6)));
+            }
+          });
+          stepBtns.forEach((b, j) => b.classList.toggle("is-cause", g.k === "ui" && j === g.to0 && p > .08 && p < .9));   // NV3
+          setStep(g.k === "trans" && p >= .5 ? g.to : i, false);
+        }
+
+        // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+        let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+        const running = () => inView && (tween || auto);
+        function frame(ts) {
+          raf = 0;
+          const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+          if (tween) {
+            tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+            if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+          } else if (auto) {
+            const nt = (t + dt) % T, g = segAt(nt);
+            if (canRun(g)) t = nt;                       // otherwise wait on the poster until the images are decoded
+            else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+            renderAt(t);
+          }
+          if (running()) raf = requestAnimationFrame(frame); else last = 0;
+        }
+        const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+        function setAuto(on) {
+          auto = on;
+          fig.classList.toggle("is-paused", !on);
+          btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+          if (on && dirty) { t = stepStart[Math.max(0, cur)]; dirty = false; }   // resume from the start of the screen the visitor left
+          kick();
+        }
+        btn.addEventListener("click", () => setAuto(!auto));
+        const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); };
+        reduce.addEventListener?.("change", syncReduce);
+
+        function play(d, fn, done) {
+          if (reduce.matches) { fn(1); done && done(); return; }
+          tween = { e: 0, d, fn, done }; kick();
+        }
+        // the visitor takes over: autoplay stops, the screen settles on the current step, the demo cursor goes
+        function takeover() {
+          if (auto) setAuto(false);
+          dirty = true; hideFx(); hideCursor(); stepBtns.forEach((b) => b.classList.remove("is-cause"));
+          if (!tween && !pending && cur >= 0) drawAll(cur, now(cur));
+        }
+        // manual: a hotspot presses, then goes where it goes. Forward: the step's own transition; back: the same in reverse
+        // (a drawer slides back out); anywhere else: a page load.
+        function go(to, at) {
+          if (tween || pending || to === cur) return;
+          takeover();
+          const from = cur, ya = now(from), done = () => { drawAll(to, ent(to)); setStep(to, true); };
+          pending = true;
+          Promise.all([ensure(to), ensure(from)]).then(() => {
+            pending = false;
+            const run = () => {
+              if (to === (from + 1) % N) play(durOf(from), (p) => drawTrans(from, ya, to, ent(to), p), done);
+              else if ((to + 1) % N === from) play(durOf(to), (p) => drawTrans(to, ent(to), from, ya, 1 - p), done);
+              else play(TRANS.page, (p) => DEVS.forEach((_, k) => draw(k, from, ya[k], to, enterY(to, k), "page", p)), done);
+            };
+            if (at && !reduce.matches) play(PRESS_MANUAL, (p) => { pressAt(at.k, at.hot, ya[at.k], (DEVS[at.k].cursor ? .2 : .16) * pressCurve(p)); if (!DEVS[at.k].cursor) finger(at.k, at.q, p); }, () => { hideFx(); run(); });
+            else run();
+          });
+        }
+        function jump(i) {                                // tabs: a short cross-fade straight to the step
+          if (tween || pending) return;
+          takeover();
+          if (i === cur) { live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`; return; }
+          const from = cur, ya = now(from);
+          pending = true;
+          ensure(i).then(() => {
+            pending = false;
+            play(360, (p) => DEVS.forEach((_, k) => draw(k, from, ya[k], i, enterY(i, k), "fade", p)), () => { drawAll(i, ent(i)); setStep(i, true); });
+          });
+        }
+        let hintT = 0;
+        function hint() { fig.classList.add("is-hint"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hint"), HINT); }
+        // for page scripts: jump to a step, pause, read the step, reach a screen, announce
+        fig.cx = {
+          jump, go, hint, get step() { return cur; }, get reduced() { return reduce.matches; }, get auto() { return auto; },
+          get seconds() { return T / 1000; }, get starts() { return stepStart.slice(); }, get scroll() { return cur < 0 ? zeros : now(cur); },
+          pause() { if (auto) setAuto(false); dirty = true; },
+          hots: (i, key) => hotsOf(i, DEVS.findIndex((d) => d.key === key)),
+          screen: (i, key) => scr[i][DEVS.findIndex((d) => d.key === key)].el,
+          say(msg) { live.textContent = msg; },
+        };
+
+        // pointer: a click on a hotspot goes there; a click elsewhere takes over and shows the hotspots; a drag (mouse) or
+        // the wheel scrolls a long screen once the visitor has taken over
+        DEVS.forEach((d, k) => {
+          const vp = d.vp;
+          let drag = null;
+          const toPx = (e) => { const r = vp.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * d.vw, y: (e.clientY - r.top) / r.height * d.vh, s: d.vh / r.height }; };
+          const hit = (q) => { if (cur < 0) return null; const y = q.y + ys[k][cur], pad = d.cursor ? 4 : 8;
+            return hotsOf(cur, k).find((h) => q.x >= h.x - pad && q.x <= h.x + h.w + pad && y >= h.y - pad && y <= h.y + h.h + pad) || null; };
+          vp.addEventListener("pointerdown", (e) => { if (e.button > 0) return; const q = toPx(e); drag = { id: e.pointerId, y: e.clientY, y0: ys[k][Math.max(0, cur)], q, moved: false }; });
+          vp.addEventListener("pointermove", (e) => {
+            if (!drag) { vp.style.cursor = hit(toPx(e)) ? "pointer" : ""; return; }
+            if (e.pointerId !== drag.id) return;
+            const dy = e.clientY - drag.y;
+            if (!drag.moved && Math.abs(dy) > 6 && !tween && maxY(cur, k) > 0 && fOk(cur)) { drag.moved = true; try { vp.setPointerCapture(e.pointerId); } catch {} takeover(); }
+            if (drag.moved) setScroll(k, cur, Math.max(0, Math.min(maxY(cur, k), drag.y0 - dy * drag.q.s)));
+          });
+          vp.addEventListener("pointerup", (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            const g = drag; drag = null; if (g.moved || tween || pending) return;
+            const h = hit(g.q);
+            if (h) go(h.to, { k, hot: h, q: { x: g.q.x, y: g.q.y } });
+            else if (!hotsOf(cur, k).length) go((cur + 1) % N, null);   // NV3: nothing to press here: go on
+            else { takeover(); hint(); }
+          });
+          vp.addEventListener("pointercancel", () => { drag = null; });
+          // the wheel never hijacks page scroll during autoplay, and hands it back to the page at either end of the screen
+          vp.addEventListener("wheel", (e) => {
+            if (auto || tween || cur < 0 || !fOk(cur)) return;
+            const max = maxY(cur, k); if (max <= 0) return;
+            const y = Math.max(0, Math.min(max, ys[k][cur] + e.deltaY * d.vh / vp.getBoundingClientRect().height));
+            if (y === ys[k][cur]) return;
+            e.preventDefault(); setScroll(k, cur, y);
+          }, { passive: false });
+        });
+
+        let rz = 0;
+        addEventListener("resize", () => {
+          clearTimeout(rz);
+          rz = setTimeout(() => {
+            const v = readVis(); if (v.every((x, k) => x === vis[k])) return;
+            vis = v; build(); want.forEach((i) => ensure(i));
+            if (auto) t = stepStart[Math.max(0, cur)]; else dirty = true;
+            hideCursor();
+          }, 200);
+        });
+
+        // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(([e]) => {
+            if (e.isIntersecting && !near) { near = true; preload(Math.max(0, cur)); }
+            inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+            fig.dispatchEvent(new CustomEvent("cx:view", { detail: { inView } }));
+          }, { threshold: [0, .25, .5], rootMargin: "300px 0px" }).observe(fig);
+        } else { inView = near = true; }
+
+        if (reduce.matches) { drawAll(C.poster, ent(C.poster)); setStep(C.poster, false); syncReduce(); }
+        else { renderAt(0); setAuto(true); }
+        btn.hidden = reduce.matches;
+      });
+    })();
+
+    // Group the tabs: the four layers, then the three brand themes (with each theme's button colour and shape as a chip).
+    (() => {
+      const box = document.querySelector(".sb [data-steps]"), b = [...box.querySelectorAll("button")];
+      const eb = (t) => { const p = document.createElement("p"); p.className = "sb__eyebrow"; p.setAttribute("aria-hidden", "true"); p.textContent = t; return p; };
+      box.insertBefore(eb("New Stack · the system"), b[0]);
+      box.insertBefore(eb("One template, three brands"), b[4]);
+      [["#2990c1", "999px"], ["#f7863f", "3px"], ["#1e1e1e", "0"]].forEach(([c, r], j) => {
+        const i = document.createElement("i"); i.className = "sb__cta"; i.setAttribute("aria-hidden", "true");
+        i.style.background = c; i.style.borderRadius = r; b[4 + j].querySelector("b").prepend(i);
+      });
+    })();
+  });
+  </script>
+</body>
+</html>

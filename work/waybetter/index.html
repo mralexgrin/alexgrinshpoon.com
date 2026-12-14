@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>WayBetter, DietBet · Alex Grinshpoon</title>
+  <meta name="description" content="Weight loss game pages, player profiles, and the community blog for WayBetter and DietBet.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/waybetter/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="WayBetter, DietBet · Alex Grinshpoon">
+  <meta property="og:description" content="Weight loss game pages, player profiles, and the community blog for WayBetter and DietBet.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/waybetter/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WayBetter, DietBet · Alex Grinshpoon">
+  <meta name="twitter:description" content="Weight loss game pages, player profiles, and the community blog for WayBetter and DietBet.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <script src="../../ringer.js"></script>
+  <style>
+    /* ==== loop component + WayBetter engine styles, page-scoped (from _intake/motion/waybetter/hiw-scroll, pass 5);
+       they belong in ringer.css later, with the loop engine (see BUILD.md) ==== */
+    /* ---- loop component (copied from the Pearson+ app pieces; proposed for ringer.css, see ../NOTES.md) ---- */
+    /* P5: loop figures carry no "shot" class (ringer.js makes every "main .shot img" a lightbox image, and loop frames
+       are prototype screens), so the card look is given here */
+    .loop { container-type: inline-size; position: relative; margin: 0; border-radius: var(--radius); overflow: hidden; background: var(--soft); box-shadow: var(--shadow); }
+    .loop figcaption { position: absolute; left: 14px; bottom: 14px; padding: 5px 10px; border-radius: 999px; background: rgb(17 18 20 / .78); color: #fff; font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    /* P5 (from pearson-com): keep the browser's scroll anchoring from picking an element inside the prototype, which can
+       move the whole document when a page image jumps (reduced motion, a tab, a hotspot) */
+    .loop, .loop * { overflow-anchor: none; }
+    .loop__stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop.is-paused *, .loop.is-offscreen * { animation-play-state: paused !important; }
+
+    /* ---- device frames (copied from the Pearson+ app pieces; here the web viewport takes --vp, and a 320-wide phone is added) ---- */
+    .dev-phone {
+      position: relative; padding: .55cqw; border-radius: 3.7cqw; background: #0b0b0c;
+      box-shadow: 0 0 0 1px rgb(17 18 20 / .9), 0 28px 56px -24px rgb(17 18 20 / .45);
+    }
+    .dev-phone__vp { position: relative; aspect-ratio: 375 / 812; border-radius: 3.15cqw; overflow: hidden; background: #111316; isolation: isolate; }
+    .dev-phone__island { position: absolute; z-index: 6; left: 50%; top: 1.35%; width: 30%; height: 3.3%; translate: -50% 0; border-radius: 999px; background: #000; pointer-events: none; }
+    .dev-web { border-radius: 1cqw; overflow: hidden; background: #26282c; box-shadow: 0 0 0 1px rgb(17 18 20 / .12), 0 28px 56px -24px rgb(17 18 20 / .45); }
+    .dev-web__bar { display: flex; align-items: center; gap: .55cqw; height: 2.5cqw; padding: 0 1cqw; }
+    .dev-web__bar i { width: .75cqw; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .22); }
+    .dev-web__bar b { flex: 0 1 34%; height: 1.35cqw; margin: 0 auto; border-radius: 999px; background: rgb(255 255 255 / .1); }
+    .dev-web__vp { position: relative; aspect-ratio: var(--vp, 1440 / 1024); overflow: hidden; background: #fff; isolation: isolate; }
+    /* New Stack templates are 320 wide on phones (2018): a 320 x 599 viewport, no island */
+    .dev-phone--320 { padding: .5cqw; border-radius: 2.6cqw; }
+    .dev-phone--320 .dev-phone__vp { aspect-ratio: 320 / 599; border-radius: 2.1cqw; background: #fff; }
+
+    /* ---- app loop engine: screens, posters, taps (copied from the Pearson+ app pieces) ---- */
+    .cx__vp { cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .cx__layers { position: absolute; inset: 0; }
+    /* PH: the canvas holds the layers, ripple and cursor in page px; the phone crop scales and shifts it (engine.js) */
+    .cx__canvas { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; }
+    .cx__screen { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: #fff; will-change: transform; }
+    .cx__screen.is-on { visibility: visible; }
+    .cx__screen img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    /* first-frame poster: shown until the full page is decoded, then the page takes over */
+    .cx__poster { position: absolute; left: 0; top: 0; }
+    .cx__page { will-change: transform; }
+    .cx__screen .cx__page, .cx__screen .cx__sticky, .cx__screen .cx__bar { visibility: hidden; }
+    .cx__screen.is-on.is-ready .cx__page, .cx__screen.is-on.is-ready .cx__sticky, .cx__screen.is-on.has-poster .cx__bar { visibility: visible; }
+    .cx__screen.is-ready .cx__poster { visibility: hidden; }
+    .cx__sticky { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; z-index: 2; }
+    .cx__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; }
+    .cx__dim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
+    .cx__screen.is-front { box-shadow: -10px 0 30px rgb(0 0 0 / .35); }
+    .cx__tap {
+      position: absolute; z-index: 5; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(circle, rgb(17 18 20 / .3) 0 38%, rgb(17 18 20 / .1) 39% 100%);  /* dark: New Stack screens are white */
+      opacity: 0; pointer-events: none;
+    }
+    .dev-web .cx__tap { width: 5.5%; }
+    /* touch-polish: a visitor's tap shows the B&N finger dot (44 pt, white ring), held before the page responds */
+    .cx__tap.is-dot {
+      width: 44px; background: radial-gradient(circle, rgb(17 18 20 / .34) 0 54%, rgb(17 18 20 / .14) 56% 100%);
+      box-shadow: 0 0 0 1.5px rgb(255 255 255 / .7);
+    }
+    .cx__cursor { position: absolute; z-index: 6; width: 2.4%; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .12s; }
+    .cx__cursor svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+    .cx__cursor.is-down { transform: scale(.86); }
+    /* P5: the finger dot (touch screens and narrow cards), as in the NOOK and Pearson+ prototypes */
+    .is-finger .cx__cursor {
+      width: 30px; aspect-ratio: 1; translate: -50% -50%; transform-origin: 50% 50%; border-radius: 50%;
+      background: radial-gradient(circle, rgb(255 255 255 / .55) 0 34%, rgb(255 255 255 / .25) 35% 100%);
+      box-shadow: 0 0 0 2px rgb(17 18 20 / .55), 0 4px 12px rgb(17 18 20 / .35);
+    }
+    .is-finger .cx__cursor svg { display: none; }
+    .is-finger .cx__cursor.is-down { transform: scale(.8); }
+    /* P5: :active on the control the cursor presses (a dark wash at the control's own shape) */
+    .cx__press { position: absolute; z-index: 4; border-radius: 6px; background: #111214; opacity: 0; pointer-events: none; }
+
+    /* controls: Back / Next with a label, a numbered rail, or state tabs */
+    .cx__nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .cx__btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .2s; }
+    .cx__btn:hover { background: var(--chip-hover); }
+    .cx__btn:active { transform: scale(.92); }
+    .cx__btn svg { width: 16px; height: 16px; }
+    .cx__btn:focus-visible, .cx__steps button:focus-visible, .cx__tabs button:focus-visible, .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cx__label { margin: 0; min-width: 10.5em; text-align: center; font: 600 15px/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; }
+    .cx__label b { font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: .5em; }
+    .cx__eyebrow { margin: 0 0 1.8cqw; font-size: max(12px, 1.05cqw); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .cx__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5cqw; }
+    .cx__steps button {
+      display: flex; align-items: baseline; gap: 1.1cqw; padding: .3cqw 0; border: 0; background: none; cursor: pointer; text-align: left;
+      font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: max(15px, 2.2cqw); letter-spacing: -0.02em; line-height: 1.1;
+      color: rgb(17 18 20 / .34); transition: color .3s;
+    }
+    .cx__steps button:hover { color: rgb(17 18 20 / .6); }
+    .cx__steps button span { font-family: var(--f-ui); font-size: .48em; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .cx__steps button[aria-current="step"] { color: var(--ink); }
+    .cx__steps button[aria-current="step"] span { color: var(--accent); }
+    .cx__hint { margin: 2cqw 0 0; font-size: max(12px, 1.05cqw); color: var(--ink-3); }
+    .cx__tabs { display: flex; justify-content: center; gap: 1cqw; }
+    .cx__tabs button {
+      position: relative; display: grid; gap: .15em; justify-items: start; min-width: 11cqw; padding: .9cqw 1.4cqw 1cqw; border: 0; border-radius: 1cqw;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .38); transition: color .3s, background .3s;
+    }
+    .cx__tabs button::before { content: ""; position: absolute; left: 1.4cqw; right: 1.4cqw; top: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .cx__tabs button:hover { color: rgb(17 18 20 / .62); }
+    .cx__tabs b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: max(15px, 1.75cqw); letter-spacing: -0.02em; line-height: 1.15; }
+    .cx__tabs small { font: 600 max(11px, .95cqw)/1.3 var(--f-ui); color: inherit; opacity: .9; }
+    .cx__tabs button[aria-pressed="true"] { color: var(--ink); }
+    .cx__tabs button[aria-pressed="true"]::before { background: var(--accent); opacity: 1; }
+    .cx__tabs button[aria-pressed="true"] small { color: var(--ink-3); }
+    .loop figcaption { z-index: 5; }
+
+    /* ---- hotspots (Pearson.com addition): the comp's real controls are buttons; a click elsewhere flashes them all ---- */
+    .cx__hots { position: absolute; left: 0; right: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform; }
+    .cx__hot {
+      position: absolute; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; pointer-events: auto;
+      box-shadow: inset 0 0 0 2px transparent; transition: background .35s, box-shadow .35s;
+    }
+    .cx__hot:hover { box-shadow: inset 0 0 0 2px rgb(13 153 255 / .55); }
+    .cx__hot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .is-hinting .cx__hot { background: rgb(13 153 255 / .22); box-shadow: inset 0 0 0 2px rgb(13 153 255 / .9); transition-duration: .08s; }
+    .cx__vp { cursor: default; }
+    @media (prefers-reduced-motion: reduce) { .cx__hot { transition: none; } .cx__cursor { transition: none; } }
+
+    /* ---- WayBetter: one browser (the How It Works comp at 1160), shown at about 1040-1100 px at 1440 (size rule,
+       2026-11-24); a narrow column of state tabs beside it ---- */
+    .wb { background: var(--soft); }
+    .wb .loop__stage { --bw: min(76.3cqw, 1050px); }   /* the browser's width (P5: 1050 at 1440, room for the Safari chrome) */
+    .wb .loop__stage { aspect-ratio: auto; display: flex; align-items: center; justify-content: center; gap: 2.2cqw; padding: 1.6cqw 2cqw 4.2cqw; }
+    .wb .dev-web { width: var(--bw); flex: none; --vp: 1160 / 830; --u: calc(var(--bw) / 1160); }
+    /* P5: Safari 6 (Mountain Lion, 2012), 1 unit = 1/1160 of the window: 22-unit title row + 32-unit toolbar */
+    .wb .dev-web.wb__web { border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0; background: #d4d4d4;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / .28), 0 calc(20 * var(--u)) calc(56 * var(--u)) rgb(17 18 20 / .3), 0 2px 6px rgb(17 18 20 / .12); }
+    /* P5: uncropped, the pointer may overhang the window edge (it rides the scrollbar thumb at the right edge); only
+       the page layers are clipped */
+    .wb:not(.is-cropped) .dev-web.wb__web, .wb:not(.is-cropped) .cx__vp { overflow: visible; }
+    .wb .cx__layers { overflow: hidden; }
+    .sf6 { border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0;
+      background: linear-gradient(#ececec, #d3d3d3); border-bottom: 1px solid #9c9c9c; box-shadow: inset 0 1px 0 rgb(255 255 255 / .8);
+      font-family: "Lucida Grande", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #4a4a4a; user-select: none; -webkit-user-select: none; }
+    .sf6__title { position: relative; display: flex; align-items: center; height: calc(22 * var(--u)); padding: 0 calc(8 * var(--u)); }
+    .sf6__lights { display: flex; gap: calc(8 * var(--u)); }
+    .sf6__lights i { width: calc(12 * var(--u)); min-width: 6px; aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .35), inset 0 1px 1px rgb(255 255 255 / .55); }
+    .sf6__lights i:nth-child(1) { background: radial-gradient(circle at 50% 35%, #ff9a93, #e2463f 72%); }
+    .sf6__lights i:nth-child(2) { background: radial-gradient(circle at 50% 35%, #ffd98a, #e1a325 72%); }
+    .sf6__lights i:nth-child(3) { background: radial-gradient(circle at 50% 35%, #a6e58e, #3fae36 72%); }
+    .sf6__name { position: absolute; left: 50%; translate: -50% 0; font-size: max(9px, calc(13 * var(--u))); line-height: 1; text-shadow: 0 1px 0 rgb(255 255 255 / .6); }
+    .sf6__tools { display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(10 * var(--u)) calc(5 * var(--u)); }
+    .sf6__seg, .sf6__btn { display: flex; flex: none; height: calc(22 * var(--u)); border: 1px solid #8f8f8f; border-radius: calc(4 * var(--u));
+      background: linear-gradient(#fdfdfd, #e2e2e2); box-shadow: 0 1px 0 rgb(255 255 255 / .5); }
+    .sf6__seg svg, .sf6__btn svg { width: calc(28 * var(--u)); height: 100%; padding: calc(4 * var(--u)) 0; fill: none; stroke: #4d4d4d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sf6__seg svg + svg { border-left: 1px solid #a3a3a3; stroke: #a9a9a9; }   /* Forward: nothing to go forward to */
+    .sf6__btn svg { width: calc(30 * var(--u)); stroke-width: 1.5; }
+    .sf6__field { position: relative; flex: 1; display: flex; align-items: center; height: calc(22 * var(--u)); padding: 0 calc(26 * var(--u)) 0 calc(8 * var(--u));
+      border: 1px solid #929292; border-radius: calc(4 * var(--u)); background: #fff; box-shadow: inset 0 1px 2px rgb(0 0 0 / .14);
+      font-size: max(9px, calc(12.5 * var(--u))); line-height: 1; color: #222; white-space: nowrap; overflow: hidden; }
+    .sf6__field svg { position: absolute; right: calc(7 * var(--u)); top: 50%; translate: 0 -50%; width: calc(13 * var(--u)); min-width: 8px; height: auto; fill: none; stroke: #6a6a6a; stroke-width: 1.8; stroke-linecap: round; }
+    .wb__side { width: 13.5cqw; flex: none; }
+    .wb .cx__eyebrow { margin-bottom: 1.4cqw; line-height: 1.4; }
+    .wb .cx__tabs { flex-direction: column; gap: .6cqw; }
+    .wb .cx__tabs button { min-width: 0; width: 100%; }
+    .wb .cx__hint { margin-top: 1.4cqw; line-height: 1.4; }
+    .wb .wb__narrow { display: none; }
+    @container (max-width: 640px) { .wb .wb__narrow { display: inline; } }
+    @container (max-width: 640px) {
+      .wb .loop__stage { flex-direction: column; padding: 6cqw 4cqw 24cqw; gap: 5cqw; }
+      .wb .loop__stage { padding-inline: 2cqw; }
+      .wb .loop__stage { --bw: 96cqw; }
+      .wb .dev-web { --u: calc(96cqw / 600); }   /* P5: the window chrome stays legible on a phone */
+      .wb .sf6__name, .wb .sf6__btn { display: none; }
+      .wb__side { width: 100%; }
+      .wb .cx__eyebrow { margin-bottom: 2.4cqw; text-align: center; }
+      .wb .cx__hint { text-align: center; }
+      .wb .wb__wide { display: none; }
+      .wb .cx__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; }
+      .wb .cx__tabs button { padding: 2.2cqw 2.4cqw 2.4cqw; border-radius: 2.6cqw; }
+      .wb .cx__tabs button::before { left: 2.4cqw; right: 2.4cqw; }
+      .wb .cx__tabs button[aria-pressed="true"] { background: #fff; }
+    }
+    /* ---- hiw-scroll: a browser scrollbar on the right of the viewport; its thumb tracks the page and can be dragged ---- */
+    .cx__sbar { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: max(12px, 1.25%); background: rgb(17 18 20 / .04); box-shadow: inset 1px 0 0 rgb(17 18 20 / .06); cursor: default; touch-action: none; }
+    .cx__sbar i { position: absolute; left: 22%; right: 22%; min-height: 24px; border-radius: 999px; background: rgb(17 18 20 / .38); transition: background .2s; }
+    .cx__sbar:hover i, .cx__sbar:active i, .cx__sbar.is-held i { background: rgb(17 18 20 / .55); }
+    /* touch-fix (2026-12-04): a 44 px touch zone on the thumb and on every hotspot, invisible, so the look is unchanged */
+    .cx__sbar i::before { content: ""; position: absolute; right: -4px; top: 50%; width: 48px; height: max(100%, 44px); translate: 0 -50%; }
+    .cx__hot::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); translate: -50% -50%; }
+    @container (max-width: 640px) { .wb--hiw .dev-web { --vp: 770 / 830; } }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* ==== page: the pieces run wider than the text column (prototype size rule, 2026-11-24), as on the BN.com page ==== */
+    .case-stack .loop, .case-stack .wbw { --w: min(1560px, 100vw - 2 * var(--gutter)); width: var(--w); max-width: none; margin-inline: calc(50% - var(--w) / 2); }
+    .case-hero > .loop { margin-top: 0; }
+    .case-hero > .loop + .facts-box { max-width: 1280px; margin-inline: auto; }
+
+    /* ==== static comps: one design per window, a 2014 Safari window (the .sf6 chrome above, OS X Mavericks era), drawn
+       about 1000 px wide at 1440; a tall page scrolls inside a fixed-height viewport, like a real browser. On phones the
+       whole comp shows at the card's width (no inner scroll). Page-scoped; belongs in ringer.css later. ==== */
+    .wbw { container-type: inline-size; position: relative; margin-top: 48px; border-radius: var(--radius); background: var(--soft); box-shadow: var(--shadow); padding: 32px 16px 64px; }
+    .wbw + .wbw { margin-top: 24px; }
+    .wbw__win { --bw: min(1000px, 100cqw - 32px); --u: calc(var(--bw) / 1160); width: var(--bw); margin-inline: auto; border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0; background: #fff; overflow: hidden;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / .28), 0 calc(20 * var(--u)) calc(56 * var(--u)) rgb(17 18 20 / .3), 0 2px 6px rgb(17 18 20 / .12); }
+    .wbw__vp { max-height: min(calc(var(--bw) * .66), 100svh - 200px); overflow-y: auto; overscroll-behavior-x: none; background: #fff;
+      scrollbar-width: thin; scrollbar-color: rgb(17 18 20 / .38) rgb(17 18 20 / .04); }
+    .wbw__vp:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+    .wbw__vp img { display: block; width: 100%; height: auto; }
+    .wbw figcaption { position: absolute; left: 14px; bottom: 14px; padding: 5px 10px; border-radius: 999px; background: rgb(17 18 20 / .78); color: #fff; font-size: 12px; font-weight: 600; }
+    @container (max-width: 640px) {
+      .wbw__win { --bw: calc(100cqw - 8px); --u: calc(var(--bw) / 600); }
+      .wbw .sf6__name, .wbw .sf6__btn { display: none; }
+      .wbw__vp { max-height: none; overflow: visible; }
+      .wbw .wbw__scroll { display: none; }
+    }
+    @media (max-width: 560px) { .wbw { padding: 20px 4px 56px; } }
+    /* notes cut (2026-12-04) */
+    .case-hero__meta { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ink-3); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <div class="case-hero__intro">
+        <h1 class="case-title">WayBetter, DietBet</h1>
+        <p class="case-lede">Game pages, profiles and the blog for WayBetter and DietBet.</p>
+        <p class="case-hero__meta">WayBetter (DietBet) · 2012–14 · Director, UX Strategy &amp; Design</p>
+      </div>
+    <figure class="loop wb wb--hiw" data-cx>
+      <script type="application/json" data-cx-config>
+  {"img":"../../assets/img/","poster":0,"devices":[{"key":"web","vw":1160,"vh":830,"widths":[1000,1160],"sizes":"(min-width: 1420px) 1050px, (max-width: 704px) 145vw, 77vw","crop":{"w":770,"x":[[0,96],[905,278]]}}],"steps":[{"label":"Join","hold":1700,"out":{"mode":"fade","d":950},"desc":"Join: find a game or start your own. The stage bar lists all five stages.","screens":{"web":{"id":"wb-hiw-page-898640","h":3340,"enter":0,"tap":{"x":387,"y":489},"hots":[{"x":112,"y":468,"w":181,"h":44,"label":"Join: scroll to the Join stage","to":0},{"x":297,"y":468,"w":181,"h":44,"label":"Weigh In: scroll to the Weigh In stage","to":1},{"x":482,"y":468,"w":181,"h":44,"label":"Play: scroll to the Play stage","to":2},{"x":667,"y":468,"w":181,"h":44,"label":"Weigh Out: scroll to the Weigh Out stage","to":3},{"x":852,"y":468,"w":181,"h":44,"label":"Win: scroll to the You Won stage","to":3},{"x":112,"y":935,"w":100,"h":26,"label":"Return to top","to":0},{"x":130,"y":1971,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2471,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2804,"w":100,"h":26,"label":"Return to top","to":0},{"x":120,"y":3290,"w":100,"h":26,"label":"Return to top","to":0}]}}},{"label":"Weigh In","hold":2000,"out":{"mode":"fade","d":900},"desc":"Weigh In: two photos, what you’ll need, and a privacy note.","screens":{"web":{"id":"wb-hiw-page-898640","h":3340,"enter":905,"tap":{"thumb":true},"hots":[{"x":112,"y":468,"w":181,"h":44,"label":"Join: scroll to the Join stage","to":0},{"x":297,"y":468,"w":181,"h":44,"label":"Weigh In: scroll to the Weigh In stage","to":1},{"x":482,"y":468,"w":181,"h":44,"label":"Play: scroll to the Play stage","to":2},{"x":667,"y":468,"w":181,"h":44,"label":"Weigh Out: scroll to the Weigh Out stage","to":3},{"x":852,"y":468,"w":181,"h":44,"label":"Win: scroll to the You Won stage","to":3},{"x":112,"y":935,"w":100,"h":26,"label":"Return to top","to":0},{"x":130,"y":1971,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2471,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2804,"w":100,"h":26,"label":"Return to top","to":0},{"x":120,"y":3290,"w":100,"h":26,"label":"Return to top","to":0}]}}},{"label":"Play","hold":1900,"out":{"mode":"fade","d":700},"desc":"Play: 28 days to lose 4%, with the app.","screens":{"web":{"id":"wb-hiw-page-898640","h":3340,"enter":1995,"tap":{"thumb":true},"hots":[{"x":112,"y":468,"w":181,"h":44,"label":"Join: scroll to the Join stage","to":0},{"x":297,"y":468,"w":181,"h":44,"label":"Weigh In: scroll to the Weigh In stage","to":1},{"x":482,"y":468,"w":181,"h":44,"label":"Play: scroll to the Play stage","to":2},{"x":667,"y":468,"w":181,"h":44,"label":"Weigh Out: scroll to the Weigh Out stage","to":3},{"x":852,"y":468,"w":181,"h":44,"label":"Win: scroll to the You Won stage","to":3},{"x":112,"y":935,"w":100,"h":26,"label":"Return to top","to":0},{"x":130,"y":1971,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2471,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2804,"w":100,"h":26,"label":"Return to top","to":0},{"x":120,"y":3290,"w":100,"h":26,"label":"Return to top","to":0}]}}},{"label":"Weigh Out, You Won","hold":2200,"out":{"mode":"fade","d":1300},"desc":"Weigh Out, then You Won: the payout, 48 hours after the game ends.","screens":{"web":{"id":"wb-hiw-page-898640","h":3340,"enter":2510,"tap":{"x":169,"y":3303},"tapNarrow":{"thumb":true},"hots":[{"x":112,"y":468,"w":181,"h":44,"label":"Join: scroll to the Join stage","to":0},{"x":297,"y":468,"w":181,"h":44,"label":"Weigh In: scroll to the Weigh In stage","to":1},{"x":482,"y":468,"w":181,"h":44,"label":"Play: scroll to the Play stage","to":2},{"x":667,"y":468,"w":181,"h":44,"label":"Weigh Out: scroll to the Weigh Out stage","to":3},{"x":852,"y":468,"w":181,"h":44,"label":"Win: scroll to the You Won stage","to":3},{"x":112,"y":935,"w":100,"h":26,"label":"Return to top","to":0},{"x":130,"y":1971,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2471,"w":100,"h":26,"label":"Return to top","to":0},{"x":110,"y":2804,"w":100,"h":26,"label":"Return to top","to":0},{"x":120,"y":3290,"w":100,"h":26,"label":"Return to top","to":0}]}}}]}
+  </script>
+      <div class="loop__stage">
+        <div class="dev-web wb__web">
+          <div class="sf6" aria-hidden="true">
+            <div class="sf6__title"><span class="sf6__lights"><i></i><i></i><i></i></span><span class="sf6__name">DietBet</span></div>
+            <div class="sf6__tools">
+              <span class="sf6__seg"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span>
+              <span class="sf6__btn"><svg viewBox="0 0 16 16"><path d="M5.5 6H4v8h8V6h-1.5M8 10V2M5.5 4.5 8 2l2.5 2.5"/></svg></span>
+              <span class="sf6__field">www.dietbet.com<svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/></svg></span>
+            </div>
+          </div>
+          <div class="dev-web__vp cx__vp" data-vp="web" role="img" aria-label="The DietBet How It Works page (2012 comp) in a browser, scrolled from top to bottom as a clickable prototype. At the top: “Welcome to DietBet! Lose weight. Have fun. Win money.”, a paragraph saying DietBet is a game where you have 4 weeks to lose 4% of your starting weight, everyone puts money into the pot and whoever hits the goal splits it, and an illustrated video tile of four cartoon players racing to a finish line. Under it, a stage bar: Join, Weigh In, Play, Weigh Out, Win. The page then runs through the five stages, each with a round dated badge. Today, Join: find a game or start your own, with a cartoon player surrounded by cash, a pie, a dumbbell and a scale, and a Find a Game button. 1-2 days before, Weigh In: submit your starting weight with two photos, one on the scale and one of the scale’s readout with your weigh-in word; what you’ll need (a scale, a camera or smartphone, a full-length mirror or someone to take your photo); a note that weigh-in photos are never posted and your weight is private by default; then two ways to trade effort for payout, “Get paid more” (Professional Verification) and “Do less work” (Community Verification), and a line that fraudulent behavior will not be tolerated. Days 1-28, Play: game on, 28 days to lose 4%, post photos and comments and invite friends, with a cartoon player lifting a dumbbell and holding a phone and a Download App button. 1-2 days after, Weigh Out: submit your final weight the same way, beside a large illustrated bathroom scale. You Won: winners are notified 48 hours after the game ends and can play again or cash out, beside an illustrated jar of cash and a Find Another Game button. The header shows the signed-in account's photo and name; the rest is illustration.">
+            <div class="cx__canvas">
+              <div class="cx__layers"></div>
+              <span class="cx__press" aria-hidden="true"></span>
+              <span class="cx__tap" aria-hidden="true"></span>
+              <span class="cx__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="cx__sbar" aria-hidden="true"><i></i></span>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-live></p>
+      </div>
+      <button class="loop__toggle" type="button" aria-pressed="false">
+        <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+        <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+        <span class="loop__label">Pause</span>
+      </button>
+    </figure>
+    </header>
+
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">Game and progress</h2>
+        <p class="chapter__text">A game page: weight chart, weigh-ins and friends.</p>
+      </div>
+      <figure class="wbw">
+        <div class="wbw__win">
+          <div class="sf6" aria-hidden="true">
+            <div class="sf6__title"><span class="sf6__lights"><i></i><i></i><i></i></span><span class="sf6__name">DietBet</span></div>
+            <div class="sf6__tools">
+              <span class="sf6__seg"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span>
+              <span class="sf6__btn"><svg viewBox="0 0 16 16"><path d="M5.5 6H4v8h8V6h-1.5M8 10V2M5.5 4.5 8 2l2.5 2.5"/></svg></span>
+              <span class="sf6__field">www.dietbet.com<svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/></svg></span>
+            </div>
+          </div>
+          <div class="wbw__vp" tabindex="0" role="region" aria-label="DietBet game page, scrollable">
+            <img src="../../assets/img/wb-game-page-3d3490-1160.webp" srcset="../../assets/img/wb-game-page-3d3490-800.webp 800w, ../../assets/img/wb-game-page-3d3490-1160.webp 1160w" sizes="(min-width: 1100px) 1000px, calc(100vw - 48px)"
+                 alt="A DietBet game page, BRING IT! ShayLoss Dietbet (2014 comp): the host's photo and the game's dates, players, bet and pot, round weigh-in and pounds-to-lose cards, a weight progress chart with start, current and round goal weights, game progress stats, past weigh-ins, the game schedule, and friends' progress bars with their photos."
+                 width="1160" height="1680" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">Profile and community</h2>
+        <p class="chapter__text">A player profile with a weight chart and friends.</p>
+      </div>
+      <figure class="wbw">
+        <div class="wbw__win">
+          <div class="sf6" aria-hidden="true">
+            <div class="sf6__title"><span class="sf6__lights"><i></i><i></i><i></i></span><span class="sf6__name">WayBetter</span></div>
+            <div class="sf6__tools">
+              <span class="sf6__seg"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span>
+              <span class="sf6__btn"><svg viewBox="0 0 16 16"><path d="M5.5 6H4v8h8V6h-1.5M8 10V2M5.5 4.5 8 2l2.5 2.5"/></svg></span>
+              <span class="sf6__field">www.waybetter.com<svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/></svg></span>
+            </div>
+          </div>
+          <div class="wbw__vp">
+            <img src="../../assets/img/wb-profile-b9e3a8-1160.webp" srcset="../../assets/img/wb-profile-b9e3a8-800.webp 800w, ../../assets/img/wb-profile-b9e3a8-1160.webp 1160w" sizes="(min-width: 1100px) 1000px, calc(100vw - 48px)"
+                 alt="A WayBetter player profile for ActiveGirl (2014 comp): her photo, winnings of $1809 and 27.8 lbs lost, a row of friends' photos, profile completeness and goal weight progress bars, quick facts, and a weight chart with Feed, Blog, Activity and Cheerboard tabs."
+                 width="1160" height="728" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c3">
+      <div class="chapter__head">
+        <h2 id="c3" class="chapter__title display">Blog</h2>
+        <p class="chapter__text">The community blog editor.</p>
+      </div>
+      <figure class="wbw">
+        <div class="wbw__win">
+          <div class="sf6" aria-hidden="true">
+            <div class="sf6__title"><span class="sf6__lights"><i></i><i></i><i></i></span><span class="sf6__name">WayBetter</span></div>
+            <div class="sf6__tools">
+              <span class="sf6__seg"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></span>
+              <span class="sf6__btn"><svg viewBox="0 0 16 16"><path d="M5.5 6H4v8h8V6h-1.5M8 10V2M5.5 4.5 8 2l2.5 2.5"/></svg></span>
+              <span class="sf6__field">www.waybetter.com<svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/></svg></span>
+            </div>
+          </div>
+          <div class="wbw__vp" tabindex="0" role="region" aria-label="WayBetter blog editor, scrollable">
+            <img src="../../assets/img/wb-blog-editor-2b6e61-1160.webp" srcset="../../assets/img/wb-blog-editor-2b6e61-800.webp 800w, ../../assets/img/wb-blog-editor-2b6e61-1160.webp 1160w" sizes="(min-width: 1100px) 1000px, calc(100vw - 48px)"
+                 alt="The WayBetter Create Blog page (2014 comp): a header image with Edit Header Image, the post title, a formatting toolbar over the body text, and beside it a category menu, the post image with Update Image and Delete, tags, Post to all my games, public or private, share buttons and Submit. The post image is a photo of runners in a race."
+                 width="1160" height="940" loading="lazy" decoding="async">
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card" href="../candle-power/">
+        <img srcset="../../assets/img/candlepower-5-1760ac-1000.webp 1000w, ../../assets/img/candlepower-5-1760ac-1500.webp 1500w, ../../assets/img/candlepower-5-1760ac-2500.webp 2500w" sizes="(min-width: 1440px) 880px, (min-width: 861px) 62vw, 92vw" src="../../assets/img/candlepower-5-1760ac-1000.webp" alt="" width="2500" height="1358" loading="lazy" decoding="async">
+        <div class="scrim" aria-hidden="true"></div>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Candle Power</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <script>
+  /* loop component: the [data-cx] prototype engine, page-scoped (from _intake/motion/waybetter/hiw-scroll, pass 5;
+     the #t= review aid removed). Belongs in ringer.js later, as the one shared [data-cx] engine (see BUILD.md). */
+  // App loop engine, copied from the Pearson+ app pieces (_intake/motion/pearson-plus/app/, see its NOTES.md), with these
+  // additions for Newell: per-screen "img" prefix and "posterFile" (to reuse existing frames); "page" is a plain short
+  // cross-fade (a browser page load), not a fade with a rise; a device can "follow" another (while the device it follows
+  // is on screen it stays at the top of each page and changes page with a plain cross-fade, so only one thing moves at a
+  // time; when it is the only device shown it scrolls, taps and pushes on its own); and a small fig.cx API plus a
+  // "cx:off" event, so a page script can add controls (the theme switch on system-to-brand).
+  // Vanilla JS, no libraries. Each <figure data-cx> carries its own JSON config: devices (phone, web) and steps
+  // (one screen per device, scroll stops, tap points, transitions). One virtual clock drives a list of segments
+  // (hold, scroll, tap, transition) and rendering is a pure function of time, so autoplay, pause, play-only-in-view,
+  // the #t= review aid and manual stepping share one code path.
+  // Pearson.com addition (2026-11-24, prototype rules): per-screen "hots" (buttons on the real controls, in page px);
+  // a hotspot click goes where the control goes, any other click pauses and flashes the hotspots without advancing.
+  // WayBetter additions (2026-11-24, prototype rules), marked WB: an "expand" transition (a note opened from a link in
+  // the page grows down from that line and pushes the rest of the page down; Back runs it in reverse, so Hide collapses
+  // it), set on the incoming screen as expand: { y, by } in page px; and a hotspot that jumps to a step that is not next
+  // or previous shows its click ripple before the change, as the autoplay does.
+  // hiw-scroll additions (2026-11-24), marked HIW, all inert unless a piece uses them: steps that show the same page
+  // image change by scrolling that one page (NOOK's same-page scroll, so a long page splits into stops); a scrollbar
+  // (.cx__sbar in the viewport) that tracks the page; a tap with "thumb": true, where the cursor takes the scrollbar
+  // thumb and drags it (the visible cause of a scroll); a same-page jump (tab, hotspot) is a scroll timed by distance;
+  // the visitor can drag the thumb too, and after any manual scroll the current stop follows the page.
+  // Phone crop additions (2026-11-24, job motion-waybetter-phone), marked PH, inert unless a device has "crop": in a
+  // card 640 px wide or less, the viewport shows only the comp main column, crop.w page px wide. Layers, ripple and
+  // cursor sit in a .cx__canvas that is scaled so crop.w fills the viewport and shifted to crop.x; crop.x may follow the
+  // scroll ([[y, x], ...], linear in y), so a long page keeps its reading column in view as it scrolls. Hotspots, taps
+  // and the scrollbar keep working because everything is still placed in page px on the canvas. A screen may set
+  // "tapNarrow" for a cropped viewport when its autoplay control falls outside the crop (hiw-scroll: the thumb instead of
+  // "return to top"), and the hint scrolls to the first hotspot when none is inside the crop.
+  // Loading: each screen shows a small first-frame poster (a crop of exactly what the frame shows first) until its full
+  // page has been decoded with img.decode(). The clock never enters a segment that needs an image that isn't decoded yet;
+  // it waits on the poster instead, so a frame is never blank.
+  // Pass 5 (2026-11-24, job motion-waybetter-v2), marked P5: aligned with the studio's current prototype engines
+  // (pearson-com/_src/proto.js, nook/_src/proto.js, pearson-plus-direction):
+  //   - the desktop cursor stays on screen and glides on from the control it last pressed (it no longer fades in from a
+  //     fixed offset), presses (it shrinks and the control darkens like :active, at the hotspot's own shape; the
+  //     scrollbar thumb darkens when it is taken), and stays there while the page responds;
+  //   - a finger dot replaces the cursor on touch screens (hover: none) and in cards 640 px wide or less: it lands,
+  //     presses with a ripple, and lifts as the page responds; where the desktop demo drags the scrollbar thumb, the
+  //     finger swipes the page instead (a drag, then the page carries on);
+  //   - a click away from the hotspots flashes them for 600 ms (was 0.9 s) and hides the demo pointer;
+  //   - a visitor's hotspot click shows the press state (cursor) or a ripple (touch) before the page responds.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {          // cubic-bezier, solved by bisection (plenty for 60 fps)
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);               // scrolls and fades: same ease as the other loops
+    const ios = bez(.32, .72, 0, 1);                  // pushes: iOS-like ease-out
+    // P5: TAP is longer (was 620) so the cursor can glide from its last control; AIM and UP split it (glide, press, release)
+    const TAP = 820, AIM = .56, UP = .78, TAP_MANUAL = 380, PRESS_MANUAL = 200, FLASH = 600, TRANS = { push: 480, page: 240, fade: 500, expand: 520 };
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+    const lerpPt = (a, b, e) => ({ x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e });
+    const pressCurve = (p) => (p < .12 ? p / .12 : p < .6 ? 1 : 1 - (p - .6) / .4);   // P5 (from pearson-com)
+    const hoverNone = matchMedia("(hover: none)");
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+
+    document.querySelectorAll("[data-cx]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-cx-config]").textContent);
+      const IMG = C.img, STEPS = C.steps, N = STEPS.length;
+      const DEVS = C.devices.map((d) => ({ ...d, vp: fig.querySelector(`[data-vp="${d.key}"]`) }));
+      const SP = (i, k) => STEPS[i].screens[DEVS[k].key];
+      const ent = (i, k) => SP(i, k).enter || 0;
+      const exitY = (i, k) => { const m = SP(i, k).moves; return m && m.length ? m[m.length - 1] : ent(i, k); };
+      const maxY = (i, k) => Math.max(0, SP(i, k).h - DEVS[k].vh);
+      // a follower mirrors the device it follows while that one is shown (visibility is read once the screens are built)
+      let vis = DEVS.map(() => true);
+      const following = (k) => { const f = DEVS[k].follow; return !!f && vis[DEVS.findIndex((d) => d.key === f)]; };
+      const lead = () => Math.max(0, DEVS.findIndex((_, k) => vis[k] && !following(k)));
+      const modeOf = (i, k) => { if (following(k)) return "fade"; const m = STEPS[i].out.mode; return typeof m === "string" ? m : m[DEVS[k].key]; };
+      const durOf = (i) => STEPS[i].out.d || TRANS[modeOf(i, lead())];
+
+      // ---------- build the screens ----------
+      const srcset = (d, sp) => (sp.widths || d.widths).map((w) => `${sp.img || IMG}${sp.id}-${w}.webp ${w}w`).join(", ");
+      const scr = STEPS.map((s, i) => DEVS.map((d, k) => {
+        const sp = SP(i, k), el = document.createElement("div"), pre = sp.img || IMG;
+        const page = `alt="" width="${d.vw}" height="${sp.h}" sizes="${d.sizes}" data-srcset="${srcset(d, sp)}" data-src="${pre}${sp.id}-${(sp.widths || d.widths)[0]}.webp"`;
+        el.className = "cx__screen";
+        el.innerHTML =
+          `<img class="cx__poster" alt="" width="${d.vw}" height="${d.vh}" data-src="${pre}${sp.posterFile || `${sp.id}-poster${sp.enter ? "-y" + sp.enter : ""}.webp`}">` +
+          `<img class="cx__page" ${page}>` +
+          (sp.sticky ? `<div class="cx__sticky" style="height:${(sp.sticky / d.vh * 100).toFixed(3)}%"><img ${page}></div>` : "") +
+          (sp.bar ? `<img class="cx__bar" alt="" width="${d.vw}" height="${sp.bar.h}" data-src="${IMG}${sp.bar.id}-${d.widths[0]}.webp">` : "") +
+          `<span class="cx__dim"></span>`;
+        // hotspots (Pearson.com addition): buttons on the comp's real controls, in page px, scrolling with the page
+        let hots = null;
+        if (sp.hots) {
+          hots = document.createElement("div");
+          hots.className = "cx__hots";
+          hots.style.height = `${(sp.h / d.vh * 100).toFixed(4)}%`;
+          sp.hots.forEach((h) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "cx__hot"; b.setAttribute("aria-label", h.label);
+            Object.assign(b.style, { left: `${(h.x / d.vw * 100).toFixed(4)}%`, top: `${(h.y / sp.h * 100).toFixed(4)}%`,
+              width: `${(h.w / d.vw * 100).toFixed(4)}%`, height: `${(h.h / sp.h * 100).toFixed(4)}%` });
+            b.addEventListener("click", (e) => { e.stopPropagation(); hotGo(i, k, h, e.detail === 0); });
+            hots.append(b);
+          });
+          el.append(hots);
+        }
+        d.vp.querySelector(".cx__layers").append(el);
+        return { el, page: el.querySelector(".cx__page"), dim: el.querySelector(".cx__dim"), hots,
+          first: [...el.querySelectorAll(".cx__poster, .cx__bar")], full: [...el.querySelectorAll(".cx__page, .cx__sticky img")] };
+      }));
+      DEVS.forEach((d) => {
+        d.tap = d.vp.querySelector(".cx__tap");
+        d.cursor = d.vp.querySelector(".cx__cursor");
+        d.sbar = d.vp.querySelector(".cx__sbar i"); d.sbarEl = d.vp.querySelector(".cx__sbar");   // HIW
+        d.canvas = d.vp.querySelector(".cx__canvas"); d.cx = 0; d.cw = d.vw;   // PH
+        d.press = d.vp.querySelector(".cx__press");   // P5
+      });
+      // PH: the phone crop, set from the scroll position of the page shown
+      let narrow = false, finger = false;
+      // P5: the crop at a given scroll position, as a pure function (the pointer needs it for steps not on show)
+      function cropAt(k, y) {
+        const d = DEVS[k], c = narrow && d.crop;
+        if (!c) return { x: 0, w: d.vw };
+        const P = c.x; let x = P[0][1];
+        for (let j = 1; j < P.length; j++) if (y > P[j - 1][0]) x = y >= P[j][0] ? P[j][1] : P[j - 1][1] + (P[j][1] - P[j - 1][1]) * (y - P[j - 1][0]) / (P[j][0] - P[j - 1][0]);
+        return { x, w: c.w };
+      }
+      function crop(k, y) {
+        const d = DEVS[k]; if (!d.canvas) return;
+        if (!(narrow && d.crop)) { d.cx = 0; d.cw = d.vw; d.canvas.style.width = d.canvas.style.left = ""; return; }
+        const c = cropAt(k, y);
+        d.cx = c.x; d.cw = c.w;
+        d.canvas.style.width = `${(d.vw / c.w * 100).toFixed(4)}%`; d.canvas.style.left = `${(-c.x / c.w * 100).toFixed(4)}%`;
+      }
+      // P5: a finger dot instead of the cursor on touch screens and in narrow cards
+      const setPointer = () => { finger = hoverNone.matches || fig.clientWidth <= 640; fig.classList.toggle("is-finger", finger); };
+      hoverNone.addEventListener?.("change", () => { setPointer(); if (!auto) hideTaps(); });
+      const setNarrow = () => { narrow = fig.clientWidth <= 640; setPointer(); fig.classList.toggle("is-cropped", narrow && DEVS.some((d) => d.crop)); if (cur >= 0) DEVS.forEach((_, k) => crop(k, ys[k][cur])); };
+
+      // ---------- steps UI: a rail (numbered list) or tabs (state buttons), plus optional Back/Next and a label ----------
+      const stepsBox = fig.querySelector("[data-steps]");
+      const stepBtns = !stepsBox ? [] : STEPS.map((s, i) => {   // notes cut: no step list on the page
+        const b = document.createElement("button");
+        b.type = "button";
+        if (stepsBox.dataset.steps === "tabs") { b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`; b.setAttribute("aria-pressed", "false"); }
+        else b.innerHTML = `<span>0${i + 1}</span>${s.label}`;
+        b.addEventListener("click", () => jump(i));   // tabs switch in place (a cross-fade, no cursor)
+        if (stepsBox.tagName === "OL") { const li = document.createElement("li"); li.append(b); stepsBox.append(li); } else stepsBox.append(b);
+        return b;
+      });
+      const labelNum = fig.querySelector(".cx__label b"), labelTxt = fig.querySelector(".cx__label span");
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster (and tab bar) first, then the full page, both decoded before use ----------
+      // Per device, and only for devices that are displayed (narrow cards hide the browser, so its pages never load there).
+      vis = DEVS.map((d) => d.vp.getClientRects().length > 0);
+      const L = STEPS.map(() => DEVS.map(() => ({ p: null, f: null, pOk: false, fOk: false })));
+      const want = new Set();
+      function posterDev(i, k) {
+        const s = L[i][k];
+        if (!s.p) s.p = Promise.all(scr[i][k].first.map((im) => { im.src = im.dataset.src; return dec(im); }))
+          .then(() => { s.pOk = true; scr[i][k].el.classList.add("has-poster"); kick(); });
+        return s.p;
+      }
+      function fullDev(i, k) {
+        const s = L[i][k];
+        if (!s.f) s.f = posterDev(i, k).then(() => Promise.all(scr[i][k].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; scr[i][k].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const poster = (i) => { i = (i + N) % N; return Promise.all(DEVS.map((_, k) => vis[k] && posterDev(i, k))); };
+      const ensure = (i) => { i = (i + N) % N; want.add(i); return Promise.all(DEVS.map((_, k) => vis[k] && fullDev(i, k))); };
+      const pOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].pOk);
+      const fOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].fOk);
+      const ok = (i, still) => fOk(i) || (still && pOk(i));
+      // the current screen's full pages first; the next ones' posters alongside, their full pages after
+      const preload = (i) => { ensure(i).then(() => ensure(i + 1)); poster(i + 1); poster(i + 2); };
+      let rz = 0;
+      addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { setNarrow(); vis = DEVS.map((d) => d.vp.getClientRects().length > 0); want.forEach((i) => ensure(i)); }, 200); });
+
+      // ---------- timeline ----------
+      const segs = [], stepStart = [];
+      let T = 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      STEPS.forEach((s, i) => {
+        stepStart[i] = T;
+        let y = DEVS.map((_, k) => ent(i, k));
+        add({ k: "hold", step: i, y, d: s.hold, still: true });
+        (s.moves || []).forEach((m, j) => {
+          const to = DEVS.map((_, k) => (SP(i, k).moves || [])[j] ?? y[k]);
+          add({ k: "scroll", step: i, y0: y, y1: to, d: m.d }); y = to;
+          add({ k: "hold", step: i, y, d: m.after });
+        });
+        const still = !(s.moves || []).length;
+        if (DEVS.some((_, k) => SP(i, k).tap)) add({ k: "tap", step: i, y, d: TAP, still });
+        add({ k: "trans", step: i, y, to: (i + 1) % N, d: durOf(i), still });
+      });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const canRun = (g) => g.k === "trans" ? ok(g.step, g.still) && pOk(g.to) : ok(g.step, g.still);
+
+      // ---------- drawing ----------
+      const ys = DEVS.map(() => STEPS.map(() => 0));
+      const shown = DEVS.map(() => []);
+      function setScroll(k, i, y) {
+        ys[k][i] = y; sbar(k, i, y); crop(k, y); const tr = `translateY(${(-y / SP(i, k).h * 100).toFixed(4)}%)`;
+        scr[i][k].page.style.transform = tr; if (scr[i][k].hots) scr[i][k].hots.style.transform = tr;
+      }
+      function reset(o) { o.el.style.transform = ""; o.el.style.opacity = ""; o.el.style.clipPath = ""; o.el.style.zIndex = ""; o.el.classList.remove("is-front"); o.dim.style.opacity = 0; }
+      // device k: a is the screen in front, b the incoming one, p the eased progress
+      // HIW: the scrollbar thumb, sized and placed like a browser's (page px to viewport %)
+      function sbar(k, i, y) {
+        const d = DEVS[k], el = d.sbar; if (!el) return; const h = SP(i, k).h;
+        el.style.height = `${(d.vh / h * 100).toFixed(3)}%`; el.style.top = `${(y / h * 100).toFixed(3)}%`;
+      }
+      const thumbPt = (k, i, y) => { const d = DEVS[k], h = SP(i, k).h, c = cropAt(k, y); return { x: c.x + c.w - 9, y: (y + d.vh / 2) / h * d.vh }; };   // P5: pure
+      const thumbAt = (k, i) => thumbPt(k, i, ys[k][i]);
+      // device k: a is the screen in front, b the incoming one, p the eased progress
+      function draw(k, a, ya, b = null, yb = 0, mode = null, p = 0) {
+        // HIW (from NOOK): the same page image on both steps: scroll it, show only the outgoing copy
+        const same = b != null && a !== b && SP(a, k).id === SP(b, k).id;
+        const on = b == null || same ? [a] : [a, b];
+        shown[k].forEach((i) => { if (!on.includes(i)) { scr[i][k].el.classList.remove("is-on"); reset(scr[i][k]); fig.dispatchEvent(new CustomEvent("cx:off", { detail: { step: i, dev: DEVS[k].key } })); } });
+        on.forEach((i) => { scr[i][k].el.classList.add("is-on"); reset(scr[i][k]); });
+        shown[k] = on;
+        setScroll(k, a, ya);
+        if (same) { setScroll(k, a, ya + (yb - ya) * p); return; }   // HIW
+        if (b == null) return;
+        setScroll(k, b, yb);
+        const A = scr[a][k], B = scr[b][k];
+        if (mode === "push") {
+          A.el.style.transform = `translateX(${-28 * p}%)`; A.dim.style.opacity = .3 * p;
+          B.el.style.transform = `translateX(${100 * (1 - p)}%)`; B.el.style.zIndex = 2; B.el.classList.add("is-front");
+        } else if (mode === "expand") {                  // WB: the note grows down from its line and pushes the page below down
+          const e = SP(b, k).expand, vh = DEVS[k].vh, edge = e.y + e.by * p;
+          B.el.style.zIndex = 2; B.el.style.clipPath = `inset(0 0 ${(Math.max(0, vh - edge) / vh * 100).toFixed(3)}% 0)`;
+          A.el.style.transform = `translateY(${(e.by * p / vh * 100).toFixed(3)}%)`;
+          if (p >= 1) B.el.style.clipPath = "";
+        } else { B.el.style.opacity = p; B.el.style.zIndex = 2; }  // "page" and "fade": a plain cross-fade (page: short, like a page load)
+      }
+      const drawAll = (i, y) => DEVS.forEach((_, k) => draw(k, i, y[k]));
+      function drawTrans(a, ya, b, yb, p) {
+        DEVS.forEach((_, k) => { const m = modeOf(a, k); draw(k, a, ya[k], b, yb[k], m, m === "push" ? ios(p) : inOut(p)); });
+      }
+      const entries = (i) => DEVS.map((_, k) => ent(i, k)), exits = (i) => DEVS.map((_, k) => exitY(i, k));
+      const now = (i) => DEVS.map((_, k) => ys[k][i]);
+
+      // taps: a ripple where the "user" taps; on web a cursor glides in first
+      function ripple(k, x, y, p) {
+        const d = DEVS[k], el = d.tap; el.classList.remove("is-dot");
+        if (p <= 0 || p >= 1) { el.style.opacity = 0; return; }
+        el.style.left = `${x / d.vw * 100}%`; el.style.top = `${y / d.vh * 100}%`;
+        el.style.opacity = p < .25 ? p / .25 : 1 - (p - .25) / .75;
+        el.style.transform = `scale(${.45 + .85 * Math.min(1, p / .7)})`;
+      }
+      // touch-polish: a visitor's tap: the finger dot lands (in, then held) and fades as the page responds (out)
+      const DOT_IN = 60, DOT_HOLD = 200;
+      function dot(k, x, y, o, sc) {
+        const d = DEVS[k], el = d.tap; el.classList.add("is-dot");
+        if (o <= 0) { el.style.opacity = 0; return; }
+        el.style.left = `${x / d.vw * 100}%`; el.style.top = `${y / d.vh * 100}%`;
+        el.style.opacity = Math.min(1, o); el.style.transform = `scale(${sc.toFixed(3)})`;
+      }
+      const dotIn = (at, p) => { const e = p * (DOT_IN + DOT_HOLD); dot(at.k, at.x, at.y, e / DOT_IN, 1.25 - .35 * inOut(clamp(e / (DOT_IN + DOT_HOLD * .4)))); };
+      const dotOut = (at, p) => { if (at && finger && !reduce.matches) dot(at.k, at.x, at.y, 1 - p / .3, .9); };
+      // P5: the pointer (an arrow, or a finger dot in .is-finger), placed in canvas px; o = opacity; down = pressed
+      function cursorAt(k, q, o = 1, down = false) {
+        const d = DEVS[k], el = d.cursor; if (!el) return;
+        if (!q || o <= 0 || reduce.matches) { el.style.opacity = 0; el.classList.remove("is-down"); return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh);
+        el.style.opacity = Math.min(1, o); el.classList.toggle("is-down", !!down);
+      }
+      // P5: :active on the control the cursor presses (a dark wash at the hotspot's own shape, as pearson-com does)
+      function pressAt(k, h, y, a) {
+        const d = DEVS[k], el = d.press; if (!el) return;
+        if (!h || a <= 0) { el.style.opacity = 0; return; }
+        Object.assign(el.style, { left: pct(h.x, d.vw), top: pct(h.y - y, d.vh), width: pct(h.w, d.vw), height: pct(h.h, d.vh) });
+        el.style.opacity = a * (h.w * h.h > 40000 ? .45 : 1);
+      }
+      const thumbHeld = (k, on) => DEVS[k].sbarEl?.classList.toggle("is-held", !!on);
+      const hideFx = () => DEVS.forEach((_, k) => { ripple(k, 0, 0, 0); pressAt(k, null); thumbHeld(k, false); });
+      const hideTaps = () => { hideFx(); DEVS.forEach((_, k) => cursorAt(k, null)); };
+      const tapOf = (i, k) => (narrow && DEVS[k].crop && SP(i, k).tapNarrow) || SP(i, k).tap;   // PH
+      // P5: tap point at a given scroll position (pure); tapPoint is the one for the page as drawn now
+      const tapPt = (i, k, y) => { const t = tapOf(i, k); if (!t || following(k)) return null; if (t.thumb) return thumbPt(k, i, y); /* HIW */ const yy = t.fixed ? t.y : t.y - y; return yy > 0 && yy < DEVS[k].vh ? { x: t.x, y: yy } : null; };
+      const tapPoint = (i, k) => tapPt(i, k, ys[k][i]);
+      // the hotspot under a demo tap (for the press wash), in page px
+      const hotUnder = (i, k) => { const t = tapOf(i, k); if (!t || t.thumb) return null; const py = t.fixed ? t.y + ys[k][i] : t.y; return (SP(i, k).hots || []).find((h) => t.x >= h.x && t.x <= h.x + h.w && py >= h.y && py <= h.y + h.h) || null; };
+      // where the cursor is once step i's control has done its work (a thumb drag leaves it on the thumb, at the new stop)
+      const endPt = (i, k) => { const t = tapOf(i, k); if (!t) return null; const to = (i + 1) % N; return t.thumb ? thumbPt(k, to, ent(to, k)) : tapPt(i, k, exitY(i, k)); };
+      // where it rests during step i: where it last pressed (looking back round the loop, so the first frame matches the last)
+      const restPt = (i, k) => { for (let j = 1; j <= N; j++) { const q = endPt((i - j + N) % N, k); if (q) return q; } return null; };
+      // a finger swipe (touch) where the desktop demo takes the scrollbar thumb: down the page = the finger drags up
+      const swipe = (i, k, y) => { const d = DEVS[k], to = (i + 1) % N, dir = Math.sign(ent(to, k) - y) || 1, c = cropAt(k, y); return { dir, x: c.x + c.w / 2, y: dir > 0 ? d.vh * .74 : d.vh * .26 }; };
+      function pointerAt(k, g, p) {
+        if (following(k) || !DEVS[k].cursor) return;
+        const i = g.step, t = tapOf(i, k), d = DEVS[k];
+        if (!finger) {                                   // desktop: an arrow that stays on screen
+          if (g.k === "tap" && t) {
+            const q = tapPoint(i, k); if (!q) { cursorAt(k, restPt(i, k)); return; }
+            const a = restPt(i, k) || { x: q.x + d.vw * .07, y: q.y + d.vh * .09 };
+            cursorAt(k, lerpPt(a, q, inOut(clamp(p / AIM))), 1, p > AIM && p < UP);
+            if (p > AIM) { if (t.thumb) thumbHeld(k, true); else pressAt(k, hotUnder(i, k), ys[k][i], .2 * pressCurve((p - AIM) / (1 - AIM))); }
+          } else if (g.k === "trans" && t) {
+            if (t.thumb) { cursorAt(k, thumbAt(k, i), 1, p < .9); thumbHeld(k, p < .9); }   // HIW: it rides the thumb
+            else cursorAt(k, tapPt(i, k, g.y[k]));
+          } else cursorAt(k, restPt(i, k));
+          return;
+        }
+        // touch: a finger dot lands, presses (ripple) and lifts; a thumb step becomes a swipe of the page
+        if (g.k === "tap" && t) {
+          if (t.thumb) { const s = swipe(i, k, g.y[k]); cursorAt(k, s, clamp(p / .3), p > AIM); return; }
+          const q = tapPoint(i, k); if (!q) { cursorAt(k, null); return; }
+          const e = inOut(clamp(p / AIM)), c = cropAt(k, ys[k][i]);
+          cursorAt(k, { x: q.x + c.w * .07 * (1 - e), y: q.y + d.vh * .09 * (1 - e) }, p / .15, p > AIM && p < UP);
+          if (p > AIM) ripple(k, q.x, q.y, (p - AIM) / (1 - AIM));
+        } else if (g.k === "trans" && t) {
+          if (t.thumb) { const s = swipe(i, k, g.y[k]); cursorAt(k, { x: s.x, y: s.y - s.dir * d.vh * .44 * inOut(clamp(p / .5)) }, 1 - clamp((p - .5) / .15), p < .5); }
+          else cursorAt(k, tapPt(i, k, g.y[k]), 1 - p / .3);
+        } else cursorAt(k, null);
+      }
+
+      let cur = -1, near = false, pending = false, wantFocus = false;
+      function setStep(i, announce) {
+        if (i === cur) return;
+        cur = i;
+        if (labelNum) { labelNum.textContent = `0${i + 1}/0${N}`; labelTxt.textContent = STEPS[i].label; }
+        stepBtns.forEach((b, k) => {
+          if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(k === i));
+          else if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+        });
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+        // keyboard: the pressed hotspot's screen is gone, so focus moves to the new screen's first hotspot
+        if (announce && wantFocus) { wantFocus = false; scr[i][lead()].el.querySelector(".cx__hot")?.focus({ preventScroll: true }); }
+        if (near) preload(i);
+      }
+
+      const F = (i, y) => y.map((v, k) => (following(k) ? ent(i, k) : v));   // followers stay at the top of each page
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d);
+        hideFx();
+        if (g.k === "hold") drawAll(g.step, F(g.step, g.y));
+        else if (g.k === "scroll") { const e = inOut(p); drawAll(g.step, F(g.step, g.y0.map((v, k) => v + (g.y1[k] - v) * e))); }
+        else if (g.k === "tap") drawAll(g.step, F(g.step, g.y));
+        else drawTrans(g.step, F(g.step, g.y), g.to, entries(g.to), p);
+        DEVS.forEach((_, k) => pointerAt(k, g, p));   // P5
+        setStep(g.k === "trans" && p >= .5 ? g.to : g.step, false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                       // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+      const same = (a, b) => a.every((v, k) => Math.abs(v - b[k]) < 1);
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) {                             // resume from where the visitor left the screen
+          const out = segs.find((g) => g.step === cur && (g.k === "tap" || g.k === "trans"));
+          t = same(now(cur), exits(cur)) && !same(exits(cur), entries(cur)) ? out.t0 : stepStart[cur];
+          dirty = false;
+        }
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      // P5: a visitor's press on a hotspot: the control's :active state (mouse) or a ripple (touch), then the change
+      function manualPress(at, done) {
+        if (!at || reduce.matches) { done(); return; }
+        if (finger) play(DOT_IN + DOT_HOLD, (p) => dotIn(at, p), done);   // touch-polish: the dot stays on into the scroll
+        else play(PRESS_MANUAL, (p) => pressAt(at.k, at.h, at.y0, .2 * pressCurve(p)), () => { pressAt(at.k, null); done(); });
+      }
+      // manual: Next (or a tap on a screen) runs the same transition as the autoplay; Back runs it in reverse
+      function go(dir, at) {
+        if (tween || pending) return;
+        setAuto(false); dirty = true;
+        const from = cur, to = (cur + dir + N) % N, ya = now(from);
+        hideTaps(); pending = true;
+        Promise.all([ensure(to), ensure(from)]).then(() => {
+          pending = false;
+          if (dir > 0) {
+            const trans = () => play(durOf(from), (p) => { drawTrans(from, ya, to, entries(to), p); dotOut(at, p); }, () => { hideFx(); drawAll(to, entries(to)); setStep(to, true); });
+            manualPress(at, trans);
+          } else {
+            const yb = now(from);
+            const back = () => play(durOf(to), (p) => { drawTrans(to, exits(to), from, yb, 1 - p); dotOut(at, p); }, () => { hideFx(); drawAll(to, exits(to)); setStep(to, true); });
+            manualPress(at, back);
+          }
+        });
+      }
+      function jump(i, at) {
+        if (tween || pending) return;
+        if (i === cur) { setAuto(false); dirty = true; live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`; return; }
+        setAuto(false); dirty = true;
+        const from = cur, ya = now(from);
+        hideTaps(); pending = true;
+        ensure(i).then(() => {
+          pending = false;
+          // HIW: a jump within the same page is a scroll, timed by its distance (an anchor link's smooth scroll)
+          const dist = Math.max(...DEVS.map((_, k) => SP(from, k).id === SP(i, k).id ? Math.abs(ent(i, k) - ya[k]) : 0));
+          const fade = () => play(dist ? Math.min(1300, 420 + dist * .35) : TRANS.fade, (p) => { DEVS.forEach((_, k) => draw(k, from, ya[k], i, ent(i, k), "fade", inOut(p))); dotOut(at, p); }, () => { hideFx(); drawAll(i, entries(i)); setStep(i, true); });
+          manualPress(at, fade);   // WB, P5
+        });
+      }
+      // hotspots: a click on a real control goes where that control goes (same transition as the autoplay);
+      // a click anywhere else takes over (pauses), does not advance, and briefly shows every hotspot, as in a Figma prototype
+      function hotGo(i, k, h, kb) {
+        if (i !== cur || tween || pending) return;
+        wantFocus = kb;
+        const at = { k, x: h.x + h.w / 2, y: h.y + h.h / 2 - ys[k][i], h, y0: ys[k][i] };
+        if (h.to === (cur + 1) % N) go(1, at);
+        else if (h.to === (cur - 1 + N) % N) go(-1, at);
+        else jump(h.to, at);
+      }
+      let hintT = 0;
+      function hint(k) {
+        if (auto) { setAuto(false); dirty = true; }
+        hideTaps();   // P5: the visitor has taken over, the demo pointer goes
+        const flash = () => { fig.classList.remove("is-hinting"); void fig.offsetWidth; fig.classList.add("is-hinting"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hinting"), FLASH); };
+        // if the screen's hotspots are scrolled out of view, scroll the page to the first one first, then flash
+        const hs = SP(cur, k).hots || [], y = ys[k][cur], vh = DEVS[k].vh, dv = DEVS[k];
+        if (hs.length && !hs.some((h) => h.y + h.h > y && h.y < y + vh && h.x + h.w > dv.cx && h.x < dv.cx + dv.cw) && fOk(cur) && !tween) {   // PH: inside the crop too
+          const y1 = Math.max(0, Math.min(maxY(cur, k), hs[0].y + hs[0].h / 2 - vh / 2)), i = cur;
+          play(700, (p) => setScroll(k, i, y + (y1 - y) * inOut(p)), () => { follow(k); flash(); });
+        } else flash();
+      }
+      // for page scripts (the theme switch): jump to a step, pause, read the step, reach a screen, announce
+      fig.cx = {
+        jump, get step() { return cur; }, get reduced() { return reduce.matches; },
+        pause() { if (auto) setAuto(false); dirty = true; },
+        screen: (i, key) => scr[i][DEVS.findIndex((d) => d.key === key)].el,
+        say(msg) { live.textContent = msg; },
+      };
+      fig.querySelector("[data-next]")?.addEventListener("click", () => go(1));
+      fig.querySelector("[data-prev]")?.addEventListener("click", () => go(-1));
+
+      // HIW: after a manual scroll of a page shared by several stops, the current stop is the last one scrolled to
+      function follow(k) {
+        const y = ys[k][cur], id = SP(cur, k).id;
+        let best = -1; STEPS.forEach((_, i) => { if (SP(i, k).id === id && ent(i, k) <= y + DEVS[k].vh * .35 && (best < 0 || ent(i, k) > ent(best, k))) best = i; });
+        if (best >= 0 && best !== cur) { drawAll(best, DEVS.map((_, kk) => kk === k ? y : ys[kk][cur])); setStep(best, false); }
+      }
+      // touch-fix: a hotspot that goes to the next stop, inside the viewport (and the crop, on a phone)
+      const onInView = (k) => { const y = ys[k][cur], d = DEVS[k], nx = (cur + 1) % N;
+        return (SP(cur, k).hots || []).some((h) => h.to === nx && h.y + h.h > y && h.y < y + d.vh && h.x + h.w > d.cx && h.x < d.cx + d.cw); };
+      // tap a screen to go on; drag (mouse) or wheel to scroll a long screen once the visitor has taken over
+      DEVS.forEach((d, k) => {
+        const vp = d.vp;
+        let drag = null;
+        const toPx = (e) => { const r = vp.getBoundingClientRect(); return { x: d.cx + (e.clientX - r.left) / r.width * d.cw, y: (e.clientY - r.top) / r.height * d.vh, s: d.vh / r.height }; };
+        vp.addEventListener("pointerdown", (e) => { if (tween || e.button > 0) return; const q = toPx(e); drag = { id: e.pointerId, y: e.clientY, y0: ys[k][cur], q, moved: false, bar: !!e.target.closest(".cx__sbar") }; });
+        vp.addEventListener("pointermove", (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dy = e.clientY - drag.y;
+          if (!drag.moved && Math.abs(dy) > 6 && maxY(cur, k) > 0 && fOk(cur)) { drag.moved = true; try { vp.setPointerCapture(e.pointerId); } catch {} if (auto) { setAuto(false); dirty = true; } hideTaps(); }
+          // HIW: dragging the scrollbar thumb moves the page the other way, by the page-to-track ratio
+          if (drag.moved) { setScroll(k, cur, Math.max(0, Math.min(maxY(cur, k), drag.bar ? drag.y0 + dy * drag.q.s * SP(cur, k).h / d.vh : drag.y0 - dy * drag.q.s))); follow(k); }
+        });
+        // a plain click: on a hotspot, its own click handler acts; anywhere else, flash the hotspots (no advance)
+        vp.addEventListener("pointerup", (e) => {
+          if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null;
+          if (g.moved) { suppress = true; setTimeout(() => { suppress = false; }, 0); return; }
+          if (e.target.closest(".cx__hot")) return;
+          // touch-fix (2026-12-04): with no control in view that goes on, a tap on the page goes on to the next stop, with a
+          // ripple (touch) where it landed (as the NOOK engine's blankGoesOn); otherwise the hotspots flash
+          if (C.blankGoesOn !== false && !onInView(k) && fOk(cur)) go(1, { k, x: g.q.x, y: g.q.y, h: null, y0: ys[k][cur] });
+          else hint(k);
+        });
+        let suppress = false;   // a drag that ends on a hotspot is a scroll, not a click
+        vp.addEventListener("click", (e) => { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+        vp.addEventListener("pointercancel", () => { drag = null; });
+        // the wheel never hijacks page scroll during autoplay, and hands it back to the page at either end of the screen
+        vp.addEventListener("wheel", (e) => {
+          if (auto || tween || !fOk(cur)) return;
+          const max = maxY(cur, k); if (max <= 0) return;
+          const y = Math.max(0, Math.min(max, ys[k][cur] + e.deltaY * d.vh / vp.getBoundingClientRect().height));
+          if (y === ys[k][cur]) return;
+          e.preventDefault(); setScroll(k, cur, y); follow(k);
+        }, { passive: false });
+      });
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(cur); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; }
+
+      setNarrow();   // PH
+      if (reduce.matches) { drawAll(C.poster, entries(C.poster)); setStep(C.poster, false); syncReduce(); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+  </script>
+</body>
+</html>

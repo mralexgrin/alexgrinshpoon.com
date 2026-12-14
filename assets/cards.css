@@ -1,0 +1,101 @@
+/* ---------- Animated project cards (draft, 2026-12-01). Move into ringer.css once Alex approves. ----------
+   The work floats on a quiet field (the project's own colour, from its approved cover) and plays a short loop
+   made from the case page's own screens. At rest it is a still: the loop's first frame.
+   Plays on hover or keyboard focus (fine pointers); on touch, one pass when the card scrolls into view.
+   Reduced motion: never plays. All sizes use ringer.css tokens. */
+
+.lp { background: var(--field, var(--surface)); }
+/* the stage: padding around the work, then a size container the work fits into */
+.lp__stage { position: absolute; inset: 0; padding: 7.5% 8.5%; overflow: hidden; }
+.lp__fit { position: relative; width: 100%; height: 100%; container-type: size; }
+.lp__view { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.lp img { display: block; max-width: none; }
+/* ringer.css zooms a card's image on hover; the loop is the hover state here, so the work stays still */
+.card:hover .card__media.lp img, .card .card__media.lp img { scale: 1; transform: none; }
+
+/* --- Browser window: a thin bar and a 16:10 viewport (bar 6/106 of the height) --- */
+.lp--web .lp__view {
+  width: min(100cqw, 100cqh * 1.6 / 1.06); aspect-ratio: 1.6 / 1.06;
+  border-radius: clamp(6px, 2.4cqw, 12px); overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1px rgb(17 18 20 / .06), 0 14px 34px -16px rgb(17 18 20 / .45);
+}
+.lp__bar { position: absolute; inset: 0 0 auto; height: 5.66%; background: #f1f1ef; border-bottom: 1px solid rgb(17 18 20 / .06); display: flex; align-items: center; gap: 2.2%; padding-left: 2.6%; }
+.lp__bar i { width: 1.15%; aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+.lp__bar i + i { background: #febc2e; }
+.lp__bar i + i + i { background: #28c840; }
+.lp--web .lp__screen { position: absolute; inset: 5.66% 0 0; overflow: hidden; }
+
+/* --- One browser window lifted off a presentation slide (it brings its own title bar) --- */
+.lp--win .lp__view {
+  width: min(100cqw, 100cqh * 1.6); aspect-ratio: 1.6;
+  border-radius: clamp(5px, 1.6cqw, 9px); overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1px rgb(17 18 20 / .06), 0 14px 34px -16px rgb(17 18 20 / .45);
+}
+.lp--win .lp__screen { position: absolute; inset: 0; }
+.lp--win.lp--fade .lp__screen img { object-fit: cover; object-position: 50% 0; }
+
+/* --- Windows lifted off a slide, kept whole (transparent around them) --- */
+.lp[data-field="dark"] .lp__view { box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 14px 34px -16px rgb(0 0 0 / .6); }
+.lp--devices[data-field="dark"] .lp__view { box-shadow: none; }
+.lp--cut .lp__view { width: min(100cqw, 100cqh * var(--vr)); aspect-ratio: var(--vr); }
+.lp--cut .lp__screen { position: absolute; inset: 0; }
+.lp--cut img { filter: drop-shadow(0 10px 18px rgb(17 18 20 / .22)); }
+
+/* --- Fade: screens stacked, one shown; a change is a short cross-fade, like a page load --- */
+.lp--fade .lp__screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s var(--ease); }
+.lp--web.lp--fade .lp__screen img { object-fit: cover; object-position: 50% 0; }
+.lp--cut.lp--fade .lp__screen img { object-fit: contain; }
+.lp--fade .lp__screen img.is-on { opacity: 1; }
+
+/* --- Scroll: a long page moves up inside the viewport --- */
+.lp--scroll .lp__screen img { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+.lp--scroll .lp__page { translate: 0 calc(var(--p, 0) * var(--k) * -100%); transition: translate 1.1s cubic-bezier(.45, 0, .2, 1); }
+.lp--scroll .lp__page:not([src]), .lp--scroll .lp__page:not(.is-ready) { visibility: hidden; }
+
+/* --- Hero: the case page's hero image, framed on the field; a still --- */
+.lp--hero .lp__view {
+  width: min(100cqw, 100cqh * var(--vr)); aspect-ratio: var(--vr);
+  border-radius: clamp(6px, 2cqw, 12px); overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(17 18 20 / .06), 0 14px 34px -16px rgb(17 18 20 / .45);
+}
+.lp--hero .lp__view img { width: 100%; height: 100%; object-fit: cover; }
+
+/* --- Devices: three phones or tablets that stay put; the screen inside each one changes, one device at a time --- */
+.lp--devices .lp__stage { padding-inline: 0; }
+.lp--devices .lp__view { inset: 0; translate: none; width: 100%; height: 100%; left: 0; top: 0; }
+.lp__row { --slot: calc(100cqh * var(--r)); --gap: calc(100cqh * .075); display: flex; justify-content: center; gap: var(--gap); height: 100%; }
+.lp--devices[data-single] .lp__stage { padding-block: 5.5%; } /* one device: a little larger */
+.lp__dev { position: relative; flex: none; width: var(--slot); height: 100%; }
+.lp__dev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.lp__dev img.is-on { opacity: 1; }
+.lp__dev[data-t="fade"] img { transition: opacity .45s var(--ease); }
+/* bare phone screens: the device is the rounded screen; a push or menu happens inside it */
+.lp--screen .lp__dev { overflow: hidden; border-radius: 12% / 5.5%; isolation: isolate; box-shadow: 0 0 0 1px rgb(17 18 20 / .08), 0 12px 26px -14px rgb(17 18 20 / .5); }
+.lp--screen[data-field="dark"] .lp__dev { box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 12px 26px -14px rgb(0 0 0 / .6); }
+.lp--screen .lp__dev img { object-fit: cover; object-position: 50% 0; }
+/* device renders (NOOK): the device is part of the image, so the change is a cross-fade of the screen only */
+.lp--device .lp__dev { filter: drop-shadow(0 10px 16px rgb(17 18 20 / .2)); }
+
+/* ---------- The next project card at the end of a case page: same loop ----------
+   Wide screens: title and arrow in the left 44%, the work in the right half. Up to 1100 px: the work on top, the title under it. */
+.next-card.lp-next { background: var(--field); color: var(--on, #fff); justify-content: flex-start; }
+.next-card.lp-next > .lp { position: absolute; inset: 0; z-index: -2; }
+.next-card.lp-next .tag { background: rgb(255 255 255 / .9); color: var(--ink); }
+.next-card.lp-next[data-on="dark"] .next-card__go { background: var(--ink); color: #fff; }
+.next-card.lp-next:hover .next-card__go { background: var(--accent); color: #fff; }
+@media (min-width: 1101px) {
+  .next-card.lp-next .next-card__text { max-width: calc(44% - 80px); }
+  .next-card.lp-next .lp__stage { left: 48%; padding: 7% 6% 7% 0; }
+  .next-card.lp-next .lp--devices .lp__stage { padding: 10% 5% 10% 0; }
+  .next-card.lp-next [data-wide] .lp__dev:nth-child(3) { display: none; } /* tablets: two fit here, and larger */
+  .next-card.lp-next .lp--devices[data-wide] .lp__stage { padding: 6% 5% 6% 0; }
+}
+@media (max-width: 1100px) {
+  .next-card.lp-next { --stage-h: clamp(210px, 56vw, 340px); min-height: 0; padding-top: calc(var(--stage-h) + 6px); }
+  .next-card.lp-next .lp__stage { left: 0; bottom: auto; height: var(--stage-h); padding: 22px 22px 0; }
+  .next-card.lp-next .lp--devices .lp__stage { padding-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp *, .lp { transition: none !important; }
+}
