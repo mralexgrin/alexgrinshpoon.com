@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barnes &amp; Noble.com · Alex Grinshpoon</title>
+  <meta name="description" content="The Barnes &amp; Noble store on desktop and phone, from search to checkout, with a book discovery concept and the desktop UI toolkit.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/bn-com/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Barnes &amp; Noble.com · Alex Grinshpoon">
+  <meta property="og:description" content="The Barnes &amp; Noble store on desktop and phone, from search to checkout, with a book discovery concept and the desktop UI toolkit.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/bn-com/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Barnes &amp; Noble.com · Alex Grinshpoon">
+  <meta name="twitter:description" content="The Barnes &amp; Noble store on desktop and phone, from search to checkout, with a book discovery concept and the desktop UI toolkit.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <link rel="stylesheet" href="../../assets/cards.css">
+  <link rel="stylesheet" href="../../assets/notes.css">
+  <script src="../../ringer.js"></script>
+  <script src="../../assets/cards.js" defer></script>
+  <script src="../../assets/notes.js" defer></script>
+  <style>
+    /* loop component: page-scoped for now, from _intake/motion/bn-web/ (v2). Belongs in ringer.css later, with the
+       Newell and Pearson+ copies (see _intake/builds/bn-web/BUILD.md). */
+    /* ---- loop component (copied from the Pearson+ app pieces; proposed for ringer.css, see ../NOTES.md) ---- */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop.is-paused *, .loop.is-offscreen * { animation-play-state: paused !important; }
+
+    /* ---- browser frame: dark chrome bar, the comp's viewport takes --vp ---- */
+    .dev-web { border-radius: 10px; overflow: hidden; background: #26282c; box-shadow: 0 0 0 1px rgb(17 18 20 / .12), 0 28px 56px -24px rgb(17 18 20 / .45); }
+    .dev-web__bar { display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; }
+    .dev-web__bar i { width: 10px; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .22); }
+    .dev-web__bar b { flex: 0 1 34%; height: 16px; margin: 0 auto; border-radius: 999px; background: rgb(255 255 255 / .1); }
+    .dev-web__vp { position: relative; aspect-ratio: var(--vp, 1440 / 1024); overflow: hidden; background: #fff; isolation: isolate; }
+
+    /* ---- iPhone 7-style phone (2016, for the 375 x 667 mobile web comps). Drawn to the real object: a 67.1 x 138.3 mm
+       body, a 58.4 x 103.9 mm screen (375:667) with 4.3 mm side bezels, 17 mm top and bottom bezels, the earpiece and
+       front camera above, the 11 mm round home button below, the ring/silent switch and volume buttons on the left and
+       the side button on the right, a thin space-grey aluminium edge around black glass. Inline SVG (viewBox in 0.1 mm,
+       -12..683 wide so the buttons fit); the comp's viewport sits exactly on the drawn screen. ---- */
+    .dev-i7 { position: relative; flex: none; aspect-ratio: 695 / 1383; }
+    .dev-i7__body { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 22px 26px rgb(17 18 20 / .26)) drop-shadow(0 2px 3px rgb(17 18 20 / .2)); }
+    .dev-i7__vp { position: absolute; left: 7.9712%; top: 12.4367%; width: 84.0719%; aspect-ratio: 375 / 667; overflow: hidden; background: #fff; isolation: isolate; }
+
+    /* ---- engine: screens, posters, hotspots, the cause (cursor, pressed state, finger dot) ---- */
+    .cx__vp { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .cx__layers { position: absolute; inset: 0; }
+    .cx__screen { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: #fff; will-change: transform; }
+    .cx__screen.is-on { visibility: visible; }
+    .cx__screen img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    /* first-frame poster: shown until the full page is decoded, then the page takes over */
+    .cx__poster { position: absolute; left: 0; top: 0; }
+    .cx__page { will-change: transform; }
+    .cx__screen .cx__page { visibility: hidden; }
+    .cx__screen.is-on.is-ready .cx__page { visibility: visible; }
+    .cx__screen.is-ready .cx__poster { visibility: hidden; }
+    .cx__dim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
+    .cx__screen.is-front { box-shadow: -10px 0 30px rgb(0 0 0 / .35); }
+    /* hotspots: the comp's real controls; outlined for a moment when the visitor clicks somewhere else (Figma-style) */
+    .cx__hots { position: absolute; left: 0; top: 0; width: 100%; z-index: 2; pointer-events: none; will-change: transform; }
+    .cx__hot { position: absolute; border-radius: 4px; background: rgb(51 120 255 / .14); box-shadow: inset 0 0 0 2px rgb(51 120 255 / .85); opacity: 0; transition: opacity .15s; }
+    .is-hint .cx__hot { opacity: 1; }
+    .cx__press { position: absolute; z-index: 4; border-radius: 4px; background: #111214; opacity: 0; pointer-events: none; }
+    .cx__tap {                                         /* finger dot, about 44 pt across */
+      position: absolute; z-index: 5; width: 12%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(circle, rgb(17 18 20 / .34) 0 54%, rgb(17 18 20 / .14) 56% 100%);
+      box-shadow: 0 0 0 1.5px rgb(255 255 255 / .7); opacity: 0; pointer-events: none;
+    }
+    .dev-web .cx__tap { display: none; }
+    .dev-web .cx__tap.cx__tap--ring { display: block; width: 44px; }   /* touch-polish: a blank tap on a browser frame */
+    .cx__cursor { position: absolute; z-index: 6; width: 1.7%; min-width: 14px; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .1s; }
+    .cx__cursor svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+
+    /* controls: state tabs, in a row under the devices or (--col) a narrow column beside one browser */
+    .cx__tabs { display: flex; justify-content: center; gap: 4px; }
+    .cx__tabs button {
+      position: relative; display: grid; gap: .15em; justify-items: start; min-width: 0; padding: 10px 14px 10px; border: 0; border-radius: 10px;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .4); transition: color .3s, background .3s;
+    }
+    .cx__tabs button::before { content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .cx__tabs button:hover { color: rgb(17 18 20 / .64); }
+    .cx__tabs b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: 17px; letter-spacing: -0.015em; line-height: 1.15; }
+    .cx__tabs small { font: 600 12px/1.3 var(--f-ui); color: inherit; opacity: .9; }
+    .cx__tabs button[aria-pressed="true"] { color: var(--ink); }
+    .cx__tabs button[aria-pressed="true"]::before { background: var(--accent); opacity: 1; }
+    .cx__tabs button[aria-pressed="true"] small { color: var(--ink-3); }
+    .cx__tabs--col { flex-direction: column; justify-content: center; gap: 2px; }
+    .cx__tabs--col button { padding: 8px 12px 8px 16px; }
+    .cx__tabs--col button::before { left: 0; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; }
+    .cx__tabs button:focus-visible, .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cx__hint { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+    .loop figcaption { z-index: 5; }
+
+    /* ---- two devices: the 1440 desktop comp in a browser and the 375 mobile web comp on an iPhone 7-style phone that is
+       exactly as tall as the browser; step tabs under them. --bw solves "browser + gap + phone = the card" for the
+       browser width (phone width = (bw / 1.6 + bar) x 695 / 1383), capped at 1100 px and by the window height. ---- */
+    .duo { background: var(--soft); }
+    .duo .loop__stage {
+      --pad: 16px; --gap: 32px;
+      --bw: min(1100px, calc((100cqw - 2 * var(--pad) - var(--gap) - 14.07px) / 1.31408), calc((100svh - 200px) * 1.6));
+      aspect-ratio: auto; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 20px var(--pad) 58px;
+    }
+    .duo__devices { display: flex; align-items: center; gap: var(--gap); }
+    .duo .dev-web { width: var(--bw); --vp: 1440 / 900; }
+    .duo .dev-i7 { height: calc(var(--bw) / 1.6 + 28px); }
+    @container (max-width: 760px) {
+      .duo .loop__stage { padding: 6cqw 0 104px; gap: 5cqw; }   /* room for the wrapped caption beside Pause */
+      .duo .dev-web { display: none; }
+      .duo .dev-i7 { height: auto; width: min(78cqw, calc((100svh - 150px) * .5025)); }
+      .duo .cx__tabs { flex-wrap: wrap; gap: 2px 0; padding: 0 3cqw; }
+      .duo .cx__tabs button { padding: 9px 9px 8px; }
+      .duo .cx__tabs button::before { left: 9px; right: 9px; }
+      .duo .cx__tabs b { font-size: 14px; }
+      .duo .cx__tabs small { display: none; }
+    }
+
+    /* ---- one browser, a narrow column of step tabs beside it ---- */
+    .uc { background: var(--soft); }
+    .uc .loop__stage {
+      --bw: min(1100px, calc(100cqw - 48px), calc((100svh - 150px) * 1.3846));
+      aspect-ratio: auto; display: grid; grid-template-columns: var(--bw) minmax(0, 200px); justify-content: center; align-items: center;
+      gap: 28px; padding: 20px 20px 60px;
+    }
+    .uc .dev-web { width: var(--bw); --vp: 1440 / 1040; }
+    .uc__col { display: grid; gap: 18px; align-content: center; }
+    .uc .cx__tabs { justify-content: start; }
+    @container (max-width: 760px) {
+      .uc .loop__stage { grid-template-columns: minmax(0, 1fr); padding: 5cqw 3cqw 104px; gap: 4cqw; }
+      .uc .dev-web { width: 100%; border-radius: 8px; }
+      .uc .dev-web__bar { height: 20px; gap: 5px; padding: 0 9px; }
+      .uc .dev-web__bar i { width: 7px; }
+      .uc .dev-web__bar b { height: 11px; }
+      .uc .cx__tabs { flex-direction: row; flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+      .uc .cx__tabs button { padding: 9px 10px 8px; }
+      .uc .cx__tabs button::before { left: 10px; right: 10px; top: 0; bottom: auto; width: auto; height: 2px; }
+      .uc .cx__tabs b { font-size: 14px; }
+      .uc .cx__tabs small { display: none; }
+      .uc__col { justify-items: center; text-align: center; }
+    }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* page: the pieces run wider than the text column, as in their previews (Alex's prototype size rule, 2026-11-24):
+       up to 1560 px and 16 px from the window edges, centred on the column. At 1440 x 900 the flow's browser is about
+       1010 px wide with the phone as tall as it; the one-browser pieces are about 1020 to 1040 px wide. */
+    .case-stack .loop { --w: min(1560px, 100vw - 2 * var(--gutter)); width: var(--w); max-width: none; margin-inline: calc(50% - var(--w) / 2); }
+    .case-hero > .loop { margin-top: 0; }
+    /* page: the hero stage starts about 70 px higher on desktop, so the phone's home button, the step tabs and the
+       caption land on the first screen at 1440 x 900 (Revision 1). The devices keep their size; the title is capped at 66 px here. */
+    @media (min-width: 861px) {
+      .case-hero > .loop.duo .loop__stage { padding-top: 6px; gap: 8px; }
+      .case-hero > .loop.duo .cx__tabs button { padding-top: 7px; }
+    }
+    .case-hero > .loop + .facts-box { max-width: 1280px; margin-inline: auto; }
+    /* ---- toolkit piece (Revision 2): the desktop UI toolkit sheets in one frame; section tabs switch the sheet in place
+       (a 280 ms cross-fade), long sheets scroll after the cursor moves onto them, the cursor (finger dot on phones)
+       presses the next tab. Page-scoped like the loop engine; belongs in ringer.css later. ---- */
+    .tk { background: var(--soft); }
+    .tk .loop__stage {
+      --fw: min(1120px, calc(100cqw - 64px)); --fh: min(820px, calc(100svh - 180px));
+      aspect-ratio: auto; display: grid; justify-items: center; padding: 20px 16px 58px;
+    }
+    .tk__frame { position: relative; width: var(--fw); height: var(--fh); display: grid; grid-template-rows: auto minmax(0, 1fr); border-radius: 12px; overflow: hidden; background: #f9f8f4; box-shadow: 0 0 0 1px rgb(17 18 20 / .12), 0 28px 56px -24px rgb(17 18 20 / .45); }
+    .tk__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+    .tk__tab { position: relative; padding: 9px 16px; border: 0; border-radius: 8px; background: none; cursor: pointer; font: 600 15px/1.2 var(--f-ui); color: rgb(17 18 20 / .5); transition: color .2s, background .2s; }
+    .tk__tab:hover { color: rgb(17 18 20 / .78); }
+    .tk__tab[aria-pressed="true"] { color: var(--ink); background: var(--soft); }
+    .tk__tab[aria-pressed="true"]::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--accent); }
+    .tk__tab.is-press { background: rgb(17 18 20 / .12); }
+    .tk__tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .tk.is-hint .tk__tab { background: rgb(51 120 255 / .14); box-shadow: inset 0 0 0 2px rgb(51 120 255 / .85); }
+    .tk__vp { position: relative; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .tk__sheet { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; visibility: hidden; will-change: transform; transition: opacity .28s ease, visibility 0s linear .28s; }
+    .tk__sheet.is-on { opacity: 1; visibility: visible; transition: opacity .28s ease, visibility 0s; }
+    .tk.no-t .tk__sheet { transition: none; }
+    .tk__sheet img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    .tk__full { position: absolute; left: 0; top: 0; visibility: hidden; }
+    .tk__sheet.is-ready .tk__full { visibility: visible; }
+    .tk__cursor { position: absolute; left: 0; top: 0; z-index: 6; width: 18px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .tk__cursor svg { display: block; width: 100%; height: auto; transform-origin: 0 0; transition: transform .1s; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+    .tk__cursor.is-down svg { transform: scale(.86); }
+    .tk__tap { position: absolute; z-index: 6; width: 40px; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgb(17 18 20 / .34) 0 54%, rgb(17 18 20 / .14) 56% 100%); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .7); opacity: 0; pointer-events: none; transition: opacity .15s; }
+    @container (max-width: 760px) {
+      .tk .loop__stage { --fw: 100%; --fh: min(600px, calc(100svh - 230px)); padding: 5cqw 3cqw 104px; }
+      .tk__bar { gap: 2px; padding: 6px 4px; }
+      .tk__tab { padding: 7px 9px; font-size: 13px; }
+      .tk__tab[aria-pressed="true"]::after { left: 9px; right: 9px; bottom: 2px; }
+      /* phones: a 2.3x crop of each sheet's left side (sheet x 100-1340 of 2880), so the labels and values read */
+      .tk__sheet { width: 232.26%; left: -8.06%; }
+      .tk__cursor { display: none; }
+    }
+    /* notes cut (2026-12-04): the meta line; the connections browser runs alone, wider, with no step column */
+    .case-hero__meta { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--ink-3); }
+    .uc .loop__stage { --bw: min(1200px, calc(100cqw - 40px), calc((100svh - 150px) * 1.3846)); grid-template-columns: var(--bw); }
+    /* tap-pad (touch-fix-hotspots, 2026-12-04): an invisible hit area of at least 44x44 px around each small control.
+       The script below sets how far it reaches on each side; it stops halfway to a neighbour so no control takes another's tap. */
+    /* the toolkit frame no longer clips its children (its bar and viewport round their own corners, so it looks the same);
+       that lets the top row of tabs reach above the frame when the tabs wrap to two rows on a phone. The bar sits above the
+       viewport so the second row can reach down over the top edge of the sheet */
+    .tk__frame { overflow: visible; }
+    .tk__bar { position: relative; z-index: 1; border-radius: 12px 12px 0 0; }
+    .tk__vp { border-radius: 0 0 12px 12px; }
+    .tk__tab::before { content: ""; position: absolute; left: calc(-1 * var(--tp-l, 0px)); right: calc(-1 * var(--tp-r, 0px)); top: calc(-1 * var(--tp-t, 0px)); bottom: calc(-1 * var(--tp-b, 0px)); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <div class="case-hero__intro">
+        <h1 class="case-title">Barnes &amp; Noble.com</h1>
+        <p class="case-lede">The BN.com redesign, search to checkout, on desktop and phone.</p>
+        <p class="case-result"><a href="../../cv/#bn">Led a team of 8 designers across BN.com on desktop, mobile, apps and in-store kiosks.</a></p>
+        <p class="case-hero__meta">Barnes &amp; Noble · 2016–17 · Group Art Director, eCommerce</p>
+      </div>
+      <figure class="shot loop duo sf" data-cx>
+          <script type="application/json" data-cx-config>
+      {"img":"../../assets/img/","poster":0,"devices":[{"key":"web","vw":1440,"vh":900,"widths":[1000,1500,1800],"sizes":"(min-width: 1400px) 1030px, 72vw"},{"key":"phone","vw":375,"vh":667,"widths":[750],"sizes":"(max-width: 704px) 66vw, 290px"}],"steps":[{"label":"Search","hold":900,"out":{"mode":"page"},"desc":"Search: typing girl on the train opens suggestions by department beside matching books. The phone suggests searches as you type Har.","screens":{"web":{"id":"bn-flow-search-web-060956","h":1004,"tap":{"x":266,"y":782,"w":205,"h":54}},"phone":{"id":"bn-flow-search-phone-11a6c3","h":667,"tap":{"x":8,"y":82,"w":190,"h":30}}}},{"label":"Product","hold":650,"out":{"mode":{"web":"page","phone":"drawer"}},"desc":"Product: a book page with the cover, price, a format menu, Add to Cart and Instant Purchase.","screens":{"web":{"id":"bn-flow-pdp-web-247027","h":1300,"tap":{"x":820,"y":572,"w":240,"h":60}},"phone":{"id":"bn-flow-pdp-phone-3e8af0","h":1300,"tap":{"x":24,"y":1047,"w":327,"h":68},"scroll":500}}},{"label":"Cart","hold":650,"out":{"mode":"page"},"desc":"Cart: three books with quantity controls, a free shipping message and an order summary with Continue. On the phone, the shopping bag slides in as a drawer, with Checkout.","screens":{"web":{"id":"bn-flow-cart-web-b77588","h":1300,"tap":{"x":976,"y":742,"w":256,"h":58}},"phone":{"id":"bn-flow-bag-phone-1c3dc0","h":1100,"tap":{"x":63,"y":820,"w":300,"h":68},"scroll":433,"drawer":{"x0":52,"y0":0,"y1":667,"dim":0.5},"hots":[{"x":322,"y":12,"w":42,"h":40,"to":1}]}}},{"label":"Shipping","hold":650,"out":{"mode":"page"},"desc":"Guest checkout, step 1 of 4: a shipping address form under a four-step bar, beside the order summary.","screens":{"web":{"id":"bn-flow-shipping-web-ef1005","h":1150,"tap":{"x":976,"y":597,"w":256,"h":59}},"phone":{"id":"bn-flow-shipping-phone-e5a34f","h":1300,"tap":{"x":24,"y":1138,"w":327,"h":69},"scroll":633}}},{"label":"Delivery","hold":650,"out":{"mode":"page"},"desc":"Step 2: delivery options, grouped by who ships each item: books from Barnes & Noble, then items from a marketplace seller.","screens":{"web":{"id":"bn-flow-delivery-web-6fb242","h":1300,"tap":{"x":976,"y":515,"w":256,"h":59},"hots":[{"x":300,"y":86,"w":180,"h":38,"to":3},{"x":726,"y":752,"w":74,"h":20,"to":2}]},"phone":{"id":"bn-flow-delivery-phone-035d5b","h":1600,"tap":{"x":24,"y":1463,"w":327,"h":70},"scroll":933,"hots":[{"x":16,"y":82,"w":76,"h":36,"to":3}]}}},{"label":"Payment","hold":650,"out":{"mode":"page"},"desc":"Step 3: payment, with a gift card field, credit card fields and billing information.","screens":{"web":{"id":"bn-flow-payment-web-ef558c","h":1150,"tap":{"x":976,"y":651,"w":256,"h":59},"hots":[{"x":300,"y":86,"w":180,"h":38,"to":3},{"x":530,"y":86,"w":160,"h":38,"to":4}]},"phone":{"id":"bn-flow-payment-phone-787dcd","h":1400,"tap":{"x":24,"y":1285,"w":327,"h":70},"scroll":733,"hots":[{"x":16,"y":82,"w":76,"h":36,"to":3},{"x":102,"y":82,"w":80,"h":36,"to":4}]}}},{"label":"Review","hold":1500,"out":{"mode":"fade","d":600},"desc":"Step 4: review the order, with shipping and billing details and Submit Order.","screens":{"web":{"id":"bn-flow-review-web-aee870","h":1200,"hots":[{"x":300,"y":86,"w":180,"h":38,"to":3},{"x":530,"y":86,"w":160,"h":38,"to":4},{"x":745,"y":86,"w":170,"h":38,"to":5},{"x":204,"y":332,"w":186,"h":28,"to":3},{"x":204,"y":422,"w":192,"h":28,"to":4},{"x":578,"y":490,"w":186,"h":28,"to":5},{"x":726,"y":724,"w":74,"h":20,"to":2}]},"phone":{"id":"bn-flow-review-phone-d8f13c","h":1300,"hots":[{"x":16,"y":82,"w":76,"h":36,"to":3},{"x":102,"y":82,"w":80,"h":36,"to":4},{"x":190,"y":82,"w":82,"h":36,"to":5},{"x":269,"y":230,"w":82,"h":68,"to":3},{"x":269,"y":440,"w":82,"h":68,"to":5},{"x":269,"y":714,"w":82,"h":66,"to":4},{"x":269,"y":807,"w":82,"h":66,"to":4}]}}}]}
+      </script>
+          <div class="loop__stage">
+            <div class="duo__devices" role="img" aria-label="One shopping flow on Barnes & Noble, in a browser with an iPhone beside it. Search: typing girl on the train opens suggestions by department beside book results; on the phone, typing Har suggests harper lee and harry potter. Product: the Go Set a Watchman page with price, a format menu and Add to Cart; on the phone, the A Little Life page with Add to Bag. Cart: three books and an order summary with Continue and PayPal; on the phone, a shopping bag drawer with one book and Checkout. Then guest checkout in four steps under a step bar: a shipping address form, delivery options grouped by who ships each item, payment with gift card and credit card fields, and a review of the order with the shipping and billing name, address, phone and email, and Submit Order.">
+              <div class="dev-web" aria-hidden="true">
+                <div class="dev-web__bar"><i></i><i></i><i></i><b></b></div>
+                <div class="dev-web__vp cx__vp" data-vp="web">
+                  <div class="cx__layers"></div>
+                  <span class="cx__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                </div>
+              </div>
+              <div class="dev-i7" aria-hidden="true">
+                <svg class="dev-i7__body" viewBox="-12 0 695 1383" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="i7-edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#55585e"/><stop offset=".012" stop-color="#a7aab0"/><stop offset=".03" stop-color="#4a4d52"/><stop offset=".5" stop-color="#3b3e43"/><stop offset=".97" stop-color="#4a4d52"/><stop offset=".988" stop-color="#a7aab0"/><stop offset="1" stop-color="#55585e"/></linearGradient>
+                    <linearGradient id="i7-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9096"/><stop offset=".5" stop-color="#5b5e64"/><stop offset="1" stop-color="#7c7f85"/></linearGradient>
+                    <linearGradient id="i7-btn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4c4f54"/><stop offset=".5" stop-color="#9a9da3"/><stop offset="1" stop-color="#55585d"/></linearGradient>
+                    <radialGradient id="i7-home" cx=".5" cy=".38" r=".62"><stop offset="0" stop-color="#232428"/><stop offset="1" stop-color="#0a0a0b"/></radialGradient>
+                    <radialGradient id="i7-lens" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3b4a66"/><stop offset=".55" stop-color="#151925"/><stop offset="1" stop-color="#07080b"/></radialGradient>
+                    <linearGradient id="i7-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                  </defs>
+                  <rect x="-6" y="159" width="10" height="60" rx="3" fill="url(#i7-btn)"/>
+                  <rect x="-6" y="299" width="10" height="98" rx="4" fill="url(#i7-btn)"/>
+                  <rect x="-6" y="423" width="10" height="100" rx="4" fill="url(#i7-btn)"/>
+                  <rect x="667" y="298" width="10" height="119" rx="4" fill="url(#i7-btn)"/>
+                  <rect x="0" y="0" width="671" height="1383" rx="101" fill="url(#i7-edge)"/>
+                  <rect x="1.5" y="1.5" width="668" height="1380" rx="99.5" fill="none" stroke="url(#i7-rim)" stroke-width="3"/>
+                  <rect x="7" y="7" width="657" height="1369" rx="94" fill="#0b0b0d"/>
+                  <rect x="7" y="7" width="657" height="1369" rx="94" fill="url(#i7-glass)"/>
+                  <rect x="7.75" y="7.75" width="655.5" height="1367.5" rx="93.25" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.5"/>
+                  <rect x="43.4" y="172" width="584.3" height="1039.4" fill="#000"/>
+                  <circle cx="335.5" cy="56" r="4.5" fill="#16171a"/>
+                  <rect x="283" y="81.5" width="105" height="13" rx="6.5" fill="#18191c" stroke="#2c2e32" stroke-width="2"/>
+                  <circle cx="240" cy="88" r="14" fill="#121316"/>
+                  <circle cx="240" cy="88" r="8" fill="url(#i7-lens)"/>
+                  <circle cx="237" cy="85" r="2.2" fill="#fff" fill-opacity=".25"/>
+                  <circle cx="335.5" cy="1297.2" r="55" fill="url(#i7-home)"/>
+                  <circle cx="335.5" cy="1297.2" r="53.5" fill="none" stroke="#45484d" stroke-width="3"/>
+                </svg>
+                <div class="dev-i7__vp cx__vp" data-vp="phone">
+                  <div class="cx__layers"></div>
+                  <span class="cx__tap"></span>
+                </div>
+              </div>
+            </div>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label">Pause</span>
+          </button>
+        </figure>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">Browse by connection</h2>
+        <p class="chapter__text">A concept: from one book, follow its links and themes to the next.</p>
+      </div>
+      <figure class="shot loop uc" data-cx>
+          <script type="application/json" data-cx-config>
+      {"img":"../../assets/img/","poster":1,"devices":[{"key":"web","vw":1440,"vh":1040,"widths":[1000,1500,1800],"sizes":"(min-width: 1400px) 1060px, (max-width: 704px) 92vw, 74vw"}],"steps":[{"label":"Start","hold":1100,"out":{"mode":"page"},"desc":"Start: Unexpected connections, with a See connections button and a strip of book covers.","screens":{"web":{"id":"bn-uc-01-7fed4f","h":1040,"tap":{"x":72,"y":300,"w":184,"h":58}}}},{"label":"Connections","hold":1300,"out":{"mode":"drawer"},"desc":"Connections: Go Set a Watchman linked to four books, with the hint Click on a book to see connections.","screens":{"web":{"id":"bn-uc-02-490742","h":1040,"tap":{"x":73,"y":519,"w":260,"h":379},"hots":[{"x":66,"y":300,"w":230,"h":30,"to":0}]}}},{"label":"Details","hold":1300,"out":{"mode":"page"},"desc":"Details: a Product Details drawer for Go Set a Watchman slides in, with a short description, price and Add to Bag, beside the map.","screens":{"web":{"id":"bn-uc-03-3e1f15","h":1040,"tap":{"x":529,"y":424,"w":160,"h":240},"drawer":{"x0":1042,"y0":166,"y1":1040},"hots":[{"x":1380,"y":200,"w":38,"h":38,"to":1},{"x":66,"y":300,"w":230,"h":30,"to":0}]}}},{"label":"Branch","hold":1000,"out":{"mode":"page"},"desc":"Branch: the connections of a connected book, a wider map, with a link back to Go Set a Watchman.","screens":{"web":{"id":"bn-uc-05-38e13c","h":1040,"tap":{"x":1089,"y":364,"w":100,"h":150},"hots":[{"x":64,"y":300,"w":314,"h":30,"to":1},{"x":1144,"y":300,"w":232,"h":30,"to":0}]}}},{"label":"Themes","hold":1300,"out":{"mode":"drawer"},"desc":"Themes: Book Themes for 1966: The Year the Decade Exploded, as bubbles such as Sixties Mod Culture, 1960s, Cultural Commentary and Immersive History.","screens":{"web":{"id":"bn-uc-06-2ec365","h":1040,"tap":{"x":561,"y":614,"w":123,"h":124}}}},{"label":"Theme","hold":1700,"out":{"mode":"fade","d":600},"desc":"Theme: a drawer of books that share the Immersive History theme slides in, each with a rating and Add to Bag.","screens":{"web":{"id":"bn-uc-07-dcf211","h":1040,"drawer":{"x0":1042,"y0":166,"y1":813},"hots":[{"x":1380,"y":200,"w":38,"h":38,"to":4}]}}}]}
+      </script>
+          <div class="loop__stage">
+            <div class="uc__devices" role="img" aria-label="Unexpected Connections, a book discovery concept on the Barnes & Noble site, in six steps. A start page with a See connections button. A map of books connected to Go Set a Watchman by Harper Lee, with a hint: Click on a book to see connections. A Product Details drawer for Go Set a Watchman with price and Add to Bag beside the map. The connections of one of those books, a wider map with a link back to Go Set a Watchman. Book Themes for 1966: The Year the Decade Exploded, with theme bubbles such as Sixties Mod Culture, 1960s, Cultural Commentary, Immersive History and History through Art. Then a drawer of books that share the Immersive History theme, each with Add to Bag.">
+              <div class="dev-web" aria-hidden="true">
+                <div class="dev-web__bar"><i></i><i></i><i></i><b></b></div>
+                <div class="dev-web__vp cx__vp" data-vp="web">
+                  <div class="cx__layers"></div>
+                  <span class="cx__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+                </div>
+              </div>
+            </div>
+            <p class="sr-only" aria-live="polite" data-live></p>
+          </div>
+          <button class="loop__toggle" type="button" aria-pressed="false">
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+            <span class="loop__label">Pause</span>
+          </button>
+        </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">One kit of parts</h2>
+        <p class="chapter__text">Color, type, grid, buttons, forms and media, each specified to the pixel.</p>
+      </div>
+      <figure class="shot loop tk" data-tk>
+        <script type="application/json" data-tk-config>
+    {"img":"../../assets/img/","poster":0,"hold":1300,"sizes":"(min-width: 1400px) 1120px, (max-width: 760px) 232vw, 80vw","sheets":[{"label":"Color","id":"bn-kit-colour-d5a65d","ph":802,"desc":"The color system: body copy, commerce and primary calls to action, text links, hover and pressed states, then the brand primary, secondary, supporting, background and supplementary colors, each with its hex value."},{"label":"Type","id":"bn-kit-type-b0f178","ph":211,"desc":"Heading levels 1 to 6, each with its size and color."},{"label":"Grid","id":"bn-kit-grid-b18aa5","ph":475,"desc":"A 12-column grid in 1, 2, 3, 4, 6 and 12-column layouts, with 24 px gutters and 72 px margins."},{"label":"Buttons","id":"bn-kit-buttons-dc0d3b","ph":574,"desc":"Primary commerce and primary buttons in four sizes, ghost buttons, genre tags, text links and icon buttons, each in default, hover, focus and pressed states, with spacing in pixels."},{"label":"Forms","id":"bn-kit-forms-f62fa4","ph":504,"desc":"An error message, text inputs and input-with-button combos, radio buttons, checkboxes and select menus, in default, focus, filled, valid and error states."},{"label":"Media","id":"bn-kit-media-efe1e6","ph":580,"desc":"Video player states and audio play and pause controls."}]}
+        </script>
+        <div class="loop__stage">
+          <div class="tk__frame">
+            <div class="tk__bar" role="group" aria-label="Show the toolkit section"></div>
+            <div class="tk__vp" role="img" aria-label="The desktop UI toolkit, January 2017, in six sections. Color: the color system and brand palettes with hex values. Type: heading levels 1 to 6 with size and color. Grid: a 12-column grid with 24 px gutters and 72 px margins. Buttons: primary, commerce and ghost buttons, genre tags, text links and icon buttons in every state. Forms: inputs, combos, radio buttons, checkboxes and select menus in every state. Media: video and audio player controls."></div>
+            <span class="tk__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+            <span class="tk__tap" aria-hidden="true"></span>
+          </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card lp-next" href="../nook-hd/" style="--field:#e9e8e4;--on:var(--ink)" data-on="dark">
+        <figure class="lp lp--devices lp--device" style="--field:#e9e8e4;--r:0.654" data-lp="devices" data-n="6" data-wide data-single aria-hidden="true"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="fade"><img class="is-on" srcset="../../assets/img/card-nook-hd-1-25784e-480.webp 480w, ../../assets/img/card-nook-hd-1-25784e-700.webp 700w" src="../../assets/img/card-nook-hd-1-25784e-480.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="480" height="734" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-nook-hd-2-100f57-480.webp 480w, ../../assets/img/card-nook-hd-2-100f57-700.webp 700w" data-src="../../assets/img/card-nook-hd-2-100f57-480.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="../../assets/img/card-nook-hd-3-98dacd-480.webp 480w, ../../assets/img/card-nook-hd-3-98dacd-700.webp 700w" data-src="../../assets/img/card-nook-hd-3-98dacd-480.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="../../assets/img/card-nook-hd-4-77968d-480.webp 480w, ../../assets/img/card-nook-hd-4-77968d-700.webp 700w" data-src="../../assets/img/card-nook-hd-4-77968d-480.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="../../assets/img/card-nook-hd-5-7a612a-480.webp 480w, ../../assets/img/card-nook-hd-5-7a612a-700.webp 700w" data-src="../../assets/img/card-nook-hd-5-7a612a-480.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="../../assets/img/card-nook-hd-6-2d638e-480.webp 480w, ../../assets/img/card-nook-hd-6-2d638e-700.webp 700w" data-src="../../assets/img/card-nook-hd-6-2d638e-480.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="480" height="734" decoding="async"></div></div></div></div></div></figure>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">NOOK HD</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <script>
+  /* loop component: the B&N v2 engine and the toolkit piece, page-scoped (belongs in ringer.js later;
+     see BUILD.md). Runs on DOMContentLoaded, after ringer.js has set up the lightbox, so no loop frame becomes a
+     zoomable image. */
+  document.addEventListener("DOMContentLoaded", () => {
+  // B&N engine, v2 (2026-11-24): prototype-style click-through. Grown from the B&N copy of the Newell engine (v1 kept in
+  // _intake/.backups/2026-11-24-bn-web-motion/bn-web/_src/engine.js). Alex, 2026-11-24: "make the transitions a little bit
+  // more intuitive, or maybe even prototype them". Every change has a visible cause:
+  //   - the cursor (browser) glides from where it last clicked to the comp's real control and clicks it, with a pressed
+  //     state on the control; a finger dot (phone) taps its own matching control; then the page responds the way a site
+  //     does: "page" (a short page-load cross-fade), "drawer" (a panel slides in from the right edge over the page),
+  //     "push", or "fade" (the loop seam only). A long page scrolls first when its control is below the fold.
+  //   - one thing moves at a time: hold, then the phone scrolls (if it must), then the cursor glides, then the click and
+  //     the tap land together, then both screens respond.
+  //   - clickable like a prototype: each screen's real controls are hotspots ({x, y, w, h, to} in page units). Clicking
+  //     one presses it and goes to the step it causes (forward with the step's own transition, back by reversing it,
+  //     anywhere else with a page load). A click elsewhere takes over and outlines the hotspots for 600 ms (Figma-style).
+  // Kept from v1: one virtual clock and a list of segments, rendering as a pure function of time (autoplay, Pause,
+  // play-in-view, the #t= review aid and manual steps share one code path); the decode gate (each screen shows a
+  // first-frame poster until its full page is decoded, and the clock never enters a segment whose images aren't
+  // ready); tabs; the live region; reduced motion (a still poster step; tabs and hotspots cut, nothing moves); the fig.cx
+  // API and the "cx:step" event for page scripts (the wire-to-final compare slider).
+  // Config per screen: { id, h, tap: {x, y, w, h} (the control the demo clicks; goes to the next step), scroll: y (page
+  // position when the control is pressed), hots: [{x, y, w, h, to}] (more controls), drawer: {x0, y0, y1, dim} (when this
+  // screen arrives by "drawer": the panel's left edge and its top and bottom, in viewport units) }.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {          // cubic-bezier, solved by bisection (plenty for 60 fps)
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);               // scrolls, glides and fades
+    const ios = bez(.32, .72, 0, 1);                  // pushes and drawers: iOS-like ease-out
+    const AIM = 440, PRESS = 300, PRESS_TOUCH = 440, PRESS_MANUAL = 200, HINT = 600, SETTLE = 120;
+    const TRANS = { page: 260, fade: 500, push: 420, drawer: 460 };
+    const SCROLL = (dy) => Math.round(Math.min(760, 380 + Math.abs(dy) * .38));
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+
+    document.querySelectorAll("[data-cx]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-cx-config]").textContent);
+      const IMG = C.img, STEPS = C.steps, N = STEPS.length;
+      const DEVS = C.devices.map((d) => ({ ...d, vp: fig.querySelector(`[data-vp="${d.key}"]`) }));
+      const SP = (i, k) => STEPS[i].screens[DEVS[k].key];
+      const maxY = (i, k) => Math.max(0, SP(i, k).h - DEVS[k].vh);
+      const aimY = (i, k) => Math.min(maxY(i, k), SP(i, k).scroll || 0);   // page position when the demo presses the control
+      const zeros = DEVS.map(() => 0);
+      // touch-fix (2026-12-04): a visitor's tap settles the next screen where the demo presses its control, so the control
+      // is in view on a phone (the demo scrolls there; a tap lands there directly)
+      const aims = (i) => DEVS.map((_, k) => aimY(i, k));
+      const MIN_HIT = C.minHit || 44;                 // touch-fix: drawn controls under 44 CSS px get a 44 px hit area (as the NOOK engine)
+      let vis = DEVS.map(() => true);
+      const modeOf = (i, k) => { const m = STEPS[i].out.mode; return typeof m === "string" ? m : (m[DEVS[k].key] || "page"); };
+      const durOf = (i) => STEPS[i].out.d || Math.max(...DEVS.map((_, k) => (vis[k] ? TRANS[modeOf(i, k)] : 0)));
+      const hotsOf = (i, k) => { const sp = SP(i, k); return [...(sp.tap ? [{ ...sp.tap, to: (i + 1) % N }] : []), ...(sp.hots || [])]; };
+
+      // ---------- build the screens: poster, page, hotspot outlines (they scroll with the page) ----------
+      const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+      const srcset = (d, sp) => (sp.widths || d.widths).map((w) => `${sp.img || IMG}${sp.id}-${w}.webp ${w}w`).join(", ");
+      const scr = STEPS.map((s, i) => DEVS.map((d, k) => {
+        const sp = SP(i, k), el = document.createElement("div"), pre = sp.img || IMG;
+        el.className = "cx__screen";
+        el.innerHTML =
+          `<img class="cx__poster" alt="" width="${d.vw}" height="${d.vh}" data-src="${pre}${sp.posterFile || `${sp.id}-poster.webp`}">` +
+          `<img class="cx__page" alt="" width="${d.vw}" height="${sp.h}" sizes="${d.sizes}" data-srcset="${srcset(d, sp)}" data-src="${pre}${sp.id}-${(sp.widths || d.widths)[0]}.webp">` +
+          `<div class="cx__hots" style="height:${pct(sp.h, d.vh)}">` +
+          hotsOf(i, k).map((h) => `<i class="cx__hot" style="left:${pct(h.x, d.vw)};top:${pct(h.y, sp.h)};width:${pct(h.w, d.vw)};height:${pct(h.h, sp.h)}"></i>`).join("") +
+          `</div><span class="cx__dim"></span>`;
+        d.vp.querySelector(".cx__layers").append(el);
+        return { el, page: el.querySelector(".cx__page"), hots: el.querySelector(".cx__hots"), dim: el.querySelector(".cx__dim"),
+          first: [el.querySelector(".cx__poster")], full: [el.querySelector(".cx__page")] };
+      }));
+      DEVS.forEach((d) => {
+        d.tap = d.vp.querySelector(".cx__tap");           // finger dot (touch devices)
+        if (!d.tap) {                                     // touch-polish: a browser frame gets a press ring for blank taps
+          d.tap = document.createElement("span"); d.tap.className = "cx__tap cx__tap--ring"; d.tap.setAttribute("aria-hidden", "true"); d.vp.append(d.tap);
+        }
+        d.cursor = d.vp.querySelector(".cx__cursor");     // pointer (browser)
+        d.press = document.createElement("span"); d.press.className = "cx__press"; d.press.setAttribute("aria-hidden", "true");
+        d.vp.append(d.press);
+      });
+
+      // ---------- steps UI: tabs (state buttons) or a numbered rail ----------
+      const stepsBox = fig.querySelector("[data-steps]");
+      const stepBtns = !stepsBox ? [] : STEPS.map((s, i) => {   // notes cut: no step list on the page
+        const b = document.createElement("button");
+        b.type = "button";
+        if (stepsBox.dataset.steps === "tabs") { b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`; b.setAttribute("aria-pressed", "false"); }
+        else b.innerHTML = `<span>0${i + 1}</span>${s.label}`;
+        b.addEventListener("click", () => jump(i));
+        if (stepsBox.tagName === "OL") { const li = document.createElement("li"); li.append(b); stepsBox.append(li); } else stepsBox.append(b);
+        return b;
+      });
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster first, then the full page, both decoded before use (displayed devices only) ----------
+      const readVis = () => DEVS.map((d) => d.vp.getClientRects().length > 0);
+      vis = readVis();
+      const L = STEPS.map(() => DEVS.map(() => ({ p: null, f: null, pOk: false, fOk: false })));
+      const want = new Set();
+      function posterDev(i, k) {
+        const s = L[i][k];
+        if (!s.p) s.p = Promise.all(scr[i][k].first.map((im) => { im.src = im.dataset.src; return dec(im); }))
+          .then(() => { s.pOk = true; scr[i][k].el.classList.add("has-poster"); kick(); });
+        return s.p;
+      }
+      function fullDev(i, k) {
+        const s = L[i][k];
+        if (!s.f) s.f = posterDev(i, k).then(() => Promise.all(scr[i][k].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; scr[i][k].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const poster = (i) => { i = (i + N) % N; return Promise.all(DEVS.map((_, k) => vis[k] && posterDev(i, k))); };
+      const ensure = (i) => { i = (i + N) % N; want.add(i); return Promise.all(DEVS.map((_, k) => vis[k] && fullDev(i, k))); };
+      const pOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].pOk);
+      const fOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].fOk);
+      const preload = (i) => { ensure(i).then(() => ensure(i + 1)); poster(i + 1); poster(i + 2); };
+
+      // ---------- timeline (rebuilt if the visible devices change: narrow cards show the phone alone) ----------
+      let segs = [], stepStart = [], T = 0;
+      const pointerOn = (i, k) => vis[k] && DEVS[k].cursor && SP(i, k).tap;
+      const touchOn = (i, k) => vis[k] && !DEVS[k].cursor && SP(i, k).tap;
+      function build() {
+        segs = []; stepStart = []; T = 0;
+        const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+        STEPS.forEach((s, i) => {
+          stepStart[i] = T;
+          let y = zeros.slice();
+          add({ k: "hold", step: i, y, d: s.hold });
+          DEVS.forEach((_, k) => {                        // a page whose control is below the fold scrolls to it, one device at a time
+            if (!vis[k] || !SP(i, k).tap || aimY(i, k) <= 0) return;
+            const y1 = y.slice(); y1[k] = aimY(i, k);
+            add({ k: "scroll", step: i, y0: y, y1, d: SCROLL(y1[k]) }); y = y1;
+            add({ k: "hold", step: i, y, d: SETTLE });
+          });
+          const ptr = DEVS.some((_, k) => pointerOn(i, k)), tch = DEVS.some((_, k) => touchOn(i, k));
+          if (ptr) add({ k: "aim", step: i, y, d: AIM });
+          if (ptr || tch) add({ k: "press", step: i, y, d: ptr ? PRESS : PRESS_TOUCH, ptr });
+          add({ k: "trans", step: i, y, to: (i + 1) % N, d: durOf(i) });
+        });
+        fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+      }
+      build();
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const top = (y) => y.every((v) => v === 0);
+      const canRun = (g) => {
+        const here = g.k === "scroll" || !top(g.y) ? fOk(g.step) : fOk(g.step) || pOk(g.step);
+        return g.k === "trans" ? here && pOk(g.to) : here;
+      };
+
+      // ---------- drawing ----------
+      const ys = DEVS.map(() => STEPS.map(() => 0));
+      const shown = DEVS.map(() => []);
+      function setScroll(k, i, y) {
+        ys[k][i] = y; const tr = `translateY(${(-y / SP(i, k).h * 100).toFixed(4)}%)`;
+        scr[i][k].page.style.transform = tr; scr[i][k].hots.style.transform = tr;
+      }
+      function reset(o) {
+        const s = o.el.style;
+        s.transform = s.opacity = s.zIndex = s.maskImage = s.webkitMaskImage = s.maskSize = s.webkitMaskSize = s.maskPosition = s.webkitMaskPosition = s.maskRepeat = s.webkitMaskRepeat = "";
+        o.el.classList.remove("is-front"); o.dim.style.opacity = 0;
+      }
+      // device k: a is the screen in front, b the incoming one, p the linear progress
+      function draw(k, a, ya, b = null, yb = 0, mode = null, p = 0) {
+        const on = b == null ? [a] : [a, b];
+        shown[k].forEach((i) => { if (!on.includes(i)) { scr[i][k].el.classList.remove("is-on"); reset(scr[i][k]); fig.dispatchEvent(new CustomEvent("cx:off", { detail: { step: i, dev: DEVS[k].key } })); } });
+        on.forEach((i) => { scr[i][k].el.classList.add("is-on"); reset(scr[i][k]); });
+        shown[k] = on;
+        setScroll(k, a, ya);
+        if (b == null) return;
+        setScroll(k, b, yb);
+        const A = scr[a][k], B = scr[b][k], d = DEVS[k];
+        B.el.style.zIndex = 2;
+        if (mode === "push") {
+          const e = ios(p);
+          A.el.style.transform = `translateX(${-28 * e}%)`; A.dim.style.opacity = .3 * e;
+          B.el.style.transform = `translateX(${100 * (1 - e)}%)`; B.el.classList.add("is-front");
+        } else if (mode === "drawer") {
+          // the panel (x >= x0, y0..y1 of the incoming screen) slides in from the right edge over the page, which dims if
+          // the comp dims it; once it lands, the rest of the incoming screen settles in (identical in the comps, or the
+          // comp's own dimmed page)
+          const r = SP(b, k).drawer, e = ios(clamp(p / .75)), rest = clamp((p - .75) / .25);
+          const band = (r.y1 - r.y0) / d.vh, pos = band < 1 ? r.y0 / (d.vh - (r.y1 - r.y0)) * 100 : 0;
+          const s = B.el.style;
+          s.transform = `translateX(${((1 - e) * (d.vw - r.x0) / d.vw * 100).toFixed(3)}%)`;
+          s.maskImage = s.webkitMaskImage = `linear-gradient(rgb(0 0 0 / ${rest}), rgb(0 0 0 / ${rest})), linear-gradient(90deg, transparent ${pct(r.x0, d.vw)}, #000 ${pct(r.x0, d.vw)})`;
+          s.maskSize = s.webkitMaskSize = `100% 100%, 100% ${(band * 100).toFixed(3)}%`;
+          s.maskPosition = s.webkitMaskPosition = `0 0, 0 ${pos.toFixed(3)}%`;
+          s.maskRepeat = s.webkitMaskRepeat = "no-repeat";
+          A.dim.style.opacity = (r.dim || 0) * e;
+        } else B.el.style.opacity = inOut(p);              // "page" and "fade": a plain cross-fade (page: short, like a page load)
+      }
+      const drawAll = (i, y) => DEVS.forEach((_, k) => draw(k, i, y[k]));
+      const drawTrans = (a, ya, b, yb, p) => DEVS.forEach((_, k) => draw(k, a, ya[k], b, yb[k], modeOf(a, k), p));
+      const now = (i) => DEVS.map((_, k) => ys[k][i]);
+
+      // ---------- cause: cursor, pressed state, finger dot ----------
+      const ctr = (i, k) => { const t = SP(i, k).tap; return { x: t.x + t.w / 2, y: t.y + t.h / 2 - aimY(i, k) }; };   // viewport units
+      const lastTap = (i, k) => { for (let j = 1; j <= N; j++) { const s = (i - j + N) % N; if (SP(s, k).tap) return s; } return -1; };
+      function cursorAt(k, q, pressed) {
+        const d = DEVS[k], el = d.cursor; if (!el) return;
+        if (!q) { el.style.opacity = 0; return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh); el.style.opacity = 1;
+        el.style.transform = pressed ? "scale(.86)" : "";
+      }
+      function pressAt(k, r, y, a) {                     // darkens the control, like :active
+        const d = DEVS[k], el = d.press;
+        if (!r || a <= 0) { el.style.opacity = 0; return; }
+        el.style.left = pct(r.x, d.vw); el.style.top = pct(r.y - y, d.vh); el.style.width = pct(r.w, d.vw); el.style.height = pct(r.h, d.vh);
+        el.style.opacity = a;
+      }
+      function finger(k, q, p) {                         // a finger dot lands, presses and lifts
+        const d = DEVS[k], el = d.tap; if (!el) return;
+        if (!q || p <= 0 || p >= 1) { el.style.opacity = 0; return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh);
+        el.style.opacity = p < .18 ? p / .18 : p > .72 ? 1 - (p - .72) / .28 : 1;
+        el.style.transform = `scale(${(1.25 - .35 * inOut(clamp(p / .4))).toFixed(3)})`;
+      }
+      const pressCurve = (p) => (p < .12 ? p / .12 : p < .6 ? 1 : 1 - (p - .6) / .4);
+      const hideFx = () => DEVS.forEach((_, k) => { pressAt(k, null); finger(k, null, 0); });
+      const hideCursor = () => DEVS.forEach((_, k) => cursorAt(k, null));
+
+      let cur = -1, near = false, pending = false;
+      function setStep(i, announce) {
+        if (i === cur) return;
+        cur = i;
+        stepBtns.forEach((b, k) => {
+          if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(k === i));
+          else if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+        });
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+        if (near) preload(i);
+        fig.dispatchEvent(new CustomEvent("cx:step", { detail: { step: i } }));
+      }
+
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), i = g.step;
+        hideFx();
+        if (g.k === "scroll") drawAll(i, g.y0.map((v, k) => v + (g.y1[k] - v) * inOut(p)));
+        else if (g.k === "trans") drawTrans(i, g.y, g.to, zeros, p);
+        else drawAll(i, g.y);
+        DEVS.forEach((d, k) => {
+          if (!vis[k]) return;
+          if (d.cursor) {                                  // the cursor stays where it last clicked until it glides to the next control
+            const from = lastTap(i, k) >= 0 ? ctr(lastTap(i, k), k) : null, has = !!SP(i, k).tap;
+            let q = from, pressed = false;
+            if (has && g.k === "aim") { const e = inOut(p); q = from ? { x: from.x + (ctr(i, k).x - from.x) * e, y: from.y + (ctr(i, k).y - from.y) * e } : ctr(i, k); }
+            else if (has && (g.k === "press" || g.k === "trans")) q = ctr(i, k);
+            if (has && g.k === "press") { pressed = p > .1 && p < .6; pressAt(k, SP(i, k).tap, g.y[k], .2 * pressCurve(p)); }
+            cursorAt(k, q, pressed);
+          } else if (g.k === "press" && SP(i, k).tap) {    // the phone taps just after the click lands (or alone, on narrow cards)
+            const q = clamp(g.ptr ? (p - .2) / .8 : p);
+            finger(k, ctr(i, k), q); pressAt(k, SP(i, k).tap, g.y[k], .16 * pressCurve(clamp((q - .25) / .6)));
+          }
+        });
+        setStep(g.k === "trans" && p >= .5 ? g.to : i, false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                       // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) { t = stepStart[Math.max(0, cur)]; dirty = false; }   // resume from the start of the screen the visitor left
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      // the visitor takes over: autoplay stops, the screen settles on the current step, the demo cursor goes
+      function takeover() {
+        if (auto) setAuto(false);
+        dirty = true; hideFx(); hideCursor();
+        if (!tween && !pending && cur >= 0) drawAll(cur, now(cur));
+      }
+      // manual: a hotspot presses, then goes where it goes. Forward: the step's own transition; back: the same in reverse
+      // (a drawer slides back out); anywhere else: a page load.
+      function go(to, at) {
+        if (tween || pending || to === cur) return;
+        takeover();
+        const from = cur, ya = now(from), yb = aims(to), done = () => { drawAll(to, yb); setStep(to, true); };
+        pending = true;
+        Promise.all([ensure(to), ensure(from)]).then(() => {
+          pending = false;
+          const run = () => {
+            if (to === (from + 1) % N) play(durOf(from), (p) => drawTrans(from, ya, to, yb, p), done);
+            else if ((to + 1) % N === from) play(durOf(to), (p) => drawTrans(to, yb, from, ya, 1 - p), done);
+            else play(TRANS.page, (p) => DEVS.forEach((_, k) => draw(k, from, ya[k], to, yb[k], "page", p)), done);
+          };
+          if (at && !reduce.matches) play(PRESS_MANUAL, (p) => { pressAt(at.k, at.hot, ya[at.k], (DEVS[at.k].cursor ? .2 : .16) * pressCurve(p)); if (!DEVS[at.k].cursor || !at.hot) finger(at.k, at.q, p); }, () => { hideFx(); run(); });
+          else run();
+        });
+      }
+      function jump(i) {                                // tabs: a short cross-fade straight to the step
+        if (tween || pending) return;
+        takeover();
+        if (i === cur) { live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`; return; }
+        const from = cur, ya = now(from);
+        pending = true;
+        ensure(i).then(() => {
+          pending = false;
+          const yb = aims(i);
+          play(360, (p) => DEVS.forEach((_, k) => draw(k, from, ya[k], i, yb[k], "fade", p)), () => { drawAll(i, yb); setStep(i, true); });
+        });
+      }
+      let hintT = 0;
+      function hint() { fig.classList.add("is-hint"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hint"), HINT); }
+      // for page scripts: jump to a step, pause, read the step, reach a screen, announce
+      fig.cx = {
+        jump, go, hint, get step() { return cur; }, get reduced() { return reduce.matches; }, get auto() { return auto; },
+        get seconds() { return T / 1000; }, get starts() { return stepStart.slice(); }, get scroll() { return cur < 0 ? zeros : now(cur); },
+        pause() { if (auto) setAuto(false); dirty = true; },
+        hots: (i, key) => hotsOf(i, DEVS.findIndex((d) => d.key === key)),
+        screen: (i, key) => scr[i][DEVS.findIndex((d) => d.key === key)].el,
+        say(msg) { live.textContent = msg; },
+      };
+
+      // pointer: a click on a hotspot goes there; a click elsewhere takes over and shows the hotspots; a drag (mouse) or
+      // the wheel scrolls a long screen once the visitor has taken over
+      DEVS.forEach((d, k) => {
+        const vp = d.vp;
+        let drag = null;
+        const toPx = (e) => { const r = vp.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * d.vw, y: (e.clientY - r.top) / r.height * d.vh, s: d.vh / r.height }; };
+        // touch-fix: each hotspot is at least MIN_HIT CSS px square (centred on the control); the nearest one wins
+        const hit = (q) => { if (cur < 0) return null; const y = q.y + ys[k][cur], pad = d.cursor ? 4 : 8, m = MIN_HIT * q.s;
+          let best = null, bd = Infinity;
+          hotsOf(cur, k).forEach((h) => {
+            const cx = h.x + h.w / 2, cy = h.y + h.h / 2, hw = Math.max(h.w + 2 * pad, m) / 2, hh = Math.max(h.h + 2 * pad, m) / 2;
+            if (Math.abs(q.x - cx) <= hw && Math.abs(y - cy) <= hh) { const dd = Math.hypot(q.x - cx, y - cy); if (dd < bd) { bd = dd; best = h; } }
+          });
+          return best; };
+        // touch-fix: is a control that goes on in view? If not, a tap on the screen goes on (as the NOOK engine's blankGoesOn)
+        const onInView = () => { const y = ys[k][cur], nx = (cur + 1) % N;
+          return hotsOf(cur, k).some((h) => h.to === nx && h.y + h.h > y && h.y < y + d.vh); };
+        vp.addEventListener("pointerdown", (e) => { if (e.button > 0) return; const q = toPx(e); drag = { id: e.pointerId, y: e.clientY, y0: ys[k][Math.max(0, cur)], q, moved: false }; });
+        vp.addEventListener("pointermove", (e) => {
+          if (!drag) { vp.style.cursor = hit(toPx(e)) ? "pointer" : ""; return; }
+          if (e.pointerId !== drag.id) return;
+          const dy = e.clientY - drag.y;
+          if (!drag.moved && Math.abs(dy) > 6 && !tween && maxY(cur, k) > 0 && fOk(cur)) { drag.moved = true; try { vp.setPointerCapture(e.pointerId); } catch {} takeover(); }
+          if (drag.moved) setScroll(k, cur, Math.max(0, Math.min(maxY(cur, k), drag.y0 - dy * drag.q.s)));
+        });
+        vp.addEventListener("pointerup", (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const g = drag; drag = null; if (g.moved || tween || pending) return;
+          const h = hit(g.q);
+          if (h) go(h.to, { k, hot: h, q: { x: g.q.x, y: g.q.y } });
+          else if (C.blankGoesOn !== false && !onInView() && fOk(cur)) go((cur + 1) % N, { k, hot: null, q: { x: g.q.x, y: g.q.y } });
+          else { takeover(); hint(); }
+        });
+        vp.addEventListener("pointercancel", () => { drag = null; });
+        // the wheel never hijacks page scroll during autoplay, and hands it back to the page at either end of the screen
+        vp.addEventListener("wheel", (e) => {
+          if (auto || tween || cur < 0 || !fOk(cur)) return;
+          const max = maxY(cur, k); if (max <= 0) return;
+          const y = Math.max(0, Math.min(max, ys[k][cur] + e.deltaY * d.vh / vp.getBoundingClientRect().height));
+          if (y === ys[k][cur]) return;
+          e.preventDefault(); setScroll(k, cur, y);
+        }, { passive: false });
+      });
+
+      let rz = 0;
+      addEventListener("resize", () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => {
+          const v = readVis(); if (v.every((x, k) => x === vis[k])) return;
+          vis = v; build(); want.forEach((i) => ensure(i));
+          if (auto) t = stepStart[Math.max(0, cur)]; else dirty = true;
+          hideCursor();
+        }, 200);
+      });
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(Math.max(0, cur)); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+          fig.dispatchEvent(new CustomEvent("cx:view", { detail: { inView } }));
+        }, { threshold: [0, .25, .5], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; }
+
+      const hash = location.hash.match(/t=([\d.]+)/);  // review aid: #t=9.5 freezes the loop at 9.5 seconds
+      if (reduce.matches) { drawAll(C.poster, zeros); setStep(C.poster, false); syncReduce(); }
+      else if (hash) { t = (+hash[1] * 1000) % T; setAuto(false); near = true; Promise.all(STEPS.map((_, i) => ensure(i))).then(() => renderAt(t)); renderAt(t); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+    });
+  })();
+
+
+  /* toolkit piece (Revision 2): section tabs switch the sheet in place. The demo, like the other pieces, shows a cause
+     for every change: hold, then on a long sheet the cursor moves onto it and the sheet scrolls (a finger swipes on
+     phones), then the cursor presses the next tab and that sheet cross-fades in. Visitors take over by clicking a tab,
+     scrolling the sheet (wheel or mouse drag) or clicking it (which outlines the tabs for 600 ms, Figma-style); Play
+     resumes. Plays only in view; reduced motion shows the first section still, tabs cut, no cursor. */
+  (() => {
+    const fig = document.querySelector(".tk[data-tk]"); if (!fig) return;
+    const C = JSON.parse(fig.querySelector("script[data-tk-config]").textContent), N = C.sheets.length;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame = fig.querySelector(".tk__frame"), bar = fig.querySelector(".tk__bar"), vp = fig.querySelector(".tk__vp");
+    const cursor = fig.querySelector(".tk__cursor"), tap = fig.querySelector(".tk__tap"), live = fig.querySelector("[data-live]");
+    const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+    const ease = (p) => (p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
+    const tabs = C.sheets.map((sh) => { const b = document.createElement("button"); b.type = "button"; b.className = "tk__tab"; b.textContent = sh.label; b.setAttribute("aria-pressed", "false"); bar.append(b); return b; });
+    const sheets = C.sheets.map((sh) => { const d = document.createElement("div"); d.className = "tk__sheet";
+      d.innerHTML = '<img class="tk__poster" alt="" width="600" height="' + sh.ph + '"><img class="tk__full" alt="" width="2500" height="' + Math.round(sh.ph * 2500 / 600) + '">'; vp.append(d); return d; });
+    const ys = C.sheets.map(() => 0), loaded = [];
+    let cur = -1, auto = !reduce, inView = false, near = false, running = false, token = 0, cx = null, cy = null;
+
+    const ensure = (i) => loaded[i] || (loaded[i] = new Promise((res) => {
+      const sh = C.sheets[i], d = sheets[i], p = d.querySelector(".tk__poster"), f = d.querySelector(".tk__full");
+      p.src = C.img + sh.id + "-poster.webp";
+      f.sizes = C.sizes; f.srcset = [1000, 1500, 2500].map((w) => C.img + sh.id + "-" + w + ".webp " + w + "w").join(", "); f.src = C.img + sh.id + "-1000.webp";
+      (f.decode ? f.decode() : Promise.resolve()).catch(() => {}).then(() => { d.classList.add("is-ready"); res(); });
+    }));
+    const maxY = (i) => Math.max(0, sheets[i].offsetHeight - vp.clientHeight);
+    const setY = (i, y) => { ys[i] = Math.max(0, Math.min(maxY(i), y)); sheets[i].style.transform = "translateY(" + (-ys[i]).toFixed(1) + "px)"; };
+    function show(i, say) {
+      const old = cur; cur = i;
+      tabs.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+      setY(i, 0); sheets.forEach((d, k) => d.classList.toggle("is-on", k === i));
+      if (old >= 0 && old !== i) setTimeout(() => { if (cur !== old) setY(old, 0); }, 320);
+      if (say) live.textContent = C.sheets[i].label + ", " + (i + 1) + " of " + N + ". " + C.sheets[i].desc;
+      if (near) { ensure(i); ensure((i + 1) % N); }
+    }
+
+    // the cause: a cursor on desktop, a finger dot on phones (the cursor is display:none on narrow cards)
+    const touch = () => getComputedStyle(cursor).display === "none";
+    const rel = (el, fx, fy) => { const r = el.getBoundingClientRect(), f = frame.getBoundingClientRect(); return [r.left - f.left + r.width * fx, r.top - f.top + r.height * fy]; };
+    const frameFn = (ms, fn, tk) => new Promise((res, rej) => { const t0 = performance.now();
+      const f = (now) => { if (tk !== token) return rej(0); const p = Math.min(1, (now - t0) / ms); fn(p); if (p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+    const wait = (ms, tk) => frameFn(ms, () => {}, tk);
+    const place = (x, y) => { cx = x; cy = y; cursor.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; };
+    async function glide(to, tk) {
+      if (touch()) return;
+      if (cx == null) place(to[0] + 90, to[1] + 120);
+      cursor.style.opacity = 1; const x0 = cx, y0 = cy;
+      await frameFn(560, (p) => { const e = ease(p); place(x0 + (to[0] - x0) * e, y0 + (to[1] - y0) * e); }, tk);
+    }
+    async function press(i, tk) {
+      tabs[i].classList.add("is-press");
+      if (touch()) { const [x, y] = rel(tabs[i], .5, .5); tap.style.left = x + "px"; tap.style.top = y + "px"; tap.style.opacity = 1; } else cursor.classList.add("is-down");
+      try { await wait(170, tk); } finally { tabs[i].classList.remove("is-press"); cursor.classList.remove("is-down"); tap.style.opacity = 0; }
+    }
+    async function scrollDown(tk) {
+      const i = cur, m = maxY(i); if (m - ys[i] < 40) return;
+      const y0 = ys[i], d = Math.min(1700, Math.max(800, (m - y0) * 1.1));
+      if (touch()) {
+        const [x, yb] = rel(vp, .62, .8), lift = Math.min(vp.clientHeight * .5, m - y0);
+        tap.style.left = x + "px"; tap.style.top = yb + "px"; tap.style.opacity = 1; await wait(160, tk);
+        try { await frameFn(d, (p) => { const e = ease(p); setY(i, y0 + (m - y0) * e); tap.style.top = (yb - lift * e) + "px"; }, tk); } finally { tap.style.opacity = 0; }
+      } else {
+        await glide(rel(vp, .62, .62), tk); await wait(120, tk);
+        await frameFn(d, (p) => setY(i, y0 + (m - y0) * ease(p)), tk);
+      }
+      await wait(700, tk);
+    }
+    async function run() {
+      if (running || !auto || !inView || reduce) return;
+      running = true; const tk = ++token;
+      try {
+        for (;;) {
+          const nx = (cur + 1) % N; ensure(nx);
+          await wait(C.hold, tk);
+          await scrollDown(tk);
+          await loaded[nx]; if (tk !== token) return;
+          await glide(rel(tabs[nx], .5, .62), tk);
+          await press(nx, tk);
+          show(nx, false);
+        }
+      } catch (e) { /* stopped */ } finally { if (tk === token) running = false; }
+    }
+    const stop = () => { token++; running = false; tap.style.opacity = 0; tabs.forEach((b) => b.classList.remove("is-press")); cursor.classList.remove("is-down"); };
+    function setAuto(v) {
+      auto = v && !reduce; fig.classList.toggle("is-paused", !auto);
+      btn.setAttribute("aria-pressed", String(!auto)); btnLabel.textContent = auto ? "Pause" : "Play";
+      if (auto) run(); else { stop(); cursor.style.opacity = 0; }
+    }
+    const hint = () => { fig.classList.add("is-hint"); clearTimeout(hint.t); hint.t = setTimeout(() => fig.classList.remove("is-hint"), 600); };
+
+    btn.addEventListener("click", () => setAuto(!auto));
+    tabs.forEach((b, k) => b.addEventListener("click", () => { setAuto(false); if (k !== cur) show(k, true); else live.textContent = C.sheets[k].label + ", " + (k + 1) + " of " + N + ". " + C.sheets[k].desc; }));
+    // the wheel never takes the page's scroll during the demo, and hands it back at either end of a sheet
+    vp.addEventListener("wheel", (e) => { if (auto) return; const y = Math.max(0, Math.min(maxY(cur), ys[cur] + e.deltaY)); if (y === ys[cur]) return; e.preventDefault(); setY(cur, y); }, { passive: false });
+    let drag = null;
+    vp.addEventListener("pointerdown", (e) => { if (e.button > 0) return; drag = { id: e.pointerId, y: e.clientY, y0: ys[cur], moved: false }; try { vp.setPointerCapture(e.pointerId); } catch {} });
+    vp.addEventListener("pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const dy = e.clientY - drag.y; if (!drag.moved && Math.abs(dy) > 4) { drag.moved = true; setAuto(false); } if (drag.moved) setY(cur, drag.y0 - dy); });
+    const up = (e) => { if (!drag || e.pointerId !== drag.id) return; const clicked = !drag.moved && e.type === "pointerup"; drag = null; if (clicked) { setAuto(false); hint(); } };
+    vp.addEventListener("pointerup", up); vp.addEventListener("pointercancel", up);
+    addEventListener("resize", () => setY(cur, ys[cur]));
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([en]) => {
+        if (en.isIntersecting && !near) { near = true; ensure(cur); ensure((cur + 1) % N); }
+        inView = en.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView);
+        if (inView) run(); else stop();
+      }, { threshold: [0, .25, .5], rootMargin: "300px 0px" }).observe(fig);
+    } else { near = inView = true; }
+    if (reduce) fig.classList.add("no-t");
+    show(C.poster || 0, false);
+    btn.hidden = reduce;
+    setAuto(auto);
+    fig.tk = { get step() { return cur; }, get scroll() { return ys[cur]; }, maxY: () => maxY(cur), get auto() { return auto; }, pause: () => setAuto(false), play: () => setAuto(true) };
+  })();
+  });
+  </script>
+  <script>
+  /* tap-pad component (touch-fix-hotspots, 2026-12-04): gives each small control a 44x44 px hit area (its ::before) without
+     changing its look. Controls are grouped by their parent; along the side facing a neighbour the reach stops halfway to it,
+     and what is lost there goes to the opposite side. */
+  (() => {
+    const SEL = ".tk__tab", MIN = 44, CLIP = null;
+    const split = (need, lo, hi) => { let a = Math.min(lo, need / 2); const b = Math.min(hi, need - a); a = Math.min(lo, need - b); return [Math.max(0, a), Math.max(0, b)]; };
+    const groups = () => { const m = new Map(); document.querySelectorAll(SEL).forEach((el) => { const g = el.parentElement; m.has(g) ? m.get(g).push(el) : m.set(g, [el]); }); return m; };
+    const pad = (g, list) => {
+      const gr = g.getBoundingClientRect(); if (!gr.width || !g.offsetWidth) return;
+      const k = gr.width / g.offsetWidth;                     // screen px per CSS px, in case the device is scaled
+      const R = list.map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left - gr.left, y: r.top - gr.top, w: r.width, h: r.height }; }).filter((a) => a.w && a.h);
+      R.forEach((a) => {
+        const lim = { l: 1e9, r: 1e9, t: 1e9, b: 1e9 }; let vw = a.w, vh = a.h;
+        if (CLIP) {                                           // stay inside what the device screen shows (it clips the rest)
+          const cr = (g.closest(CLIP) || g).getBoundingClientRect(), x0 = Math.max(0, cr.left - gr.left), y0 = Math.max(0, cr.top - gr.top);
+          const x1 = Math.min(gr.width, cr.right - gr.left), y1 = Math.min(gr.height, cr.bottom - gr.top);
+          Object.assign(lim, { l: Math.max(0, a.x - x0), r: Math.max(0, x1 - a.x - a.w), t: Math.max(0, a.y - y0), b: Math.max(0, y1 - a.y - a.h) });
+          vw = Math.max(0, Math.min(a.x + a.w, x1) - Math.max(a.x, x0)); vh = Math.max(0, Math.min(a.y + a.h, y1) - Math.max(a.y, y0));   // the part that shows
+        }
+        R.forEach((b) => {
+          if (b === a) return;
+          const gx = Math.max(b.x - a.x - a.w, a.x - b.x - b.w), gy = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
+          if (gx < 0 && gy < 0) return;                       // drawn areas overlap: the comp's own order decides
+          if (gx >= gy) {                                     // side by side: matters only if the 44 px rows meet
+            if (Math.abs(a.y + a.h / 2 - b.y - b.h / 2) >= (Math.max(a.h, MIN) + Math.max(b.h, MIN)) / 2) return;
+            const side = b.x > a.x ? "r" : "l"; lim[side] = Math.min(lim[side], gx / 2);
+          } else {                                            // stacked: matters only if the 44 px columns meet
+            if (Math.abs(a.x + a.w / 2 - b.x - b.w / 2) >= (Math.max(a.w, MIN) + Math.max(b.w, MIN)) / 2) return;
+            const side = b.y > a.y ? "b" : "t"; lim[side] = Math.min(lim[side], gy / 2);
+          }
+        });
+        const want = (s) => (s < MIN ? MIN + .5 - s : 0);
+        const off = !vw || !vh;                              // scrolled out of the device screen: no hit area
+        const [l, r] = off ? [0, 0] : split(want(vw), lim.l, lim.r), [t, b] = off ? [0, 0] : split(want(vh), lim.t, lim.b);
+        const st = a.el.style; [["l", l], ["r", r], ["t", t], ["b", b]].forEach(([s, v]) => { const val = (v / k).toFixed(2) + "px"; if (st.getPropertyValue("--tp-" + s) !== val) st.setProperty("--tp-" + s, val); });
+      });
+    };
+    let raf = 0; const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => groups().forEach((list, g) => pad(g, list))); };
+    const start = () => { const ro = new ResizeObserver(run); groups().forEach((list, g) => { ro.observe(g); list.forEach((el) => ro.observe(el)); }); run(); document.fonts?.ready.then(run); };
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+    addEventListener("load", run);
+  })();
+  </script>
+</body>
+</html>

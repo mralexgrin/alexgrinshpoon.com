@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pearson+ · Alex Grinshpoon</title>
+  <meta name="description" content="Pearson+, a learning app pitch played on phone and web: wireframe to final, a home that grows with you, a course from video to eText, and browsing by topic.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/pearson-plus/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Pearson+ · Alex Grinshpoon">
+  <meta property="og:description" content="Pearson+, a learning app pitch played on phone and web: wireframe to final, a home that grows with you, a course from video to eText, and browsing by topic.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/pearson-plus/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pearson+ · Alex Grinshpoon">
+  <meta name="twitter:description" content="Pearson+, a learning app pitch played on phone and web: wireframe to final, a home that grows with you, a course from video to eText, and browsing by topic.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <link rel="stylesheet" href="../../assets/cards.css">
+  <link rel="stylesheet" href="../../assets/notes.css">
+  <script src="../../ringer.js"></script>
+  <script src="../../assets/cards.js" defer></script>
+  <script src="../../assets/notes.js" defer></script>
+  <style>
+    /* loop component (Pearson+ prototypes, v3 prototype rules): page-scoped for now; belongs in ringer.css once approved
+       (see _intake/builds/pearson-plus/BUILD.md). Copied from _intake/motion/pearson-plus/app/ (_src/engine.css + the wire-to-final
+       block; see its NOTES.md, "v3 (prototype rules)"). */
+    /* ---- loop component (as proposed for ringer.css in the earlier Pearson+ notes) ---- */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+
+    /* ---- iPhone 12 mini (2020), drawn to scale: body 64.2 x 131.5 mm, 3.3 mm bezels, 375 x 812 screen, notch ---- */
+    .ip12 { position: relative; aspect-ratio: 642 / 1315; flex: none; filter: drop-shadow(0 26px 34px rgb(17 18 20 / .26)); }
+    .ip12__frame { position: absolute; left: -1.5576%; top: 0; width: 103.1153%; height: 100%; overflow: visible; }
+    .ip12__screen { position: absolute; left: 5.1168%; top: 2.5209%; width: 89.7664%; height: 94.9582%; border-radius: 11.73% / 5.414%; overflow: hidden; background: #111316; isolation: isolate; }
+    .ip12__screen .pp__vp { position: absolute; inset: 0; }
+    .ip12__notch { position: absolute; z-index: 9; left: 50%; top: 0; width: 56.5%; height: 3.75%; translate: -50% 0; background: #000; border-radius: 0 0 10% 10% / 0 0 68% 68%; pointer-events: none; }
+    .ip12__notch::before, .ip12__notch::after { content: ""; position: absolute; top: 0; width: 3%; height: 20%; }
+    .ip12__notch::before { right: 100%; background: radial-gradient(100% 100% at 0 100%, transparent 96%, #000 100%); }
+    .ip12__notch::after { left: 100%; background: radial-gradient(100% 100% at 100% 100%, transparent 96%, #000 100%); }
+    .ip12__notch i { position: absolute; left: 36%; top: 26%; width: 28%; height: 13%; border-radius: 99px; background: #16171a; }
+    .ip12__notch b { position: absolute; left: 70%; top: 20%; width: 6.5%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #2a3550, #07080b 70%); }
+
+    /* ---- Safari 14 (macOS Big Sur, 2020), dark appearance ---- */
+    .sf { --u: calc(var(--bw) / 1000); position: relative; width: var(--bw); flex: none; border-radius: calc(var(--u) * 10); overflow: hidden; background: #1e1f22;
+      box-shadow: 0 0 0 1px rgb(17 18 20 / .5), 0 26px 50px -22px rgb(17 18 20 / .5); }
+    .sf__bar { display: flex; align-items: center; gap: calc(var(--u) * 14); height: calc(var(--u) * 38); padding: 0 calc(var(--u) * 14); background: #323236; border-bottom: 1px solid #000; }
+    .sf__lights { display: flex; gap: calc(var(--u) * 8); }
+    .sf__lights i { width: calc(var(--u) * 12); aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+    .sf__lights i:nth-child(2) { background: #febc2e; } .sf__lights i:nth-child(3) { background: #28c840; }
+    .sf__nav { display: flex; gap: calc(var(--u) * 10); margin-left: calc(var(--u) * 10); color: #9a9aa0; }
+    .sf__nav svg, .sf__addr svg { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
+    .sf__nav svg:last-child { opacity: .45; }
+    .sf__addr { flex: 0 1 44%; height: calc(var(--u) * 24); margin: 0 auto; border-radius: calc(var(--u) * 6); background: #1d1d20; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); color: #8d8d93; }
+    .sf__addr b { width: 36%; height: calc(var(--u) * 6); border-radius: 99px; background: #4a4a50; }
+    .sf__end { width: calc(var(--u) * 60); }
+    .sf__vp { position: relative; aspect-ratio: 1440 / 900; }
+
+    /* ---- prototype engine ([data-pp]) ---- */
+    .pp__vp { overflow: hidden; overflow: clip; background: #111316; isolation: isolate; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .pp__layers { position: absolute; inset: 0; }
+    .pp__vp img { -webkit-user-drag: none; }
+    .pp__scr { position: absolute; inset: 0; visibility: hidden; }
+    .pp__scr.is-on { visibility: visible; }
+    .pp__body { position: absolute; inset: 0; overflow: hidden; background: #111316; will-change: transform; }
+    .pp__poster { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+    .pp__scroll { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+    .pp__page { display: block; width: 100%; height: auto; }
+    .pp__hots, .pp__fixed { position: absolute; inset: 0; pointer-events: none; }
+    .pp__hots .pp__hot, .pp__fixed .pp__hot { pointer-events: auto; }
+    .pp__pin, .pp__stat { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; z-index: 2; pointer-events: none; }
+    .pp__stat { z-index: 4; }
+    .pp__pin img, .pp__stat img { display: block; width: 100%; height: auto; }
+    .pp__bar { position: absolute; left: 0; bottom: 0; width: 100%; z-index: 2; pointer-events: none; }
+    .pp__fixed { z-index: 3; }
+    .pp__dim { position: absolute; inset: 0; z-index: 5; background: #000; opacity: 0; pointer-events: none; }
+    .pp__scr .pp__page, .pp__scr .pp__pin, .pp__scr .pp__stat, .pp__scr .pp__bar { visibility: hidden; }
+    .pp__scr.is-on.is-ready .pp__page, .pp__scr.is-on.is-ready .pp__pin, .pp__scr.is-on.is-ready .pp__stat, .pp__scr.is-on.has-poster .pp__bar { visibility: visible; }
+    .pp__scr.is-ready .pp__poster { visibility: hidden; }
+    .pp__hot { position: absolute; margin: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer; }
+    .pp__scr:not(.is-cur) .pp__hot { visibility: hidden; }
+    .pp__hot:hover { box-shadow: inset 0 0 0 1.5px rgb(96 165 255 / .55); }
+    .pp__hot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .pp.is-hint .pp__scr.is-cur .pp__hot { background: rgb(64 140 255 / .2); box-shadow: inset 0 0 0 2px rgb(96 165 255 / .95); animation: pp-hint .6s ease-out forwards; }
+    @keyframes pp-hint { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    .pp__press { position: absolute; z-index: 7; border-radius: 12px; background: #000; opacity: 0; pointer-events: none; }
+    .pp__finger { position: absolute; z-index: 8; width: 11%; aspect-ratio: 1; margin: -5.5% 0 0 -5.5%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: rgb(255 255 255 / .4); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8), 0 4px 14px rgb(0 0 0 / .35); }
+    .pp__sb { position: absolute; z-index: 7; right: .35%; width: .45%; min-height: 24px; border-radius: 99px; background: rgb(255 255 255 / .5); opacity: 0; pointer-events: none; }
+    .pp__cursor { position: absolute; z-index: 9; width: calc(var(--u, 1px) * 19); left: 80%; top: 90%; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .12s; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45)); }
+    .pp__cursor svg { display: block; width: 100%; height: auto; }
+
+    /* ---- step lists: a narrow rail (a journey) or tabs (states) ---- */
+    .pp__rail { align-self: center; }
+    .pp__eyebrow { margin: 0 0 12px; font: 600 12px/1.4 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+    .pp__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .pp__steps button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: 500 15px/1.3 var(--f-ui); text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+    .pp__steps button span { font-size: 12px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .pp__steps button:hover { background: rgb(17 18 20 / .05); }
+    .pp__steps button[aria-current="step"] { background: #fff; color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgb(17 18 20 / .08); }
+    .pp__steps button.is-cue, .pp__tabs button.is-cue { background: rgb(17 18 20 / .12); transform: scale(.97); }
+    .pp__hint { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-3); max-width: 24ch; }
+    .pp__tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .pp__tabs button { display: grid; justify-items: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-2); font: 600 14px/1.25 var(--f-ui); cursor: pointer; transition: background .2s, color .2s, transform .15s; }
+    .pp__tabs button small { font-size: 11.5px; font-weight: 500; color: var(--ink-3); }
+    .pp__tabs button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .pp__tabs button[aria-pressed="true"] small { color: rgb(255 255 255 / .7); }
+    .pp__steps button:focus-visible, .pp__tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    /* phone tap targets: a 44 px hit area around the step pills and tabs without changing how they look (the ringer.css .cx__* pattern);
+       the list gaps keep a 44 px pitch so neighbouring hit areas never overlap */
+    .pp__steps button, .pp__tabs button { position: relative; }
+    .pp__steps button::after, .pp__tabs button::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, var(--tap)); height: max(100%, var(--tap)); translate: -50% -50%; }
+    .pp__steps { gap: 11px; }
+
+    /* ---- layouts ---- */
+    .pp .loop__stage { background: var(--soft); }
+    /* a device with a narrow rail beside it */
+    .pp--side .loop__stage { display: grid; grid-template-columns: auto minmax(170px, 230px); justify-content: center; align-items: center; column-gap: clamp(28px, 4cqw, 64px); padding: 22px 24px 58px; }
+    .pp--side .ip12 { height: min(86svh, 900px); }
+    .pp--side .sf { --bw: min(1100px, 100cqw - 48px - 230px - 48px, (100svh - 140px) / .663); }
+    /* browser and phone side by side, as tall as each other, tabs below */
+    .pp--duo .loop__stage { display: grid; justify-items: center; gap: 18px; padding: 16px 12px 58px; }
+    .pp__devices { display: flex; align-items: flex-start; gap: 22px; }
+    .pp--duo .sf { --bw: min(1100px, (100cqw - 46px) / 1.3237, (100svh - 230px) / .663); }
+    .pp--duo .ip12 { height: calc(var(--bw) * .663); }
+    .pp--duo .pp__devices { --bw: min(1100px, (100cqw - 46px) / 1.3237, (100svh - 230px) / .663); }
+
+    @container (max-width: 700px) {
+      .pp--side .loop__stage { grid-template-columns: 1fr; justify-items: center; row-gap: 18px; padding: 16px 12px 62px; }
+      .pp--side .ip12, .pp--duo .ip12 { height: min(80svh, (100cqw - 40px) * 1315 / 642); }
+      .pp--side .sf { --bw: calc(100cqw - 24px); }
+      .pp--side .pp__rail { width: 100%; }
+      .pp--side .pp__eyebrow, .pp--side .pp__hint { text-align: center; max-width: none; }
+      .pp--side .pp__steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px 4px; }
+      .pp--side .pp__steps button { width: auto; padding: 6px 10px; font-size: 13.5px; }
+      .pp--duo .sf { display: none; }
+      .pp__tabs button { padding: 7px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pp.is-hint .pp__scr.is-cur .pp__hot { animation: none; }
+      .pp__steps button, .pp__tabs button, .pp__cursor { transition: none; }
+    }
+
+
+    .wf .loop__stage { display: grid; place-items: center; padding: 22px 24px 58px; }
+    .wf .sf { --bw: min(1160px, 100cqw - 48px, (100svh - 140px) / .663); }
+    .wf__vp { position: relative; overflow: hidden; overflow: clip; background: #111316; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; --pos: 50%; }
+    .wf__layer { position: absolute; inset: 0; overflow: hidden; }
+    .wf__layer--wire { clip-path: inset(0 calc(100% - var(--pos)) 0 0); background: #fff; }
+    .wf__in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+    .wf__in img { position: absolute; left: 0; width: 100%; height: auto; pointer-events: none; -webkit-user-drag: none; }
+    .wf__poster { top: 0; }
+    .wf__page { top: 0; visibility: hidden; }
+    .wf__layer--final .wf__page { top: -6.4444%; }
+    .wf__nav { position: absolute; left: 0; right: 0; top: 0; height: 6.2222%; overflow: hidden; visibility: hidden; }
+    .wf__nav img { top: 0; }
+    .wf__layer.is-ready .wf__page, .wf__layer.is-ready .wf__nav { visibility: visible; }
+    .wf__layer.is-ready .wf__poster { visibility: hidden; }
+    .wf__tag { position: absolute; bottom: 14px; z-index: 3; padding: 4px 10px; border-radius: 999px; font: 600 12px/1.4 var(--f-ui); pointer-events: none; }
+    .wf__tag--wire { left: 14px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgb(17 18 20 / .15); }
+    .wf__tag--final { right: 14px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgb(17 18 20 / .15); }
+    .wf__handle { position: absolute; top: 0; bottom: 0; left: var(--pos); z-index: 4; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(17 18 20 / .25); pointer-events: none; }
+    .wf__knob { position: absolute; top: 50%; left: var(--pos); z-index: 5; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 2px 10px rgb(17 18 20 / .35); cursor: ew-resize; touch-action: none; }
+    .wf__knob svg { width: 20px; height: 20px; }
+    .wf__knob:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @container (max-width: 700px) {
+      .wf .loop__stage { padding: 16px 12px 62px; }
+      .wf .sf { --bw: calc(100cqw - 24px); }
+      .wf .sf__vp { aspect-ratio: 960 / 1100; }
+      .wf__in { left: -25%; width: 150%; height: auto; aspect-ratio: 1440 / 900; }
+      .wf__tag { bottom: 10px; }
+    }
+
+    /* page: the browser's scroll anchoring must not follow the prototypes' moving screens (it made the page jump on Pearson.com) */
+    .case-stack .loop { overflow-anchor: none; }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* page: the shipped still is capped at 1280 px, the card width it was exported for (never upscaled). The prototypes run the
+       full text column (1376 px at 1440) so the browsers reach 1000 px and more, as the prototype rules ask. */
+    .case-stack .chapter > .shot:not(.loop) { max-width: 1280px; margin-inline: auto; }
+    .case-hero > .loop { margin-top: 0; }
+    .case-hero > .loop + .facts-box { max-width: 1280px; margin-inline: auto; }
+    /* page: one line under the facts box linking the two related Pearson pages */
+    .case-links { margin: 24px auto 0; text-align: center; font-size: 15px; color: var(--ink-3); }
+    .case-links a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    /* page: on phones the shipped still's caption sits under the image, so it covers none of the screen */
+    @media (max-width: 599px) {
+      .case-stack .shot--captioned figcaption { position: static; display: inline-block; margin: 12px 14px 14px; }
+    }
+    /* notes cut (2026-12-04, "the work, not notes"): no step rail, so the device has the stage to itself */
+    .pp--side .loop__stage { grid-template-columns: auto; }
+    .pp--side .sf { --bw: min(1160px, 100cqw - 48px, (100svh - 140px) / .663); }
+    .pp__dots { justify-content: center; gap: 30px; padding: 4px 0; }
+    .pp__dots .dot { position: relative; }
+    .pp__dots .dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38px; height: var(--tap); translate: -50% -50%; }
+    .pp__dots .dot.is-cue { background: var(--ink-3); }
+    .pp__dots .dot:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .case-metaline { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--ink-3); }
+    /* tap-pad (touch-fix-hotspots, 2026-12-04): an invisible hit area of at least 44x44 px around each small control.
+       The script below sets how far it reaches on each side; it stops halfway to a neighbour so no control takes another's tap. */
+    .pp__hot::before { content: ""; position: absolute; left: calc(-1 * var(--tp-l, 0px)); right: calc(-1 * var(--tp-r, 0px)); top: calc(-1 * var(--tp-t, 0px)); bottom: calc(-1 * var(--tp-b, 0px)); }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <div class="case-hero__intro">
+        <h1 class="case-title">Pearson+</h1>
+        <p class="case-lede">A learning app, from welcome to first lesson.</p>
+        <p class="case-metaline">Pearson · 2020–21 · VP, Product Design · 10+ designers</p>
+      </div>
+      <figure class="shot loop pp pp--side pp--click-through" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/pplus-app-","poster":6,"devices":[{"key":"phone","kind":"phone","vw":750,"vh":1624,"widths":[750],"sizes":"(max-width: 700px) 82vw, 380px","status":88}],"screens":{"welcome":{"dev":"phone","id":"phone-onboarding-1","h":1624,"hots":[{"r":[27,1187,700,96],"label":"Next","to":1,"mode":"pager"}]},"download":{"dev":"phone","img":"../../assets/img/pplus-app-","id":"phone-onboarding-2","h":1624,"hots":[{"r":[27,1187,700,96],"label":"Next","to":2,"mode":"pager"}]},"explore":{"dev":"phone","img":"../../assets/img/pplus-app-","id":"phone-onboarding-3","h":1624,"hots":[{"r":[27,1187,700,96],"label":"Explore the app","to":3,"mode":"push"}]},"signup":{"dev":"phone","id":"phone-signup","h":1624,"hots":[{"r":[27,965,700,96],"label":"Sign up with email","to":4,"mode":"push"}]},"profile":{"dev":"phone","id":"phone-complete-profile","h":1624,"hots":[{"r":[161,1416,565,96],"label":"Next","to":5,"mode":"sheet"},{"r":[25,1416,112,96],"label":"Back","to":3,"mode":"pop"}]},"curate":{"dev":"phone","id":"phone-curate-interests","h":2568,"sticky":166,"hots":[{"r":[626,84,110,64],"fixed":true,"label":"Done","to":6,"mode":"dismiss"},{"r":[16,84,140,64],"fixed":true,"label":"Cancel","to":4,"mode":"dismiss"}]},"home":{"dev":"phone","id":"phone-home-new","h":3908,"sticky":88,"bar":{"id":"comp-phone-tabbar-home","h":206},"hots":[{"r":[63,227,627,405],"label":"AWS Certified Cloud Practitioner","aria":"Featured course: AWS Certified Cloud Practitioner","to":7,"mode":"push"},{"r":[292,965,148,68],"label":"Curate","to":5,"mode":"sheet"}]},"course":{"dev":"phone","id":"phone-course-overview-b","h":5060,"sticky":88,"hots":[{"r":[18,106,92,76],"label":"Back","to":6,"mode":"pop"},{"r":[60,948,636,88],"label":"1. Meet your instructor","to":8,"mode":"push"}]},"lesson":{"dev":"phone","img":"../../assets/img/pplus-app-","id":"phone-course-video","h":5082,"sticky":88,"hots":[{"r":[20,112,140,48],"label":"Back","to":7,"mode":"pop"},{"r":[318,284,124,124],"label":"Play","to":9,"mode":"fade"}]},"player":{"dev":"phone","id":"phone-course-player","h":1624,"hots":[]}},"steps":[{"label":"Welcome","show":{"phone":"welcome"},"desc":"Learn from the best."},{"label":"Watch anytime","show":{"phone":"download"},"desc":"Download and watch anytime."},{"label":"Explore topics","show":{"phone":"explore"},"desc":"Explore a range of topics."},{"label":"Sign up","show":{"phone":"signup"},"desc":"Sign up, four ways."},{"label":"Your profile","show":{"phone":"profile"},"desc":"Complete your profile."},{"label":"Pick interests","show":{"phone":"curate"},"desc":"Curate your interests, by topic."},{"label":"Home","show":{"phone":"home"},"desc":"The new home, a featured course."},{"label":"Course","show":{"phone":"course"},"desc":"The course and its lessons."},{"label":"Lesson","show":{"phone":"lesson"},"desc":"A lesson page with a play button."},{"label":"Playing","show":{"phone":"player"},"desc":"The lesson playing."}],"demo":[{"hold":1500},{"tap":{"phone":"Next"}},{"hold":1100},{"tap":{"phone":"Next"}},{"hold":1200},{"tap":{"phone":"Explore the app"}},{"hold":1300},{"tap":{"phone":"Sign up with email"}},{"hold":1200},{"tap":{"phone":"Next"}},{"hold":1000},{"scroll":{"phone":640}},{"hold":450},{"tap":{"phone":"Done"}},{"hold":1400},{"tap":{"phone":"AWS Certified Cloud Practitioner"}},{"hold":1300},{"tap":{"phone":"1. Meet your instructor"}},{"hold":1200},{"tap":{"phone":"Play"}},{"hold":1800},{"cue":0,"mode":"fade","d":600}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Pearson+ app prototype on a phone" aria-describedby="click-through-desc">
+          <div class="ip12">
+              <svg class="ip12__frame" viewBox="-10 0 662 1315" aria-hidden="true">
+                <defs><linearGradient id="ip12edge-click-through" x1="0" x2="1"><stop offset="0" stop-color="#6a6c71"/><stop offset=".05" stop-color="#2c2d31"/><stop offset=".95" stop-color="#2c2d31"/><stop offset="1" stop-color="#6a6c71"/></linearGradient></defs>
+                <g fill="#3b3c40"><rect x="-8" y="182" width="12" height="62" rx="3"/><rect x="-8" y="300" width="12" height="112" rx="4"/><rect x="-8" y="440" width="12" height="112" rx="4"/><rect x="638" y="330" width="12" height="172" rx="4"/></g>
+                <rect width="642" height="1315" rx="101" fill="url(#ip12edge-click-through)"/>
+                <rect x="6" y="6" width="630" height="1303" rx="95" fill="#000"/>
+              </svg>
+              <div class="ip12__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip12__notch" aria-hidden="true"><i></i><b></b></span>
+              </div>
+            </div>
+          </div>
+          <p class="sr-only" id="click-through-desc">Pearson+ app prototype on an iPhone, from the welcome screens and sign-up to a lesson playing.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      <p class="case-links">See also the <a href="../pearson-plus-direction/">visual direction</a> and <a href="../pearson-com/">Pearson.com</a></p>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">From wireframe to final</h2>
+        <p class="chapter__text">I drew the wireframes the finals were built from.</p>
+      </div>
+      <figure class="shot loop wf" data-wf>
+        <div class="loop__stage">
+          <div class="sf">
+              <div class="sf__bar" aria-hidden="true">
+                <span class="sf__lights"><i></i><i></i><i></i></span>
+                <span class="sf__nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="sf__addr"><svg viewBox="0 0 16 16"><path d="M5 7V5.2a3 3 0 0 1 6 0V7M4.2 7h7.6v6.2H4.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><b></b></span>
+                <span class="sf__end"></span>
+              </div>
+              <div class="sf__vp wf__vp">
+                <div class="wf__layer wf__layer--final" role="img" aria-label="A Pearson+ course video page on the web, wireframe and final design side by side with a slider. Both share one layout: a video header with a play button and the lesson title, Designing Mobile Games with a Game Design Document, then a course description beside a list of seven lessons. The final puts a photo of a mobile game being played behind the title, sets the page on a dark background and marks the playing lesson in teal.">
+                  <div class="wf__in">
+                    <img class="wf__poster" alt="" width="1440" height="1256" src="../../assets/img/pplus-app-web-course-video-poster-y58-h1256.webp">
+                    <img class="wf__page" alt="" width="1440" height="2825" sizes="(max-width: 700px) 140vw, 1160px" data-src="../../assets/img/pplus-app-web-course-video-1440.webp" data-srcset="../../assets/img/pplus-app-web-course-video-1440.webp 1440w, ../../assets/img/pplus-app-web-course-video-2880.webp 2880w">
+                    <div class="wf__nav"><img alt="" width="1440" height="2825" sizes="(max-width: 700px) 140vw, 1160px" data-src="../../assets/img/pplus-app-web-course-video-1440.webp" data-srcset="../../assets/img/pplus-app-web-course-video-1440.webp 1440w, ../../assets/img/pplus-app-web-course-video-2880.webp 2880w"></div>
+                  </div>
+                </div>
+                <div class="wf__layer wf__layer--wire" aria-hidden="true">
+                  <div class="wf__in">
+                    <img class="wf__poster" alt="" width="1440" height="1256" src="../../assets/img/pplus-app-wire-web-course-video-poster-h1256.webp">
+                    <img class="wf__page" alt="" width="1440" height="3175" sizes="(max-width: 700px) 140vw, 1160px" data-src="../../assets/img/pplus-app-wire-web-course-video-1440.webp" data-srcset="../../assets/img/pplus-app-wire-web-course-video-1440.webp 1440w, ../../assets/img/pplus-app-wire-web-course-video-2880.webp 2880w">
+                  </div>
+                </div>
+                <span class="wf__handle" aria-hidden="true"></span>
+                <span class="wf__knob" role="slider" tabindex="0" aria-label="Wireframe and final design: share of the wireframe shown" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="Wireframe 50%, final 50%">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5 3 10l4.5 4.5M12.5 5.5 17 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">A home that grows with you</h2>
+        <p class="chapter__text">It fills in as a learner progresses.</p>
+      </div>
+      <figure class="shot loop pp pp--duo pp--home-states" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/pplus-app-","poster":2,"devices":[{"key":"web","kind":"web","vw":1440,"vh":900,"widths":[1440,2880],"sizes":"(max-width: 700px) 1px, 1010px"},{"key":"phone","kind":"phone","vw":750,"vh":1624,"widths":[750],"sizes":"(max-width: 700px) 82vw, 330px","status":88}],"screens":{"web-lo":{"dev":"web","id":"web-home-loggedout","h":3203,"sticky":56},"ph-lo":{"dev":"phone","id":"phone-home-loggedout","h":3690,"sticky":88,"bar":{"id":"comp-phone-tabbar-home","h":206}},"web-new":{"dev":"web","id":"web-home-new","h":3196,"sticky":56,"poster":"web-home-new-poster-y668"},"ph-new":{"dev":"phone","id":"phone-home-new","h":3908,"sticky":88,"bar":{"id":"comp-phone-tabbar-home","h":206},"poster":"phone-home-new-poster-y1681"},"web-gr":{"dev":"web","id":"web-home-graduate","h":4293,"sticky":56,"poster":"web-home-graduate-poster-y576"},"ph-gr":{"dev":"phone","id":"phone-home-graduate","h":6320,"sticky":88,"bar":{"id":"comp-phone-tabbar-home","h":206},"poster":"phone-home-graduate-poster-y1466"}},"steps":[{"label":"Visitor","show":{"web":"web-lo","phone":"ph-lo"},"desc":"Logged out: an empty library asks you to sign up."},{"label":"Day one","show":{"web":"web-new","phone":"ph-new"},"y":{"web":668,"phone":1681},"desc":"A new account: an empty library with Browse courses."},{"label":"Returning","show":{"web":"web-gr","phone":"ph-gr"},"y":{"web":576,"phone":1466},"desc":"A returning learner: a full library, then achievements."}],"demo":[{"hold":1400},{"scroll":{"web":680}},{"scroll":{"phone":1466}},{"hold":1300},{"cue":1,"mode":"fade","d":600},{"hold":1800},{"cue":2,"mode":"fade","d":600},{"hold":1500},{"scroll":{"web":3110}},{"scroll":{"phone":4696}},{"hold":1600},{"cue":0,"mode":"fade","d":650}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Pearson+ home on the web and on a phone, in three states" aria-describedby="home-states-desc">
+          <div class="pp__devices">
+            <div class="sf">
+              <div class="sf__bar" aria-hidden="true">
+                <span class="sf__lights"><i></i><i></i><i></i></span>
+                <span class="sf__nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="sf__addr"><svg viewBox="0 0 16 16"><path d="M5 7V5.2a3 3 0 0 1 6 0V7M4.2 7h7.6v6.2H4.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><b></b></span>
+                <span class="sf__end"></span>
+              </div>
+              <div class="sf__vp pp__vp" data-vp="web"><div class="pp__layers"></div><span class="pp__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span></div>
+            </div>
+            <div class="ip12">
+              <svg class="ip12__frame" viewBox="-10 0 662 1315" aria-hidden="true">
+                <defs><linearGradient id="ip12edge-home-states" x1="0" x2="1"><stop offset="0" stop-color="#6a6c71"/><stop offset=".05" stop-color="#2c2d31"/><stop offset=".95" stop-color="#2c2d31"/><stop offset="1" stop-color="#6a6c71"/></linearGradient></defs>
+                <g fill="#3b3c40"><rect x="-8" y="182" width="12" height="62" rx="3"/><rect x="-8" y="300" width="12" height="112" rx="4"/><rect x="-8" y="440" width="12" height="112" rx="4"/><rect x="638" y="330" width="12" height="172" rx="4"/></g>
+                <rect width="642" height="1315" rx="101" fill="url(#ip12edge-home-states)"/>
+                <rect x="6" y="6" width="630" height="1303" rx="95" fill="#000"/>
+              </svg>
+              <div class="ip12__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip12__notch" aria-hidden="true"><i></i><b></b></span>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div class="dots pp__dots" data-steps="dots" role="group" aria-label="Show the home for"></div>
+          <p class="sr-only" id="home-states-desc">The Pearson+ home on web and phone: logged out, a new account, and a returning learner.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c3">
+      <div class="chapter__head">
+        <h2 id="c3" class="chapter__title display">A course, from video to eText</h2>
+        <p class="chapter__text">Play a lesson, then read on.</p>
+      </div>
+      <figure class="shot loop pp pp--side pp--web-course" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/pplus-app-","poster":1,"devices":[{"key":"web","kind":"web","vw":1440,"vh":900,"widths":[1440,2880],"sizes":"(max-width: 700px) 94vw, 1100px"}],"screens":{"course":{"dev":"web","id":"web-course-overview","h":2705,"sticky":56,"hots":[{"r":[958,867,417,61],"label":"1. Meet your instructor","to":1,"mode":"page"}]},"lesson":{"dev":"web","id":"web-course-video","h":2825,"sticky":56,"hots":[{"r":[662,290,120,115],"label":"Play","to":2,"mode":"fade"},{"r":[1002,760,373,52],"label":"The documents","to":3,"mode":"page"},{"r":[54,70,76,30],"label":"Back","to":0,"mode":"page"}]},"playing":{"dev":"web","id":"web-course-player","h":1024,"hots":[{"r":[999,758,376,58],"label":"The documents","to":3,"mode":"page"}]},"reading":{"dev":"web","id":"web-course-etext","h":5361,"sticky":56,"widths":[1440,2880],"hots":[{"r":[54,70,80,32],"label":"Back","to":2,"mode":"page"}]}},"steps":[{"label":"Course","show":{"web":"course"},"desc":"The course and its lesson list."},{"label":"Lesson","show":{"web":"lesson"},"desc":"A lesson page with a play button."},{"label":"Playing","show":{"web":"playing"},"desc":"The lesson playing, wide."},{"label":"Reading","show":{"web":"reading"},"desc":"An eText reading lesson."}],"demo":[{"hold":1200},{"scroll":{"web":420}},{"hold":400},{"tap":{"web":"1. Meet your instructor"}},{"hold":1400},{"tap":{"web":"Play"}},{"hold":1500},{"tap":{"web":"The documents"}},{"hold":900},{"scroll":{"web":2200},"d":1800},{"hold":800},{"cue":0,"mode":"fade","d":650}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Pearson+ course prototype in a browser" aria-describedby="web-course-desc">
+          <div class="sf">
+              <div class="sf__bar" aria-hidden="true">
+                <span class="sf__lights"><i></i><i></i><i></i></span>
+                <span class="sf__nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="sf__addr"><svg viewBox="0 0 16 16"><path d="M5 7V5.2a3 3 0 0 1 6 0V7M4.2 7h7.6v6.2H4.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><b></b></span>
+                <span class="sf__end"></span>
+              </div>
+              <div class="sf__vp pp__vp" data-vp="web"><div class="pp__layers"></div><span class="pp__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span></div>
+            </div>
+          </div>
+          <p class="sr-only" id="web-course-desc">Pearson+ course prototype in a browser: a game design course, a lesson page, the lesson playing wide, and an eText reading lesson.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c4">
+      <div class="chapter__head">
+        <h2 id="c4" class="chapter__title display">Browse by topic</h2>
+      </div>
+      <figure class="shot loop pp pp--duo pp--explore" data-pp>
+        <script type="application/json" data-pp-config>{"img":"../../assets/img/pplus-app-","poster":0,"devices":[{"key":"web","kind":"web","vw":1440,"vh":900,"widths":[1440,2880],"sizes":"(max-width: 700px) 1px, 1010px"},{"key":"phone","kind":"phone","vw":750,"vh":1624,"widths":[750],"sizes":"(max-width: 700px) 82vw, 330px","status":88}],"screens":{"web-ex":{"dev":"web","id":"web-explore-categories","h":2279,"sticky":56,"hots":[{"r":[731,190,312,58],"label":"Game design","to":1,"mode":{"web":"page","phone":"push"}},{"r":[1066,468,309,263],"label":"Gaming","aria":"Popular category: Gaming","to":1,"mode":{"web":"page","phone":"push"}}]},"ph-ex":{"dev":"phone","id":"phone-explore-categories","h":3426,"sticky":88,"bar":{"id":"comp-phone-tabbar-explore","h":212},"hots":[{"r":[30,458,684,64],"label":"Game design","to":1,"mode":{"web":"page","phone":"push"}}]},"web-ga":{"dev":"web","id":"web-explore-category","h":2088,"sticky":56,"hots":[{"r":[232,8,92,40],"fixed":true,"label":"Explore","aria":"Explore, in the site navigation","to":0,"mode":{"web":"page","phone":"pop"}},{"r":[54,68,84,34],"label":"Back","to":0,"mode":{"web":"page","phone":"pop"}}]},"ph-ga":{"dev":"phone","id":"phone-explore-category","h":8600,"sticky":88,"bar":{"id":"comp-phone-tabbar-explore","h":212},"hots":[{"r":[325,1450,110,104],"fixed":true,"label":"Explore tab","aria":"Explore tab","to":0,"mode":{"web":"page","phone":"pop"}},{"r":[22,112,140,48],"label":"Back","to":0,"mode":{"web":"page","phone":"pop"}}]}},"steps":[{"label":"Explore","show":{"web":"web-ex","phone":"ph-ex"},"desc":"Explore, every topic by category."},{"label":"Gaming","show":{"web":"web-ga","phone":"ph-ga"},"desc":"The Gaming category and its courses."}],"demo":[{"hold":1700},{"tap":{"web":"Game design","phone":"Game design"}},{"hold":1200},{"scroll":{"web":520}},{"scroll":{"phone":4500},"d":2300},{"hold":1200},{"tap":{"web":"Explore","phone":"Explore tab"}}]}</script>
+        <div class="loop__stage">
+          <div class="pp__dev" role="group" aria-label="Pearson+ explore on the web and on a phone" aria-describedby="explore-desc">
+          <div class="pp__devices">
+            <div class="sf">
+              <div class="sf__bar" aria-hidden="true">
+                <span class="sf__lights"><i></i><i></i><i></i></span>
+                <span class="sf__nav"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="sf__addr"><svg viewBox="0 0 16 16"><path d="M5 7V5.2a3 3 0 0 1 6 0V7M4.2 7h7.6v6.2H4.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><b></b></span>
+                <span class="sf__end"></span>
+              </div>
+              <div class="sf__vp pp__vp" data-vp="web"><div class="pp__layers"></div><span class="pp__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#fff" stroke="#111214" stroke-width="1.3" stroke-linejoin="round"/></svg></span></div>
+            </div>
+            <div class="ip12">
+              <svg class="ip12__frame" viewBox="-10 0 662 1315" aria-hidden="true">
+                <defs><linearGradient id="ip12edge-explore" x1="0" x2="1"><stop offset="0" stop-color="#6a6c71"/><stop offset=".05" stop-color="#2c2d31"/><stop offset=".95" stop-color="#2c2d31"/><stop offset="1" stop-color="#6a6c71"/></linearGradient></defs>
+                <g fill="#3b3c40"><rect x="-8" y="182" width="12" height="62" rx="3"/><rect x="-8" y="300" width="12" height="112" rx="4"/><rect x="-8" y="440" width="12" height="112" rx="4"/><rect x="638" y="330" width="12" height="172" rx="4"/></g>
+                <rect width="642" height="1315" rx="101" fill="url(#ip12edge-explore)"/>
+                <rect x="6" y="6" width="630" height="1303" rx="95" fill="#000"/>
+              </svg>
+              <div class="ip12__screen">
+                <div class="pp__vp" data-vp="phone"><div class="pp__layers"></div></div>
+                <span class="ip12__notch" aria-hidden="true"><i></i><b></b></span>
+              </div>
+            </div>
+          </div>
+          </div>
+          <p class="sr-only" id="explore-desc">Pearson+ Explore on web and phone: Game design opens the Gaming category, which scrolls through its courses. Explore leads back.</p>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c5">
+      <div class="chapter__head">
+        <h2 id="c5" class="chapter__title display">Both app and web shipped</h2>
+        <p class="chapter__text">To reach students directly, the strategy turned to an eText subscription.</p>
+      </div>
+      <figure class="shot">
+        <picture>
+          <source media="(max-width: 599px)" srcset="../../assets/img/pplus-web-home-mobile-cf6daa-1000.webp" width="1000" height="562">
+          <img src="../../assets/img/pplus-shipped-web-e4a227-1500.webp" srcset="../../assets/img/pplus-shipped-web-e4a227-1000.webp 1000w, ../../assets/img/pplus-shipped-web-e4a227-1500.webp 1500w, ../../assets/img/pplus-shipped-web-e4a227-2500.webp 2500w" sizes="(min-width: 1360px) 1280px, 94vw"
+               alt="The shipped Pearson+ web app: a welcome-back greeting with My list on deep navy, beside the All eTexts catalogue with categories and book covers" width="2500" height="1040" loading="lazy" decoding="async">
+        </picture>
+      </figure>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card lp-next" href="../pearson-com/" style="--field:#502357;--on:#fff" data-on="light">
+        <figure class="lp lp--fade lp--web" style="--field:#502357" data-lp="fade" data-n="4" data-field="dark" aria-hidden="true"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><span class="lp__bar" aria-hidden="true"><i></i><i></i><i></i></span><div class="lp__screen"><img class="is-on" srcset="../../assets/img/card-pearson-com-1-e203c5-800.webp 800w, ../../assets/img/card-pearson-com-1-e203c5-1200.webp 1200w" src="../../assets/img/card-pearson-com-1-e203c5-800.webp" sizes="(min-width: 861px) 34vw, 84vw" alt="" width="800" height="500" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-pearson-com-2-d1d6c9-800.webp 800w, ../../assets/img/card-pearson-com-2-d1d6c9-1200.webp 1200w" data-src="../../assets/img/card-pearson-com-2-d1d6c9-800.webp" sizes="(min-width: 861px) 34vw, 84vw" alt="" width="800" height="500" decoding="async"><img data-srcset="../../assets/img/card-pearson-com-3-4a6e62-800.webp 800w, ../../assets/img/card-pearson-com-3-4a6e62-1200.webp 1200w" data-src="../../assets/img/card-pearson-com-3-4a6e62-800.webp" sizes="(min-width: 861px) 34vw, 84vw" alt="" width="800" height="500" decoding="async"><img data-srcset="../../assets/img/card-pearson-com-4-d7b09f-800.webp 800w, ../../assets/img/card-pearson-com-4-d7b09f-1200.webp 1200w" data-src="../../assets/img/card-pearson-com-4-d7b09f-800.webp" sizes="(min-width: 861px) 34vw, 84vw" alt="" width="800" height="500" decoding="async"></div></div></div></div></figure>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Pearson.com</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <script>
+  /* loop component: the Pearson+ prototype engine ([data-pp]) and the wireframe-to-final slider ([data-wf]), page-scoped
+     (belong in ringer.js later; see _intake/builds/pearson-plus/BUILD.md). Copied from _intake/motion/pearson-plus/app/
+     (v3, prototype rules) with only the image paths changed and the #t= review aid removed.
+     Lightbox: ringer.js makes every "main .shot img" a lightbox image on DOMContentLoaded. The prototype screens are not
+     zoomable images, so the loop figures drop the "shot" class until ringer.js has run, get it back straight after (its
+     card styling), and only then do the engines start. The fix belongs in ringer.js ("main .shot:not(.loop) img"). */
+  (() => {
+    const loops = [...document.querySelectorAll("main figure.loop")];
+    document.addEventListener("DOMContentLoaded", () => {
+  // Pearson+ prototype engine, v3 (2026-11-24, job motion-pearson-plus-v3). Alex's prototype rules: every change has a
+  // visible cause, the transition matches the action, the comp's real controls are hotspots, a click elsewhere shows
+  // them, autoplay is the demo until the visitor takes over. Grown from the B&N v2 engine (_intake/motion/bn-web/_src/),
+  // with what the Pearson+ app comps need:
+  //   - a scripted demo per piece (hold, scroll, tap, cue) instead of one fixed shape per step, so a page can scroll
+  //     before its control is pressed and a step can be reached by a control on another device;
+  //   - phone transitions that match iOS: "pager" (onboarding Next: both pages slide), "push" / "pop" (drill-in and
+  //     Back), "sheet" / "dismiss" (a full-screen modal rises from the bottom edge and slides back down); web "page"
+  //     (a short page-load cross-fade); "fade" (in place: a state tab, or the same lesson page with its video playing);
+  //   - the status bar (phone) stays put while screens move under it, and pinned headers (status bar, web nav, the
+  //     Cancel / Done header) stay pinned while a page scrolls;
+  //   - scroll causes: a finger dot swipes up on the phone; the browser shows its overlay scroll bar;
+  //   - hotspots are real <button>s (keyboard reachable, labelled), in page units, scrolling with the page or fixed
+  //     (pinned headers, the tab bar). A cue on the step list is the cause where the comps have no control
+  //     (the home states, and each loop seam).
+  // Kept: one virtual clock and a list of segments, rendering as a pure function of time (autoplay, Pause,
+  // play-in-view share one code path); the decode gate (each screen shows a first-frame poster
+  // until its full page is decoded, and the clock never enters a segment whose images aren't ready); the live region;
+  // reduced motion (a still; tabs, the rail and hotspots cut, nothing moves; the toggle hidden).
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);               // scrolls, glides, fades
+    const ios = bez(.32, .72, 0, 1);                  // pushes, pops, pager, sheets: iOS-like ease-out
+    const AIM = 460, PRESS = 320, PRESS_TOUCH = 440, PRESS_MANUAL = 280, CUE = 420, HINT = 600;
+    const TRANS = { page: 280, fade: 420, push: 460, pop: 420, pager: 480, sheet: 520, dismiss: 460, cut: 120 };
+    const SLIDE = new Set(["push", "pop", "pager", "sheet", "dismiss"]);
+    const SCROLL = (dy) => Math.round(Math.min(1800, 420 + Math.abs(dy) * .38));
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+    const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+
+    document.querySelectorAll("[data-pp]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-pp-config]").textContent);
+      const IMG = C.img, STEPS = C.steps, N = STEPS.length, SC = C.screens, NAMES = Object.keys(SC);
+      const DEVS = C.devices.map((d) => ({ ...d, vp: fig.querySelector(`[data-vp="${d.key}"]`) }));
+      const DK = Object.fromEntries(DEVS.map((d, k) => [d.key, k]));
+      const scrOf = (i, k) => STEPS[i].show[DEVS[k].key];
+      const enter = (i) => DEVS.map((d) => (STEPS[i].y || {})[d.key] || 0);
+      const maxY = (n) => Math.max(0, SC[n].h - DEVS[DK[SC[n].dev]].vh);
+      const hotsOf = (n) => SC[n].hots || [];
+      const hotByLabel = (n, label) => hotsOf(n).find((h) => h.label === label);
+      const modeOf = (h, key) => (typeof h.mode === "string" ? h.mode : (h.mode || {})[key]) || (DEVS[DK[key]].kind === "web" ? "page" : "fade");
+      let vis = DEVS.map(() => true);
+
+      // ---------- screens: poster, page (scrolls), pinned header, tab bar, hotspot buttons, dim; phone status bar ----------
+      const S = {};
+      NAMES.forEach((n) => {
+        const sp = SC[n], k = DK[sp.dev], d = DEVS[k], pre = sp.img || IMG, widths = sp.widths || d.widths;
+        const srcset = widths.map((w) => `${pre}${sp.id}-${w}.webp ${w}w`).join(", "), src = `${pre}${sp.id}-${widths[0]}.webp`;
+        const page = (cls) => `<img class="${cls}" alt="" width="${d.vw}" height="${sp.h}" sizes="${d.sizes}" data-srcset="${srcset}" data-src="${src}">`;
+        const el = document.createElement("div");
+        el.className = "pp__scr"; el.dataset.screen = n;
+        el.innerHTML = `<div class="pp__body">` +
+          `<img class="pp__poster" alt="" width="${d.vw}" height="${d.vh}" data-src="${pre}${sp.poster || `${sp.id}-poster`}.webp">` +
+          `<div class="pp__scroll" style="height:${pct(sp.h, d.vh)}">${page("pp__page")}<div class="pp__hots"></div></div>` +
+          (sp.sticky ? `<div class="pp__pin" style="height:${pct(sp.sticky, d.vh)}">${page("pp__pinimg")}</div>` : "") +
+          (sp.bar ? `<img class="pp__bar" alt="" width="${d.vw}" height="${sp.bar.h}" style="height:${pct(sp.bar.h, d.vh)}" data-src="${IMG}${sp.bar.id}-750.webp">` : "") +
+          `<div class="pp__fixed"></div><span class="pp__dim"></span></div>` +
+          (d.status ? `<div class="pp__stat" style="height:${pct(d.status, d.vh)}">${page("pp__statimg")}</div>` : "");
+        d.vp.querySelector(".pp__layers").append(el);
+        const o = { el, k, body: el.querySelector(".pp__body"), scroll: el.querySelector(".pp__scroll"), dim: el.querySelector(".pp__dim"),
+          first: [...el.querySelectorAll(".pp__poster, .pp__bar")], full: [...el.querySelectorAll(".pp__page, .pp__pinimg, .pp__statimg")], btns: [] };
+        hotsOf(n).forEach((h) => {
+          const b = document.createElement("button"), [x, y, w, hh] = h.r, H = h.fixed ? d.vh : sp.h;
+          b.type = "button"; b.className = "pp__hot"; b.setAttribute("aria-label", h.aria || h.label); b.tabIndex = -1;
+          Object.assign(b.style, { left: pct(x, d.vw), top: pct(y, H), width: pct(w, d.vw), height: pct(hh, H) });
+          b.addEventListener("click", (e) => { e.stopPropagation(); hotGo(n, h, e); });
+          b.addEventListener("focus", () => { if (b.matches(":focus-visible")) reveal(n, h); });
+          el.querySelector(h.fixed ? ".pp__fixed" : ".pp__hots").append(b);
+          o.btns.push(b);
+        });
+        S[n] = o;
+      });
+      DEVS.forEach((d) => {
+        const fx = (cls) => { const e = document.createElement("span"); e.className = cls; e.setAttribute("aria-hidden", "true"); d.vp.append(e); return e; };
+        d.press = fx("pp__press");
+        if (d.kind === "web") { d.sb = fx("pp__sb"); d.cursor = d.vp.querySelector(".pp__cursor"); }
+        else d.finger = fx("pp__finger");
+      });
+
+      // ---------- step list: tabs (states) or a rail (a journey) ----------
+      const stepsBox = fig.querySelector("[data-steps]") || document.createElement("div"), isDots = stepsBox.dataset.steps === "dots", isTabs = isDots || stepsBox.dataset.steps === "tabs";   // no step list: the hotspots and autoplay drive it
+      const stepBtns = STEPS.map((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        if (isDots) { b.className = "dot"; b.setAttribute("aria-label", s.label); b.setAttribute("aria-current", "false"); }
+        else if (isTabs) { b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`; b.setAttribute("aria-pressed", "false"); }
+        else b.innerHTML = `<span>${String(i + 1).padStart(2, "0")}</span>${s.label}`;
+        b.addEventListener("click", () => jump(i));
+        if (stepsBox.tagName === "OL") { const li = document.createElement("li"); li.append(b); stepsBox.append(li); } else stepsBox.append(b);
+        return b;
+      });
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster (and tab bar) first, then the full page, each decoded before use ----------
+      const readVis = () => DEVS.map((d) => d.vp.getClientRects().length > 0);
+      vis = readVis();
+      const L = {}; NAMES.forEach((n) => { L[n] = { p: null, f: null, pOk: false, fOk: false }; });
+      function posterOf(n) {
+        const s = L[n];
+        if (!s.p) s.p = Promise.all(S[n].first.map((im) => { im.src = im.dataset.src; return dec(im); }))
+          .then(() => { s.pOk = true; S[n].el.classList.add("has-poster"); kick(); });
+        return s.p;
+      }
+      function fullOf(n) {
+        const s = L[n];
+        if (!s.f) s.f = posterOf(n).then(() => Promise.all(S[n].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; S[n].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const ensure = (i) => Promise.all(DEVS.map((_, k) => vis[k] && fullOf(scrOf(i, k))));
+      const pOk = (i) => DEVS.every((_, k) => !vis[k] || L[scrOf(i, k)].pOk || L[scrOf(i, k)].fOk);
+      const fOk = (i) => DEVS.every((_, k) => !vis[k] || L[scrOf(i, k)].fOk);
+      let ORDER = [];
+      function preload(i) {                              // the step on show first, then the rest in demo order
+        STEPS.forEach((_, j) => DEVS.forEach((__, k) => vis[k] && posterOf(scrOf(j, k))));
+        const at = Math.max(0, ORDER.indexOf(i)), rest = ORDER.slice(at).concat(ORDER.slice(0, at));
+        rest.reduce((p, j) => p.then(() => ensure(j)), ensure(i));
+      }
+
+      // ---------- timeline: the demo script, for the devices on show ----------
+      let segs = [], stepStart = [], T = 0;
+      const ctrOf = (n, h, y) => ({ x: h.r[0] + h.r[2] / 2, y: h.r[1] + h.r[3] / 2 - (h.fixed ? 0 : y) });
+      const beatHots = (st, b) => {                      // { k: hotspot } for the visible devices a tap beat touches
+        const o = {};
+        Object.entries(b.tap).forEach(([key, label]) => { const k = DK[key]; if (vis[k]) o[k] = hotByLabel(scrOf(st, k), label); });
+        return o;
+      };
+      function build() {
+        const pass = (start) => {
+          segs = []; stepStart = []; T = 0;
+          let st = C.start || 0, ys = enter(st), cur = start.slice();
+          const add = (o) => { o.t0 = T; T += o.d; o.cur = cur.slice(); segs.push(o); if (stepStart[o.step] == null) stepStart[o.step] = o.t0; };
+          ORDER = [st];
+          C.demo.forEach((b) => {
+            if (b.hold) add({ k: "hold", step: st, ys, d: b.hold });
+            else if (b.scroll) {
+              const ys1 = ys.slice(); let dy = 0;
+              Object.entries(b.scroll).forEach(([key, y]) => { const k = DK[key]; ys1[k] = y; if (vis[k]) dy = Math.max(dy, Math.abs(y - ys[k])); });
+              if (dy) add({ k: "scroll", step: st, ys0: ys, ys1, ys, d: b.d || SCROLL(dy) });
+              ys = ys1;
+            } else if (b.tap) {
+              const taps = beatHots(st, b), ks = Object.keys(taps).map(Number), any = Object.values(taps)[0] || hotByLabel(scrOf(st, DK[Object.keys(b.tap)[0]]), Object.values(b.tap)[0]);
+              const to = any.to, ptr = ks.some((k) => DEVS[k].kind === "web"), tch = ks.some((k) => DEVS[k].kind !== "web");
+              const modes = DEVS.map((d) => modeOf(any, d.key));
+              ks.forEach((k) => { const m = modeOf(taps[k], DEVS[k].key); modes[k] = m; });
+              if (ptr) add({ k: "aim", step: st, ys, taps, d: AIM });
+              if (ks.length) add({ k: "press", step: st, ys, taps, ptr, d: ptr ? PRESS + (tch ? 160 : 0) : PRESS_TOUCH });
+              ks.forEach((k) => { if (DEVS[k].kind === "web") { const c = ctrOf(scrOf(st, k), taps[k], ys[k]); cur[k] = c; } });
+              const d = b.d || Math.max(...DEVS.map((_, k) => (vis[k] ? TRANS[modes[k]] : 0)));
+              add({ k: "trans", step: st, to, ys, ys2: enter(to), modes, d });
+              st = to; ys = enter(to); if (!ORDER.includes(st)) ORDER.push(st);
+            } else if (b.cue != null) {
+              const modes = DEVS.map(() => b.mode || "fade");
+              add({ k: "cue", step: st, ys, to: b.cue, d: CUE });
+              add({ k: "trans", step: st, to: b.cue, ys, ys2: enter(b.cue), modes, d: b.d || TRANS[b.mode || "fade"] });
+              st = b.cue; ys = enter(st); if (!ORDER.includes(st)) ORDER.push(st);
+            }
+          });
+          return cur;
+        };
+        pass(pass(DEVS.map(() => null)));                // twice, so the cursor starts the loop where it ended it
+        fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+      }
+      build();
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const atEnter = (i, ys) => enter(i).every((y, k) => !vis[k] || y === ys[k]);
+      const canRun = (g) => {
+        const here = g.k === "scroll" || !atEnter(g.step, g.ys) ? fOk(g.step) : pOk(g.step);
+        return g.k === "trans" ? here && pOk(g.to) : here;
+      };
+
+      // ---------- drawing ----------
+      const ys = {}; NAMES.forEach((n) => { ys[n] = 0; });
+      const shown = DEVS.map(() => []);
+      function setScroll(n, y) { ys[n] = y; S[n].scroll.style.transform = `translateY(${(-y / SC[n].h * 100).toFixed(4)}%)`; }
+      function reset(o) { o.el.style.zIndex = o.el.style.opacity = o.body.style.transform = o.body.style.clipPath = ""; o.dim.style.opacity = 0; }
+      // device k: a is the screen in front, b the incoming one (null when still), p the linear progress
+      function draw(k, a, ya, b = null, yb = 0, mode = "fade", p = 0) {
+        const on = b == null || b === a ? [a] : [a, b];
+        shown[k].forEach((n) => { if (!on.includes(n)) { S[n].el.classList.remove("is-on"); reset(S[n]); } });
+        on.forEach((n) => { S[n].el.classList.add("is-on"); reset(S[n]); });
+        shown[k] = on;
+        if (b == null) { setScroll(a, ya); return; }
+        if (b === a) { setScroll(a, ya + (yb - ya) * inOut(p)); return; }
+        setScroll(a, ya); setScroll(b, yb);
+        const A = S[a], B = S[b], e = SLIDE.has(mode) ? ios(p) : inOut(p);
+        const tx = (o, v) => { o.body.style.transform = `translateX(${v.toFixed(3)}%)`; };
+        const ty = (o, v) => { o.body.style.transform = `translateY(${v.toFixed(3)}%)`; };
+        // a sheet carries its own copy of the status bar in the comp; the system one stays put, so the moving copy is cut off
+        const noStat = (o) => { if (DEVS[k].status) o.body.style.clipPath = `inset(${pct(DEVS[k].status, DEVS[k].vh)} 0 0 0)`; };
+        if (mode === "push") { B.el.style.zIndex = 2; tx(A, -28 * e); A.dim.style.opacity = .3 * e; tx(B, 100 * (1 - e)); }
+        else if (mode === "pop") { A.el.style.zIndex = 2; tx(B, -28 * (1 - e)); B.dim.style.opacity = .3 * (1 - e); tx(A, 100 * e); }
+        else if (mode === "pager") { B.el.style.zIndex = 2; tx(A, -100 * e); tx(B, 100 * (1 - e)); }
+        else if (mode === "sheet") { B.el.style.zIndex = 2; A.dim.style.opacity = .4 * e; noStat(B); ty(B, 100 * (1 - e)); }
+        else if (mode === "dismiss") { A.el.style.zIndex = 2; B.dim.style.opacity = .4 * (1 - e); noStat(A); ty(A, 100 * e); }
+        else { B.el.style.zIndex = 2; B.el.style.opacity = mode === "cut" ? (p >= .5 ? 1 : 0) : e; }
+      }
+      const drawStep = (i, y) => DEVS.forEach((_, k) => draw(k, scrOf(i, k), y[k]));
+      const drawTrans = (a, ya, b, yb, modes, p) => DEVS.forEach((_, k) => draw(k, scrOf(a, k), ya[k], scrOf(b, k), yb[k], modes[k], p));
+      const now = (i) => DEVS.map((_, k) => ys[scrOf(i, k)]);
+
+      // ---------- causes: cursor, pressed control, finger dot, scroll bar, step-list cue ----------
+      function cursorAt(k, q, pressed) {
+        const d = DEVS[k], el = d.cursor; if (!el) return;
+        if (!q) { el.style.opacity = 0; return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh); el.style.opacity = 1;
+        el.style.transform = pressed ? "scale(.86)" : "";
+      }
+      function pressAt(k, h, y, a) {                     // darkens the control, like :active
+        const d = DEVS[k], el = d.press;
+        if (!h || a <= 0) { el.style.opacity = 0; return; }
+        const [x, yy, w, hh] = h.r;
+        el.style.left = pct(x, d.vw); el.style.top = pct(yy - (h.fixed ? 0 : y), d.vh); el.style.width = pct(w, d.vw); el.style.height = pct(hh, d.vh);
+        el.style.opacity = a;
+      }
+      function finger(k, q, p, swipe) {                  // lands, presses and lifts (or, for a scroll, swipes up)
+        const d = DEVS[k], el = d.finger; if (!el) return;
+        if (!q || p <= 0 || p >= 1) { el.style.opacity = 0; return; }
+        el.style.left = pct(q.x, d.vw); el.style.top = pct(q.y, d.vh);
+        el.style.opacity = p < .18 ? p / .18 : p > .72 ? 1 - (p - .72) / .28 : 1;
+        el.style.transform = swipe ? "scale(.9)" : `scale(${(1.25 - .35 * inOut(clamp(p / .4))).toFixed(3)})`;
+      }
+      function scrollBar(k, n, y, a) {
+        const d = DEVS[k], el = d.sb; if (!el) return;
+        if (!n || a <= 0) { el.style.opacity = 0; return; }
+        const h = SC[n].h, top = SC[n].sticky || 0;
+        el.style.top = `calc(${pct(top, d.vh)} + ${(y / h * (100 - top / d.vh * 100)).toFixed(3)}%)`;
+        el.style.height = `${(d.vh / h * (100 - top / d.vh * 100)).toFixed(3)}%`;
+        el.style.opacity = a;
+      }
+      const pressCurve = (p) => (p < .12 ? p / .12 : p < .6 ? 1 : 1 - (p - .6) / .4);
+      const hideFx = () => DEVS.forEach((_, k) => { pressAt(k, null); finger(k, null, 0); scrollBar(k, null); });
+      const hideCursor = () => DEVS.forEach((_, k) => cursorAt(k, null));
+      let cueIdx = -1;
+      function cue(i) { if (i === cueIdx) return; stepBtns[cueIdx]?.classList.remove("is-cue"); cueIdx = i; stepBtns[i]?.classList.add("is-cue"); }
+
+      let cur = -1, near = false, pending = false;
+      function setStep(i, announce) {
+        if (i !== cur) {
+          cur = i;
+          stepBtns.forEach((b, k) => {
+            if (isDots) b.setAttribute("aria-current", String(k === i));
+            else if (isTabs) b.setAttribute("aria-pressed", String(k === i));
+            else if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+          });
+          NAMES.forEach((n) => { const on = DEVS.some((_, k) => scrOf(i, k) === n); S[n].el.classList.toggle("is-cur", on); S[n].btns.forEach((b) => { b.tabIndex = on ? 0 : -1; }); });
+          if (near) preload(i);
+        }
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+      }
+
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), i = g.step;
+        hideFx();
+        if (g.k === "scroll") {
+          const e = inOut(p), y = g.ys0.map((v, k) => v + (g.ys1[k] - v) * e);
+          drawStep(i, y);
+          DEVS.forEach((d, k) => {
+            if (!vis[k] || g.ys1[k] === g.ys0[k]) return;
+            if (d.kind === "web") scrollBar(k, scrOf(i, k), y[k], p < .15 ? p / .15 : p > .8 ? 1 - (p - .8) / .2 : 1);
+            else { const q = clamp(p / .7), up = g.ys1[k] > g.ys0[k] ? 1 : -1;
+              finger(k, { x: d.vw * .62, y: d.vh * (.5 + up * (.2 - .42 * inOut(q))) }, q, true); }
+          });
+        } else if (g.k === "trans") drawTrans(i, g.ys, g.to, g.ys2, g.modes, p);
+        else drawStep(i, g.ys);
+        DEVS.forEach((d, k) => {
+          if (!vis[k]) return;
+          const h = g.taps && g.taps[k], n = scrOf(i, k);
+          if (d.kind === "web") {                          // the cursor rests where it last clicked, then glides to the next control
+            const to = h ? ctrOf(n, h, g.ys[k]) : null, from = g.cur[k] || { x: d.vw * .86, y: d.vh * .92 };
+            let q = g.cur[k], pressed = false;
+            if (to && g.k === "aim") { const e = inOut(p); q = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; }
+            else if (to && g.k === "press") { q = to; pressed = p > .1 && p < .6; pressAt(k, h, g.ys[k], .22 * pressCurve(p)); }
+            cursorAt(k, q, pressed);
+          } else if (h && g.k === "press") {               // the phone taps just after the click lands (or alone)
+            const q = clamp(g.ptr ? (p - .25) / .75 : p);
+            finger(k, ctrOf(n, h, g.ys[k]), q); pressAt(k, h, g.ys[k], .2 * pressCurve(clamp((q - .25) / .6)));
+          }
+        });
+        cue(g.k === "cue" && p > .15 ? g.to : -1);
+        setStep(g.k === "trans" && p >= .5 ? g.to : i, false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                         // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) { t = stepStart[Math.max(0, cur)] || 0; dirty = false; }   // resume from the start of the step on show
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      function takeover() {                              // the visitor drives: autoplay stops, nothing is left half-drawn
+        if (auto) setAuto(false);
+        dirty = true; hideFx(); hideCursor(); cue(-1);
+        if (!tween && !pending && cur >= 0) drawStep(cur, now(cur));
+      }
+      // go to step `to` the way its control goes there: modes per device; `at` = the pressed hotspot { k, h, q }
+      function go(to, modes, at, kb) {
+        if (tween || pending || to === cur || to == null) return;
+        takeover();
+        const from = cur, ya = now(from), yb = enter(to), d = Math.max(...DEVS.map((_, k) => (vis[k] ? TRANS[modes[k]] : 0)));
+        pending = true;
+        Promise.all([ensure(to), ensure(from)]).then(() => {
+          pending = false;
+          const run = () => play(d, (p) => drawTrans(from, ya, to, yb, modes, p), () => {
+            drawStep(to, yb); setStep(to, true);
+            if (kb) {                                     // keyboard: focus follows the journey to the next screen's first control
+              const k = at ? at.k : 0, nb = S[scrOf(to, k)].btns[0] || stepBtns[to];
+              nb.focus({ preventScroll: true });
+            }
+          });
+          if (at && !reduce.matches) play(PRESS_MANUAL, (p) => { pressAt(at.k, at.h, ya[at.k], .22 * pressCurve(p)); if (DEVS[at.k].finger) finger(at.k, at.q, p); }, () => { hideFx(); run(); });
+          else run();
+        });
+      }
+      const modesFor = (h) => DEVS.map((d) => modeOf(h, d.key));
+      function hotGo(n, h, e) {
+        if (tween || pending || cur < 0) return;
+        const k = DK[SC[n].dev], d = DEVS[k], r = d.vp.getBoundingClientRect();
+        const q = e && e.detail ? { x: (e.clientX - r.left) / r.width * d.vw, y: (e.clientY - r.top) / r.height * d.vh } : ctrOf(n, h, ys[n]);
+        go(h.to, modesFor(h), { k, h, q }, !(e && e.detail));
+      }
+      // the step list: the caused transition when the screen on show has a control for it, else a fade in place
+      function jump(i) {
+        if (tween || pending) return;
+        if (i === cur) { takeover(); live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`; return; }
+        let h = null;
+        DEVS.forEach((_, k) => { if (!h && vis[k]) h = hotsOf(scrOf(cur, k)).find((x) => x.to === i) || null; });
+        go(i, h ? modesFor(h) : DEVS.map(() => "fade"), null);
+      }
+      // keyboard focus on a hotspot: scroll its page so the control is in view
+      function reveal(n, h) {
+        takeover();
+        const k = DK[SC[n].dev], d = DEVS[k]; d.vp.scrollTop = 0; d.vp.scrollLeft = 0;
+        if (h.fixed || cur < 0) return;
+        const y = ys[n];
+        if (h.r[1] - y < (SC[n].sticky || 0) || h.r[1] + h.r[3] - y > d.vh * .9) setScroll(n, Math.max(0, Math.min(maxY(n), h.r[1] - d.vh * .4)));
+      }
+      let hintT = 0;
+      function hint() { fig.classList.remove("is-hint"); void fig.offsetWidth; fig.classList.add("is-hint"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hint"), HINT); }
+      const nextBeat = (i) => { const g = segs.find((s) => s.k === "trans" && s.step === i); return g ? { to: g.to, modes: g.modes } : null; };
+
+      // pointer: a click away from the hotspots takes over and outlines them (on a screen with none, it goes on, as the
+      // demo does); the wheel scrolls a long screen once the visitor has taken over
+      DEVS.forEach((d, k) => {
+        const vp = d.vp;
+        vp.addEventListener("click", () => {
+          if (tween || pending || cur < 0) return;
+          const has = DEVS.some((_, j) => vis[j] && hotsOf(scrOf(cur, j)).length);
+          takeover();
+          if (has) hint();
+          else { const b = nextBeat(cur); hint(); if (b) setTimeout(() => go(b.to, b.modes, null), reduce.matches ? 0 : HINT * .5); }
+        });
+        vp.addEventListener("wheel", (e) => {
+          if (auto || tween || cur < 0) return;
+          const n = scrOf(cur, k); if (!L[n].fOk) return;
+          const max = maxY(n); if (max <= 0) return;
+          const y = Math.max(0, Math.min(max, ys[n] + e.deltaY * d.vh / vp.getBoundingClientRect().height));
+          if (y === ys[n]) return;
+          e.preventDefault(); setScroll(n, y);
+        }, { passive: false });
+      });
+
+      let rz = 0;
+      addEventListener("resize", () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => {
+          const v = readVis(); if (v.every((x, k) => x === vis[k])) return;
+          vis = v; build(); if (near) preload(Math.max(0, cur));
+          if (auto) t = stepStart[Math.max(0, cur)] || 0; else dirty = true;
+          hideCursor();
+        }, 200);
+      });
+
+      // review and test handle
+      fig.pp = {
+        jump, hint, get step() { return cur; }, get busy() { return !!tween || pending; }, get auto() { return auto; },
+        get seconds() { return T / 1000; }, segs: () => segs, screen: (i, key) => scrOf(i, DK[key]),
+        hots: (i, key) => hotsOf(scrOf(i, DK[key])).map((h) => ({ label: h.label, to: h.to, fixed: !!h.fixed })),
+      };
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(Math.max(0, cur)); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25, .5], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; }
+
+      if (reduce.matches) { setStep(C.poster, false); drawStep(C.poster, enter(C.poster)); syncReduce(); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+    });
+  })();
+
+  (() => {
+    document.querySelectorAll("[data-wf]").forEach((fig) => {
+      const vp = fig.querySelector(".wf__vp"), knob = fig.querySelector(".wf__knob"), live = fig.querySelector("[data-live]");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+      const inOut = (x) => (x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+      let pos = 50, touched = false, raf = 0, started = false, ready = false, inView = false;
+      function set(v) {
+        pos = Math.max(0, Math.min(100, v));
+        vp.style.setProperty("--pos", pos.toFixed(2) + "%");
+        const w = Math.round(pos);
+        knob.setAttribute("aria-valuenow", String(w));
+        knob.setAttribute("aria-valuetext", `Wireframe ${w}%, final ${100 - w}%`);
+      }
+      const NUDGE = 1300, at = (ms) => 50 - 6 * Math.sin(2 * Math.PI * inOut(Math.min(1, ms / NUDGE)));
+      function nudge() {                                  // once, when the card first comes into view
+        if (started || touched || reduce.matches || !ready || !inView) return;
+        started = true;
+        setTimeout(() => {
+          if (touched) return;
+          let t0 = 0;
+          const step = (ts) => { if (touched) return; t0 = t0 || ts; const e = ts - t0; set(at(e)); if (e < NUDGE) raf = requestAnimationFrame(step); else set(50); };
+          raf = requestAnimationFrame(step);
+        }, 450);
+      }
+      const take = () => { touched = true; cancelAnimationFrame(raf); };
+      // loading: posters first (they have a real src), then the full pages, each decoded before it is shown
+      const dec = (im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
+      const layers = [...fig.querySelectorAll(".wf__layer")];
+      let loading = false;
+      function load() {
+        if (loading) return; loading = true;
+        Promise.all(layers.map((l) => dec(l.querySelector(".wf__poster")))).then(() => { ready = true; nudge();
+          layers.forEach((l) => { const ims = [...l.querySelectorAll("img[data-src]")];
+            ims.forEach((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; });
+            Promise.all(ims.map(dec)).then(() => l.classList.add("is-ready")); }); });
+      }
+      // drag anywhere on the page; the handle is a keyboard slider
+      let drag = null;
+      const fromX = (e) => { const r = vp.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+      vp.addEventListener("pointerdown", (e) => { if (e.button > 0) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: e.pointerType === "mouse" || e.target === knob };
+        if (drag.on) { take(); try { vp.setPointerCapture(e.pointerId); } catch {} set(fromX(e)); } });
+      vp.addEventListener("pointermove", (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.on && Math.abs(e.clientX - drag.x) > 8 && Math.abs(e.clientX - drag.x) > Math.abs(e.clientY - drag.y)) { drag.on = true; take(); try { vp.setPointerCapture(e.pointerId); } catch {} }
+        if (drag.on) set(fromX(e));
+      });
+      const end = () => { drag = null; };
+      vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
+      vp.addEventListener("dragstart", (e) => e.preventDefault());
+      knob.addEventListener("keydown", (e) => {
+        const big = e.shiftKey ? 20 : 5, m = { ArrowLeft: -big, ArrowDown: -big, ArrowRight: big, ArrowUp: big, PageDown: -20, PageUp: 20 };
+        let v = null;
+        if (e.key in m) v = pos + m[e.key]; else if (e.key === "Home") v = 0; else if (e.key === "End") v = 100;
+        if (v == null) return;
+        e.preventDefault(); take(); set(v);
+      });
+      fig.wf = { get pos() { return pos; }, get ready() { return ready; } };
+      set(50);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); inView = e.intersectionRatio >= .5; nudge(); },
+          { threshold: [0, .5], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = true; load(); }
+      if (live) live.textContent = "";
+    });
+  })();
+    });
+  })();
+  </script>
+  <script>
+  /* live regions: clear each announcement about 5 s after it is set, so read-out text does not pile up in the page */
+  (() => {
+    document.querySelectorAll("[data-live]").forEach((el) => {
+      let t;
+      new MutationObserver(() => { clearTimeout(t); if (el.textContent) t = setTimeout(() => { el.textContent = ""; }, 5000); }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
+  })();
+  </script>
+  <script>
+  /* tap-pad component (touch-fix-hotspots, 2026-12-04; touch-fix-account, 2026-12-04): gives each small control a 44x44 px
+     hit area (its ::before) without changing its look. Controls are grouped by their parent; along the side facing a
+     neighbour the reach stops halfway to it, and what is lost there goes to the opposite side. A control still short of 44
+     then takes the space its neighbour leaves free, and the neighbour may move its own reach to its far side to free more.
+     The reach also stays inside the part of the device screen that shows. It is re-measured every frame while the engine
+     pushes or scrolls the page inside the device, and stops when nothing moves. */
+  (() => {
+    const SEL = ".pp__hot", MIN = 44, CLIP = ".pp__body";
+    const OPP = { l: "r", r: "l", t: "b", b: "t" }, AX = { x: ["l", "r"], y: ["t", "b"] };
+    const split = (need, lo, hi) => { let a = Math.min(lo, need / 2); const b = Math.min(hi, need - a); a = Math.min(lo, need - b); return [Math.max(0, a), Math.max(0, b)]; };
+    const groups = () => { const m = new Map(); document.querySelectorAll(SEL).forEach((el) => { const g = el.parentElement; m.has(g) ? m.get(g).push(el) : m.set(g, [el]); }); return m; };
+    const pad = (g, list) => {
+      const gr = g.getBoundingClientRect(); if (!gr.width || !g.offsetWidth) return;
+      const k = gr.width / g.offsetWidth;                     // screen px per CSS px, in case the device is scaled
+      const R = list.map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left - gr.left, y: r.top - gr.top, w: r.width, h: r.height }; }).filter((a) => a.w && a.h);
+      const want = (s) => (s < MIN ? MIN + .5 - s : 0);
+      const cr = CLIP && (g.closest(CLIP) || g).getBoundingClientRect();
+      R.forEach((a) => {
+        const cl = { l: 1e9, r: 1e9, t: 1e9, b: 1e9 }; let vw = a.w, vh = a.h;
+        if (cr) {                                             // stay inside what the device screen shows (it clips the rest)
+          const x0 = Math.max(0, cr.left - gr.left), y0 = Math.max(0, cr.top - gr.top);
+          const x1 = Math.min(gr.width, cr.right - gr.left), y1 = Math.min(gr.height, cr.bottom - gr.top);
+          Object.assign(cl, { l: Math.max(0, a.x - x0), r: Math.max(0, x1 - a.x - a.w), t: Math.max(0, a.y - y0), b: Math.max(0, y1 - a.y - a.h) });
+          vw = Math.max(0, Math.min(a.x + a.w, x1) - Math.max(a.x, x0)); vh = Math.max(0, Math.min(a.y + a.h, y1) - Math.max(a.y, y0));   // the part that shows
+        }
+        a.cl = cl; a.lim = { ...cl }; a.nb = []; a.off = !vw || !vh;   // scrolled out of the device screen: no hit area
+        a.need = { x: a.off ? 0 : want(vw), y: a.off ? 0 : want(vh) };
+      });
+      R.forEach((a) => R.forEach((b) => {
+        if (b === a) return;
+        const gx = Math.max(b.x - a.x - a.w, a.x - b.x - b.w), gy = Math.max(b.y - a.y - a.h, a.y - b.y - b.h);
+        if (gx < 0 && gy < 0) return;                         // drawn areas overlap: the comp's own order decides
+        let side, gap;
+        if (gx >= gy) {                                       // side by side: matters only if the 44 px rows meet
+          if (Math.abs(a.y + a.h / 2 - b.y - b.h / 2) >= (Math.max(a.h, MIN) + Math.max(b.h, MIN)) / 2) return;
+          side = b.x > a.x ? "r" : "l"; gap = gx;
+        } else {                                              // stacked: matters only if the 44 px columns meet
+          if (Math.abs(a.x + a.w / 2 - b.x - b.w / 2) >= (Math.max(a.w, MIN) + Math.max(b.w, MIN)) / 2) return;
+          side = b.y > a.y ? "b" : "t"; gap = gy;
+        }
+        a.lim[side] = Math.min(a.lim[side], gap / 2); a.nb.push({ b, side, gap });
+      }));
+      R.forEach((a) => { [a.l, a.r] = split(a.need.x, a.lim.l, a.lim.r); [a.t, a.b] = split(a.need.y, a.lim.t, a.lim.b); });
+      R.forEach((a) => {                                      // still short: borrow what a neighbour leaves free
+        Object.entries(AX).forEach(([ax, sides]) => {
+          let short = a.need[ax] - a[sides[0]] - a[sides[1]]; if (short < .01) return;
+          sides.forEach((s) => {
+            if (short < .01) return;
+            const f = OPP[s]; let room = a.cl[s];
+            a.nb.filter((n) => n.side === s).forEach(({ b, gap }) => {
+              if (!b.lock) { const d = Math.max(0, Math.min(short, b[f], b.lim[s] - b[s])); b[f] -= d; b[s] += d; }   // it reaches further on its far side
+              b.lock = true; room = Math.min(room, gap - b[f]);
+            });
+            const add = Math.max(0, Math.min(short, room - a[s])); a[s] += add; short -= add;
+          });
+          a.lock = true;
+        });
+      });
+      R.forEach((a) => { const st = a.el.style; ["l", "r", "t", "b"].forEach((s) => { const val = (a[s] / k).toFixed(2) + "px"; if (st.getPropertyValue("--tp-" + s) !== val) st.setProperty("--tp-" + s, val); }); });
+    };
+    const measure = (only) => groups().forEach((list, g) => { if (!only || only.contains(g)) pad(g, list); });
+    let raf = 0; const run = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => measure()); };
+    // while the page inside a device moves: measure right after each engine write, and every frame while a CSS transition runs;
+    // stop when its transitions have ended and nothing has changed for a moment
+    const live = new Map(); let looping = false;              // device screen -> { until, moving, began, at: frame last measured, mt: by a write }
+    const frame = () => document.timeline?.currentTime ?? performance.now();
+    const tick = () => { const now = performance.now(), f = frame();
+      live.forEach((v, c) => { if (v.moving.size && now - v.began > 4000) v.moving.clear(); if (!v.moving.size && now >= v.until) { live.delete(c); return; }
+        if (v.at !== f) { v.at = f; measure(c); } });
+      if (live.size) requestAnimationFrame(tick); else looping = false; };
+    const follow = (c, ms) => { const v = live.get(c) || { until: 0, moving: new Set(), began: 0, at: -1, mt: -1 }; live.set(c, v); v.until = Math.max(v.until, performance.now() + ms);
+      if (!looping) { looping = true; requestAnimationFrame(tick); } return v; };
+    const start = () => { const ro = new ResizeObserver(run); groups().forEach((list, g) => { ro.observe(g); list.forEach((el) => ro.observe(el)); }); run(); document.fonts?.ready.then(run);
+      if (!CLIP) return;
+      const clips = new Set([...groups().keys()].map((g) => g.closest(CLIP)).filter(Boolean));
+      const mo = new MutationObserver((recs) => { const hit = new Set();
+        recs.forEach((m) => { if (!m.target.matches?.(SEL) && m.oldValue !== m.target.getAttribute(m.attributeName) && !m.target.closest?.(".px__press")) { const c = m.target.closest?.(CLIP); if (c && clips.has(c)) hit.add(c); } });   // its own writes, rewrites to the same value and the press dot don't count
+        const f = frame(); hit.forEach((c) => { const v = follow(c, 250); if (v.mt !== f) { v.mt = v.at = f; measure(c); } }); });   // at most once a frame
+      clips.forEach((c) => {
+        mo.observe(c, { subtree: true, attributes: true, attributeFilter: ["style", "class"], attributeOldValue: true });
+        ["transitionrun", "animationstart"].forEach((t) => c.addEventListener(t, (e) => { const v = follow(c, 100); v.moving.add(e.target); v.began = performance.now(); }));
+        ["transitionend", "transitioncancel", "animationend", "animationcancel"].forEach((t) => c.addEventListener(t, (e) => { follow(c, 100).moving.delete(e.target); }));
+      });
+    };
+    document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
+    addEventListener("load", run);
+  })();
+  </script>
+</body>
+</html>

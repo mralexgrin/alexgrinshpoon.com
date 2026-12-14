@@ -1,0 +1,40 @@
+/* ---------- The work, not notes (Alex, 2026-12-04). Case pages only. Move into ringer.css once approved. ----------
+   "The overall page presentation has too many small notes, feels like AI slop. Make the portfolio focused on the work."
+   Each chunk is a headline, one short line and the work. The prototypes stay clickable on the device itself. */
+
+/* Step rails beside the prototypes (eyebrow, numbered steps, "pick a step" hint) */
+.mt__rail, .hs__rail, .pk__rail, .pp__rail, .uc__col,
+.pz__side > .cx__eyebrow, .pz__side > .cx__hint, /* stack: .pz__side > .cx__tabs kept visible (notes-cut-cx keeps bare NOOK HD pickers) */
+/* Tab rows under devices, and their one-line descriptions */
+.tg__tabs, .pp__tabs, .px__tabs, .duo .cx__tabs, .ct__tabs, .ct__line,
+/* Any leftover eyebrow or hint */
+.cx__eyebrow, .pp__eyebrow, .hs__eyebrow, .cx__hint, .pp__hint, .hs__hint,
+/* Captions and credit lines on visuals */
+main figcaption,
+/* Pearson+ visual direction: the spec lists on the concept cards and the eight-step method grid */
+.dir-card dl, .dir-method, .dir-card__no, .dir-card__thesis,
+/* Labels on compare sliders and wire/final tags: the headline says what is compared */
+.cmp__lab, .hc__tag, .wf__tag { display: none !important; }
+
+/* The pause control stays (motion over 5 s needs one) but shows only its icon */
+.loop__label { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* With the rail gone, the device sits centred in the full width */
+.loop__stage:has(> .pp__rail), .loop__stage:has(> .uc__col), .hs__grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+.loop__stage:has(> .mt__rail), .loop__stage:has(> .pk__rail) { justify-content: center !important; }
+.loop__stage:has(> .pz__side):not(:has(.pz__intro)) { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+
+/* One quiet meta line in place of the facts box */
+.case-metaline { margin: 20px auto 0; text-align: center; font: 500 var(--t-meta)/1.5 var(--f-ui); color: var(--ink-3); }
+.loop__stage:has(> .uc__col) { justify-items: stretch; } /* the connections window keeps its full width on phones */
+.hs__grid .hs__win { width: 100%; max-width: 960px; } /* the hub scroll keeps its sharp size (file 1440 px = 1.5x) */
+
+/* Revision 2 (critic): one dominant visual per chunk, no leftover notes */
+.dir-flag, .case-links { display: none !important; }   /* stack: .loop.cmp kept (notes-cut-pearson moved the phone slider into its own chunk) */   /* "Chosen direction" pill, cross-links line, the second visual in "same screen, four ways" */
+.uc .dev-web { margin-inline: auto; }                              /* the connections browser, centred now its rail is gone */
+.notes-one .shots { grid-template-columns: minmax(0, 1fr) !important; max-width: 1000px; margin-inline: auto; }
+.notes-one .shots > :not(:first-child) { display: none !important; } /* galleries: one big screen per chunk */
+@media (max-width: 560px) { .tk__bar { flex-wrap: nowrap !important; overflow-x: auto; justify-content: flex-start !important; } } /* toolkit tabs: one row */
+/* Parker concept screens are only 720 px wide: two side by side keeps them sharp (never stretch a small source) */
+.notes-one .shots:has(img[src*="parker-concept"]) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 960px; }
+.notes-one .shots:has(img[src*="parker-concept"]) > * { display: block !important; }

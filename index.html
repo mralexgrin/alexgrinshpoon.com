@@ -3,108 +3,380 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alex Grinshpoon · Product Design</title>
-  <meta name="description" content="Alex Grinshpoon, VP of Product Design at Paradium AI, formerly The Arena Group. New portfolio on its way.">
+  <title>Alex Grinshpoon · Portfolio</title>
+  <meta name="description" content="Alex Grinshpoon, VP of Product Design at Paradium AI, formerly The Arena Group. Product design for Pearson, Barnes &amp; Noble, NOOK and Newell Brands, played as prototypes.">
   <link rel="canonical" href="https://alexgrinshpoon.com/">
-  <meta property="og:title" content="Alex Grinshpoon · Product Design">
-  <meta property="og:description" content="VP of Product Design at Paradium AI, formerly The Arena Group. New portfolio on its way.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Alex Grinshpoon · Portfolio">
+  <meta property="og:description" content="Alex Grinshpoon, VP of Product Design at Paradium AI, formerly The Arena Group. Product design for Pearson, Barnes &amp; Noble, NOOK and Newell Brands, played as prototypes.">
   <meta property="og:url" content="https://alexgrinshpoon.com/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Alex Grinshpoon · Portfolio">
+  <meta name="twitter:description" content="Alex Grinshpoon, VP of Product Design at Paradium AI, formerly The Arena Group. Product design for Pearson, Barnes &amp; Noble, NOOK and Newell Brands, played as prototypes.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Alex Grinshpoon",
+  "url": "https://alexgrinshpoon.com/",
+  "jobTitle": "VP of Product Design",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "Paradium AI"
+  },
+  "description": "VP of Product Design at Paradium AI, formerly The Arena Group. Two decades across media, education, and commerce.",
+  "sameAs": [
+    "https://www.linkedin.com/in/alexgrinshpoon"
+  ]
+}
+  </script>
   <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/img/alex-portrait-blur.jpg" as="image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="preload" href="assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="ringer.css">
+  <link rel="stylesheet" href="assets/cards.css">
+  <script src="ringer.js"></script>
+  <script src="assets/cards.js" defer></script>
   <style>
-    /* Self-hosted latin subsets (OFL): Mona Sans 110-125% width, 700-900 weight; Manrope 500-700 */
-    @font-face { font-family: "Mona Sans"; src: url(/fonts/mona-sans-latin.woff2) format("woff2"); font-weight: 700 900; font-stretch: 110% 125%; font-display: swap; }
-    @font-face { font-family: "Manrope"; src: url(/fonts/manrope-latin.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
+    /* ---------- Home only (2026-11-25, v4: archive). Belongs in ringer.css (or a shared home.css) once Alex approves. ----------
+       2026-11-30 aesthetic pass: every colour, radius, shadow, size and easing below now comes from ringer.css tokens
+       (--surface, --line-2, --radius*, --shadow*, --tap, --bar-h, --t-*, --s-*, --ease), so home and the case pages are one family.
+       The name hero itself is unchanged. */
+    /* impeccable-disable gradient-text -- the portrait-in-the-letters name is Alex's own live alexgrinshpoon.com hero, ported as the brief asks; it settles to solid ink */
+    @font-face { font-family: "AG Mona"; src: url(assets/fonts/mona-sans-latin.woff2) format("woff2"); font-weight: 700 900; font-stretch: 110% 125%; font-display: swap; }
 
-    :root { color-scheme: light; --ink: #111214; --ink-2: #4a4d52; --page: #ffffff; --accent: #ff5a1f; --gutter: clamp(20px, 3vw, 44px); }
-    *, *::before, *::after { box-sizing: border-box; }
-    html { height: 100%; }
-    body { min-height: 100%; margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: var(--gutter); overflow-x: hidden; background: var(--page); color: var(--ink); font: 500 15px/1.5 "Manrope", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-    ::selection { background: var(--accent); color: #fff; }
-    :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    /* Name hero: ported from the alexgrinshpoon.com placeholder. The name fills the width; a soft-focus portrait
+       drifts inside the letters, seen up close through a screen: RGB subpixels, faint scanlines, a little colour fringing */
+    .hero { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+            padding: clamp(16px, 2.4vw, 32px) var(--gutter) 32px; overflow-x: clip; }
 
-    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px 24px; color: var(--ink-2); }
-    .top p { margin: 0; max-width: 46ch; }
-
-    /* Two buttons: CV solid, LinkedIn outlined */
-    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-    .links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: 700 15px/1 "Mona Sans", system-ui, sans-serif; font-stretch: 110%; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s; }
-    .links a:hover { background: var(--ink); color: #fff; }
-    .links a.btn-solid { background: var(--ink); color: #fff; }
-    .links a.btn-solid:hover { background: #33363b; border-color: #33363b; }
-    .links svg { width: 14px; height: 14px; flex: none; }
-
-    /* The name fills the width; a soft-focus portrait drifts inside the letters,
-       seen up close through a screen: RGB subpixels, faint scanlines, a little colour fringing */
-    h1 { margin: 0; font-family: "Mona Sans", system-ui, sans-serif; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.045em; line-height: .84; font-size: 12.6vw;
+    .hero__name { order: 2; margin: 0; display: flex; flex-direction: column; justify-content: flex-end;
+         font-family: "AG Mona", var(--f-display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.045em; line-height: .84; font-size: 12.6vw;
          color: var(--ink);
          background-image:
            repeating-linear-gradient(90deg, rgb(255 30 60 / .14) 0 2px, rgb(40 230 110 / .11) 2px 4px, rgb(40 110 255 / .14) 4px 6px),
            repeating-linear-gradient(0deg, rgb(0 0 0 / .13) 0 1px, transparent 1px 4px),
            linear-gradient(rgb(17 18 20 / .28), rgb(17 18 20 / .28)),
-           url(/img/alex-portrait-blur.jpg);
+           url(assets/img/alex-portrait-blur-6efb5d.jpg);
          background-size: auto, auto, auto, 115vw auto;
          background-position: 0 0, 0 0, 0 0, 0% 40%;
          -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-         animation: pan 34s ease-in-out infinite alternate; }
-    @keyframes pan { to { background-position: 0 0, 0 0, 0 0, 100% 60%; } }
-    h1 span { display: block; white-space: nowrap; }
-    h1 { overflow: clip; overflow-clip-margin: .04em; }
-    h1 .l1 { font-size: min(2.47em, 58vh); }
-    /* Red and blue ghosts, nudged apart, for the colour fringe */
-    /* Kept in the normal flow (a zero-height line laid over the text) rather than positioned:
-       Safari leaves positioned text out of the photo fill, which turned the name pale purple on iPhones */
-    h1 span::before { content: attr(data-text); display: block; height: 0; margin-left: -.014em; pointer-events: none; mix-blend-mode: multiply;
-      -webkit-text-fill-color: rgb(255 20 70 / .3); text-shadow: .028em 0 rgb(20 120 255 / .3); }
-    /* Terminal block cursor */
-    /* The negative right margin keeps the cursor from wrapping once a line fills the width */
-    .caret { display: inline-block; width: .48em; height: .7em; margin: 0 -.56em 0 .08em; vertical-align: baseline; background: var(--ink); box-shadow: -.02em 0 rgb(255 20 70 / .55), .02em 0 rgb(20 120 255 / .55); animation: blink 1.06s steps(1) infinite; }
-    .caret.busy { animation: none; }
-    @keyframes blink { 50% { opacity: 0; } }
+         animation: hero-pan 34s ease-in-out infinite alternate;
+         overflow: clip; overflow-clip-margin: .04em;
+         transition: -webkit-text-fill-color 1.2s ease; }
+    @keyframes hero-pan { to { background-position: 0 0, 0 0, 0 0, 100% 60%; } }
+    .hero__name span { display: block; white-space: nowrap; }
+    .hero__name .l1 { font-size: min(2.47em, 58vh); }
+    /* Red and blue ghosts, nudged apart, for the colour fringe. Kept in the normal flow (a zero-height line laid over
+       the text) rather than positioned: Safari leaves positioned text out of the photo fill */
+    .hero__name span::before { content: attr(data-text); display: block; height: 0; margin-left: -.014em; pointer-events: none; mix-blend-mode: multiply;
+      -webkit-text-fill-color: rgb(255 20 70 / .3); text-shadow: .028em 0 rgb(20 120 255 / .3); transition: opacity 1.2s ease; }
+    /* Settled: plain black lettering, like a spec sheet. Also the reduced-motion still and the return-visit state */
+    .hero__name.spec { -webkit-text-fill-color: var(--ink); animation: none; background-image: none; }
+    .hero__name.spec span::before { opacity: 0; }
+    .hero__name.still { transition: none; }
+    .hero__name.still span::before { transition: none; }
+    .hero__name b { position: relative; font: inherit; }
+    /* Terminal block cursor; the negative right margin keeps it from wrapping once a line fills the width */
+    .hero .caret { display: inline-block; width: .48em; height: .7em; margin: 0 -.56em 0 .08em; vertical-align: baseline; background: var(--ink); box-shadow: -.02em 0 rgb(255 20 70 / .55), .02em 0 rgb(20 120 255 / .55); animation: hero-blink 1.06s steps(1) infinite; }
+    .hero .caret.busy { animation: none; }
+    @keyframes hero-blink { 50% { opacity: 0; } }
+    /* The paint is drawn on a canvas over the hero, fitted to the real letters; the typed letters stay underneath */
+    .hero__paint { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; transition: opacity .7s ease; }
+    .hero__paint.gone { opacity: 0; }
+    /* Skip floats bottom-right while the name plays (like a video's skip button), so it never shifts the layout */
+    .hero__skip { position: absolute; right: var(--gutter); top: 20px; z-index: 40; min-height: var(--tap); padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgb(255 255 255 / .94); box-shadow: var(--shadow-sm); color: var(--ink-2); font: 600 13px/1 var(--f-ui); cursor: pointer; }
+    .hero__skip:hover { background: var(--surface); color: var(--ink); }
+    .hero__skip[hidden] { display: none; }
 
-    /* The paint stage is drawn on a canvas over the page, fitted to the real letters.
-       The typed letters stay in place underneath, so the layout never moves. */
-    body { position: relative; }
-    .top { position: relative; z-index: 1; }
-    .art { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .7s ease; }
-    .art.gone { opacity: 0; }
-    /* In the type spec, the letters are plain ink, like a spec sheet */
-    h1 { transition: -webkit-text-fill-color 1.2s ease; }
-    h1 span::before { transition: opacity 1.2s ease; }
-    h1.spec { -webkit-text-fill-color: var(--ink); }
-    h1.spec span::before { opacity: 0; }
-    /* Single letters, so the spacing can be adjusted one at a time */
-    h1 b { position: relative; font: inherit; }
 
-    @media (max-width: 760px) { .top { flex-direction: column; } h1 { font-size: 11.6vw; } }
-    @media (prefers-reduced-motion: reduce) { h1 { animation: none; } .links a { transition: none; } }
+    /* ---------- Sticky nav: absent on load (the name appears once), slides down once the name has scrolled off ---------- */
+    /* Same surface, height, logo and links as every other page's .bar (ringer.css); only the timing is home's own */
+    .hnav { position: fixed; top: 0; left: 0; right: 0; z-index: 30; background: rgb(255 255 255 / .9); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+            box-shadow: 0 1px 0 var(--line); transform: translateY(-100%); visibility: hidden; transition: transform .22s var(--ease), visibility 0s linear .22s; }
+    .hnav.is-on { transform: none; visibility: visible; transition: transform .22s var(--ease), visibility 0s; }
+    /* Phones: the dot alone returns to the top, so the four links fit (the same rule as .bar in ringer.css) */
+    @media (max-width: 560px) { .hnav .nav a[href="#work"], .hnav .nav a[href$="cv/"] { display: none; } }
+
+    /* ---------- Work: one archive, every tile the same size, newest first; no controls (A2) ---------- */
+    .wk { padding-top: 32px; }
+    /* Grid: one size for all; covers may be 16:10 or 3:2, the frame stays 16:10 and the cover fills it */
+    .wk__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-block) 20px; list-style: none; margin: 0; padding: 0; }
+    .wk__grid .card { gap: 14px; }
+
+    .panel--wide .ctas { align-self: flex-end; }
+
+    @media (max-width: 760px) {
+      .hero { justify-content: flex-start; gap: 48px; }
+      .hero__name { font-size: 11.6vw; }
+    }
+    @media (max-width: 1100px) { .wk__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .wk__grid { grid-template-columns: 1fr; } }
+
+    /* ---------- A2 (2026-11-30): the name, one line, one action; the first row of work peeks in at the bottom edge ---------- */
+    /* The hero is the screen minus --peek, so the top ~25-30% of the first row of covers shows below it */
+    .hero { --peek: clamp(64px, 9svh, 96px); min-height: max(calc(100svh - var(--peek)), 520px); justify-content: flex-end; gap: clamp(18px, 2.6svh, 28px); padding: 32px var(--gutter) clamp(28px, 4svh, 44px); }
+    .hero__name { order: 1; }
+    .hero__foot { order: 2; position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; }
+    .hero__line { margin: 0; font: 500 var(--t-lede)/1.4 var(--f-ui); color: var(--ink-2); }
+    .hero__foot .pill { min-height: 48px; }
+    .wk { padding-top: 0; }
+    /* Phones: the name is small on a tall screen, so the block sits centred and more of the first tile shows */
+    @media (max-width: 760px) { .hero { gap: 20px; min-height: 78svh; justify-content: center; } }
+    @media (prefers-reduced-motion: reduce) { .hero__name { animation: none; transition: none; } .hnav, .hnav.is-on { transition: none; } }
   </style>
 </head>
 <body>
-  <div class="top">
-    <p>VP of Product Design at Paradium AI, formerly The Arena Group. The new portfolio is on its way. Until then, please enjoy my name, really big.</p>
-    <ul class="links">
-      <li><a class="btn-solid" href="/cv/">View CV</a></li>
-      <li><a href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
-    </ul>
-  </div>
-  <h1 id="name" aria-label="Alex Grinshpoon"><span class="l1" data-text="Alex" aria-hidden="true">Alex</span><span class="l2" data-text="Grinshpoon" aria-hidden="true">Grinshpoon</span></h1>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="hnav" id="hnav">
+    <div class="bar__in">
+      <a class="logo" href="#top" aria-label="Alex Grinshpoon, back to the top">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="about.html">About</a>
+        <a href="cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="name">
+      <h1 id="name" class="hero__name" aria-label="Alex Grinshpoon"><span class="l1" data-text="Alex" aria-hidden="true">Alex</span><span class="l2" data-text="Grinshpoon" aria-hidden="true">Grinshpoon</span></h1>
+      <script>
+        /* name hero component: settle at once (before first paint) when the visitor prefers reduced motion or is coming back from a page on this site */
+        (() => {
+          const h1 = document.getElementById('name');
+          const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+          const base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+          const here = location.href.split('#')[0];
+          const ref = document.referrer.split('#')[0];
+          const back = nav && nav.type === 'back_forward';
+          const fromSite = nav && nav.type !== 'reload' && ref.startsWith(base) && ref !== here;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || back || fromSite || location.hash) h1.classList.add('spec', 'still');
+        })();
+      </script>
+      <div class="hero__foot">
+        <p class="hero__line">VP of Product Design at Paradium AI</p>
+        <a class="pill pill--ink" href="#work">View work<span aria-hidden="true"> ↓</span></a>
+      </div>
+      <button class="hero__skip" type="button" hidden>Skip animation</button>
+    </section>
+
+    <section class="section wk" id="work" aria-labelledby="work-title">
+      <h2 id="work-title" class="sr-only">Work</h2>
+      <ul class="wk__grid">
+        <li data-co="thestreet">
+          <a class="card" href="work/street-creator/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#2fd08a;--r:0.4621" data-lp="devices" data-n="5" data-single><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-street-creator-1-e8ec5b-420.webp 420w, assets/img/card-street-creator-1-e8ec5b-600.webp 600w" src="assets/img/card-street-creator-1-e8ec5b-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-street-creator-2-4ce89b-420.webp 420w, assets/img/card-street-creator-2-4ce89b-600.webp 600w" data-src="assets/img/card-street-creator-2-4ce89b-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-street-creator-3-8ae600-420.webp 420w, assets/img/card-street-creator-3-8ae600-600.webp 600w" data-src="assets/img/card-street-creator-3-8ae600-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-street-creator-4-077d55-420.webp 420w, assets/img/card-street-creator-4-077d55-600.webp 600w" data-src="assets/img/card-street-creator-4-077d55-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-street-creator-5-c27a8b-420.webp 420w, assets/img/card-street-creator-5-c27a8b-600.webp 600w" data-src="assets/img/card-street-creator-5-c27a8b-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Street Creator</h3>
+              <p class="card__meta">Concept · TheStreet · Product design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="thestreet">
+          <a class="card" href="work/street-score/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#dfe9e3;--r:0.4611" data-lp="devices" data-n="4" data-single><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-street-score-1-730e3f-420.webp 420w, assets/img/card-street-score-1-730e3f-600.webp 600w" src="assets/img/card-street-score-1-730e3f-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="911" decoding="async"><img data-srcset="assets/img/card-street-score-2-1894a9-420.webp 420w, assets/img/card-street-score-2-1894a9-600.webp 600w" data-src="assets/img/card-street-score-2-1894a9-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="911" decoding="async"><img data-srcset="assets/img/card-street-score-3-50a960-420.webp 420w, assets/img/card-street-score-3-50a960-600.webp 600w" data-src="assets/img/card-street-score-3-50a960-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="911" decoding="async"><img data-srcset="assets/img/card-street-score-4-937f1f-420.webp 420w, assets/img/card-street-score-4-937f1f-600.webp 600w" data-src="assets/img/card-street-score-4-937f1f-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="911" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Street Score</h3>
+              <p class="card__meta">Concept · TheStreet · Product design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="si">
+          <a class="card" href="work/si-hub/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#1c1c1e;--r:0.4621" data-lp="devices" data-n="4" data-single data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-si-hub-1-de5737-420.webp 420w, assets/img/card-si-hub-1-de5737-600.webp 600w" src="assets/img/card-si-hub-1-de5737-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-si-hub-2-bb730c-420.webp 420w, assets/img/card-si-hub-2-bb730c-600.webp 600w" data-src="assets/img/card-si-hub-2-bb730c-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-si-hub-3-abd8ad-420.webp 420w, assets/img/card-si-hub-3-abd8ad-600.webp 600w" data-src="assets/img/card-si-hub-3-abd8ad-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-si-hub-4-c2743c-420.webp 420w, assets/img/card-si-hub-4-c2743c-600.webp 600w" data-src="assets/img/card-si-hub-4-c2743c-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">SI Event Hubs</h3>
+              <p class="card__meta">Concept · Sports Illustrated · Product design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="arena">
+          <a class="card" href="work/arena-brands/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#0b0b0c;--r:0.463" data-lp="devices" data-n="5" data-single data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-arena-brands-1-713b82-420.webp 420w, assets/img/card-arena-brands-1-713b82-600.webp 600w" src="assets/img/card-arena-brands-1-713b82-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="907" loading="lazy" decoding="async"><img data-srcset="assets/img/card-arena-brands-2-717a5d-420.webp 420w, assets/img/card-arena-brands-2-717a5d-600.webp 600w" data-src="assets/img/card-arena-brands-2-717a5d-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="907" decoding="async"><img data-srcset="assets/img/card-arena-brands-3-568e3c-420.webp 420w, assets/img/card-arena-brands-3-568e3c-600.webp 600w" data-src="assets/img/card-arena-brands-3-568e3c-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="907" decoding="async"><img data-srcset="assets/img/card-arena-brands-4-3c90ef-420.webp 420w, assets/img/card-arena-brands-4-3c90ef-600.webp 600w" data-src="assets/img/card-arena-brands-4-3c90ef-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="907" decoding="async"><img data-srcset="assets/img/card-arena-brands-5-7b3973-420.webp 420w, assets/img/card-arena-brands-5-7b3973-600.webp 600w" data-src="assets/img/card-arena-brands-5-7b3973-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="907" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Arena Group Brands</h3>
+              <p class="card__meta">2024 · The Arena Group · VP, Product Design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="si">
+          <a class="card" href="work/sports-illustrated/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#c8102e;--r:0.4515" data-lp="devices" data-n="5" data-single data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-sports-illustrated-1-a56724-428.webp 428w" src="assets/img/card-sports-illustrated-1-a56724-428.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="428" height="948" loading="lazy" decoding="async"><img data-srcset="assets/img/card-sports-illustrated-2-7430eb-428.webp 428w" data-src="assets/img/card-sports-illustrated-2-7430eb-428.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="428" height="948" decoding="async"><img data-srcset="assets/img/card-sports-illustrated-3-c4df0f-428.webp 428w" data-src="assets/img/card-sports-illustrated-3-c4df0f-428.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="428" height="948" decoding="async"><img data-srcset="assets/img/card-sports-illustrated-4-91e559-428.webp 428w" data-src="assets/img/card-sports-illustrated-4-91e559-428.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="428" height="948" decoding="async"><img data-srcset="assets/img/card-sports-illustrated-5-73fbfe-428.webp 428w" data-src="assets/img/card-sports-illustrated-5-73fbfe-428.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="428" height="948" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Sports Illustrated</h3>
+              <p class="card__meta">The Arena Group · VP, Product Design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="pearson">
+          <a class="card" href="work/pearson-plus/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#1e1846;--r:0.4618" data-lp="devices" data-n="6" data-single data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-pearson-plus-1-f922fb-420.webp 420w, assets/img/card-pearson-plus-1-f922fb-600.webp 600w" src="assets/img/card-pearson-plus-1-f922fb-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" loading="lazy" decoding="async"><img data-srcset="assets/img/card-pearson-plus-2-4b8ae6-420.webp 420w, assets/img/card-pearson-plus-2-4b8ae6-600.webp 600w" data-src="assets/img/card-pearson-plus-2-4b8ae6-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-pearson-plus-3-0f9940-420.webp 420w, assets/img/card-pearson-plus-3-0f9940-600.webp 600w" data-src="assets/img/card-pearson-plus-3-0f9940-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-pearson-plus-4-3a4549-420.webp 420w, assets/img/card-pearson-plus-4-3a4549-600.webp 600w" data-src="assets/img/card-pearson-plus-4-3a4549-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-pearson-plus-5-d6e8bc-420.webp 420w, assets/img/card-pearson-plus-5-d6e8bc-600.webp 600w" data-src="assets/img/card-pearson-plus-5-d6e8bc-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="assets/img/card-pearson-plus-6-7cc1d2-420.webp 420w, assets/img/card-pearson-plus-6-7cc1d2-600.webp 600w" data-src="assets/img/card-pearson-plus-6-7cc1d2-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="909" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Pearson+</h3>
+              <p class="card__meta">2020–21 · Pearson · VP, Product Design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="pearson">
+          <a class="card" href="work/pearson-com/">
+            <figure class="card__media lp lp--fade lp--web" style="--field:#502357" data-lp="fade" data-n="4" data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><span class="lp__bar" aria-hidden="true"><i></i><i></i><i></i></span><div class="lp__screen"><img class="is-on" srcset="assets/img/card-pearson-com-1-e203c5-800.webp 800w, assets/img/card-pearson-com-1-e203c5-1200.webp 1200w" src="assets/img/card-pearson-com-1-e203c5-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" loading="lazy" decoding="async"><img data-srcset="assets/img/card-pearson-com-2-d1d6c9-800.webp 800w, assets/img/card-pearson-com-2-d1d6c9-1200.webp 1200w" data-src="assets/img/card-pearson-com-2-d1d6c9-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-pearson-com-3-4a6e62-800.webp 800w, assets/img/card-pearson-com-3-4a6e62-1200.webp 1200w" data-src="assets/img/card-pearson-com-3-4a6e62-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-pearson-com-4-d7b09f-800.webp 800w, assets/img/card-pearson-com-4-d7b09f-1200.webp 1200w" data-src="assets/img/card-pearson-com-4-d7b09f-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Pearson.com</h3>
+              <p class="card__meta">2020–21 · Pearson · VP, Product Design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="pearson">
+          <a class="card" href="work/pearson-plus-direction/">
+            <figure class="card__media lp lp--fade lp--web" style="--field:#ffbb01" data-lp="fade" data-n="4"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><span class="lp__bar" aria-hidden="true"><i></i><i></i><i></i></span><div class="lp__screen"><img class="is-on" srcset="assets/img/card-pearson-plus-direction-1-7f6946-800.webp 800w, assets/img/card-pearson-plus-direction-1-7f6946-1200.webp 1200w" src="assets/img/card-pearson-plus-direction-1-7f6946-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" loading="lazy" decoding="async"><img data-srcset="assets/img/card-pearson-plus-direction-2-deb96e-800.webp 800w, assets/img/card-pearson-plus-direction-2-deb96e-1200.webp 1200w" data-src="assets/img/card-pearson-plus-direction-2-deb96e-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-pearson-plus-direction-3-b9244a-800.webp 800w, assets/img/card-pearson-plus-direction-3-b9244a-1200.webp 1200w" data-src="assets/img/card-pearson-plus-direction-3-b9244a-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-pearson-plus-direction-4-f12768-800.webp 800w, assets/img/card-pearson-plus-direction-4-f12768-1200.webp 1200w" data-src="assets/img/card-pearson-plus-direction-4-f12768-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Pearson+ visual direction</h3>
+              <p class="card__meta">2021 · Pearson · Creative direction</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="newell">
+          <a class="card" href="work/yankee-candle/">
+            <figure class="card__media lp lp--fade lp--win" style="--field:#ebe2dc" data-lp="fade" data-n="4"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__screen"><img class="is-on" srcset="assets/img/card-yankee-candle-1-cd5f48-800.webp 800w, assets/img/card-yankee-candle-1-cd5f48-1166.webp 1166w" src="assets/img/card-yankee-candle-1-cd5f48-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" loading="lazy" decoding="async"><img data-srcset="assets/img/card-yankee-candle-2-56e10e-800.webp 800w, assets/img/card-yankee-candle-2-56e10e-1166.webp 1166w" data-src="assets/img/card-yankee-candle-2-56e10e-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-yankee-candle-3-d9a1f5-800.webp 800w, assets/img/card-yankee-candle-3-d9a1f5-1168.webp 1168w" data-src="assets/img/card-yankee-candle-3-d9a1f5-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-yankee-candle-4-289717-800.webp 800w, assets/img/card-yankee-candle-4-289717-1176.webp 1176w" data-src="assets/img/card-yankee-candle-4-289717-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Yankee Candle</h3>
+              <p class="card__meta">2017–19 · Newell Brands · Product design lead</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="newell">
+          <a class="card" href="work/parker/">
+            <figure class="card__media lp lp--fade lp--win" style="--field:#d6cbc3" data-lp="fade" data-n="4"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__screen"><img class="is-on" srcset="assets/img/card-parker-1-8e4304-800.webp 800w, assets/img/card-parker-1-8e4304-1168.webp 1168w" src="assets/img/card-parker-1-8e4304-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" loading="lazy" decoding="async"><img data-srcset="assets/img/card-parker-2-9ab65e-800.webp 800w, assets/img/card-parker-2-9ab65e-1168.webp 1168w" data-src="assets/img/card-parker-2-9ab65e-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-parker-3-1b9e8d-800.webp 800w, assets/img/card-parker-3-1b9e8d-1166.webp 1166w" data-src="assets/img/card-parker-3-1b9e8d-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-parker-4-427d0e-800.webp 800w, assets/img/card-parker-4-427d0e-1168.webp 1168w" data-src="assets/img/card-parker-4-427d0e-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Parker</h3>
+              <p class="card__meta">2017–19 · Newell Brands · UX strategy and creative direction</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="newell">
+          <a class="card" href="work/candle-power/">
+            <figure class="card__media lp lp--hero lp--photo" style="--field:#2c2420;--vr:1.5265"  data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><img class="is-on" srcset="assets/img/card-candle-power-1-7f90b7-800.webp 800w, assets/img/card-candle-power-1-7f90b7-1125.webp 1125w" src="assets/img/card-candle-power-1-7f90b7-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="524" loading="lazy" decoding="async"></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Candle Power</h3>
+              <p class="card__meta">2018 · Newell Brands · Creative direction, in-store apps</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="bn">
+          <a class="card" href="work/bn-com/">
+            <figure class="card__media lp lp--fade lp--web" style="--field:#60cbcd" data-lp="fade" data-n="3"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><span class="lp__bar" aria-hidden="true"><i></i><i></i><i></i></span><div class="lp__screen"><img class="is-on" srcset="assets/img/card-bn-com-1-618551-800.webp 800w, assets/img/card-bn-com-1-618551-1200.webp 1200w" src="assets/img/card-bn-com-1-618551-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" loading="lazy" decoding="async"><img data-srcset="assets/img/card-bn-com-2-f76503-800.webp 800w, assets/img/card-bn-com-2-f76503-1200.webp 1200w" data-src="assets/img/card-bn-com-2-f76503-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"><img data-srcset="assets/img/card-bn-com-3-c70c0c-800.webp 800w, assets/img/card-bn-com-3-c70c0c-1200.webp 1200w" data-src="assets/img/card-bn-com-3-c70c0c-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="500" decoding="async"></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Barnes &amp; Noble.com</h3>
+              <p class="card__meta">2016–17 · Barnes &amp; Noble · Group Art Director, eCommerce</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="bn">
+          <a class="card" href="work/nook-reading-app/">
+            <figure class="card__media lp lp--devices lp--device" style="--field:#e3e7ef;--r:0.5199" data-lp="devices" data-n="6"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="fade"><img class="is-on" srcset="assets/img/card-nook-reading-app-1-a8e449-404.webp 404w" src="assets/img/card-nook-reading-app-1-a8e449-404.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="404" height="777" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-reading-app-2-0b020b-404.webp 404w" data-src="assets/img/card-nook-reading-app-2-0b020b-404.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="404" height="777" decoding="async"></div><div class="lp__dev" data-t="fade"><img class="is-on" srcset="assets/img/card-nook-reading-app-3-d686b8-404.webp 404w" src="assets/img/card-nook-reading-app-3-d686b8-404.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="404" height="777" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-reading-app-4-dc2eed-404.webp 404w" data-src="assets/img/card-nook-reading-app-4-dc2eed-404.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="404" height="777" decoding="async"></div><div class="lp__dev" data-t="fade"><img class="is-on" srcset="assets/img/card-nook-reading-app-5-88f6be-404.webp 404w" src="assets/img/card-nook-reading-app-5-88f6be-404.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="404" height="777" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-reading-app-6-a7a34f-404.webp 404w" data-src="assets/img/card-nook-reading-app-6-a7a34f-404.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="404" height="777" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">NOOK Reading App</h3>
+              <p class="card__meta">2014–17 · Barnes &amp; Noble · UX strategy and UI design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="bn">
+          <a class="card" href="work/holiday-gift-guide/">
+            <figure class="card__media lp lp--hero lp--photo" style="--field:#3a2a20;--vr:1.5265"  data-field="dark"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><img class="is-on" srcset="assets/img/card-holiday-gift-guide-1-6e29a7-800.webp 800w, assets/img/card-holiday-gift-guide-1-6e29a7-1125.webp 1125w" src="assets/img/card-holiday-gift-guide-1-6e29a7-800.webp" sizes="(min-width: 1101px) 27vw, (min-width: 561px) 41vw, 80vw" alt="" width="800" height="524" loading="lazy" decoding="async"></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">Holiday Gift Guide</h3>
+              <p class="card__meta">2014–17 · Barnes &amp; Noble · Art direction and UI design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="bn">
+          <a class="card" href="work/nook-readouts/">
+            <figure class="card__media lp lp--devices lp--screen" style="--field:#ede6d1;--r:0.5622" data-lp="devices" data-n="6"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="menu"><img class="is-on" srcset="assets/img/card-nook-readouts-1-03f720-420.webp 420w" src="assets/img/card-nook-readouts-1-03f720-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="747" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-readouts-2-6ef99d-420.webp 420w" data-src="assets/img/card-nook-readouts-2-6ef99d-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="747" decoding="async"></div><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-nook-readouts-3-25b278-420.webp 420w" src="assets/img/card-nook-readouts-3-25b278-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="746" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-readouts-4-78b4a4-420.webp 420w" data-src="assets/img/card-nook-readouts-4-78b4a4-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="747" decoding="async"></div><div class="lp__dev" data-t="push"><img class="is-on" srcset="assets/img/card-nook-readouts-5-78b4a4-420.webp 420w" src="assets/img/card-nook-readouts-5-78b4a4-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="747" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-readouts-6-b6a2da-420.webp 420w" data-src="assets/img/card-nook-readouts-6-b6a2da-420.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="420" height="747" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">NOOK Readouts</h3>
+              <p class="card__meta">2016 · Barnes &amp; Noble · Visual and interaction design</p>
+            </div>
+          </a>
+        </li>
+        <li data-co="bn">
+          <a class="card" href="work/nook-hd/">
+            <figure class="card__media lp lp--devices lp--device" style="--field:#e9e8e4;--r:0.654" data-lp="devices" data-n="6" data-wide data-single><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="fade"><img class="is-on" srcset="assets/img/card-nook-hd-1-25784e-480.webp 480w, assets/img/card-nook-hd-1-25784e-700.webp 700w" src="assets/img/card-nook-hd-1-25784e-480.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="480" height="734" loading="lazy" decoding="async"><img data-srcset="assets/img/card-nook-hd-2-100f57-480.webp 480w, assets/img/card-nook-hd-2-100f57-700.webp 700w" data-src="assets/img/card-nook-hd-2-100f57-480.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="assets/img/card-nook-hd-3-98dacd-480.webp 480w, assets/img/card-nook-hd-3-98dacd-700.webp 700w" data-src="assets/img/card-nook-hd-3-98dacd-480.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="assets/img/card-nook-hd-4-77968d-480.webp 480w, assets/img/card-nook-hd-4-77968d-700.webp 700w" data-src="assets/img/card-nook-hd-4-77968d-480.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="assets/img/card-nook-hd-5-7a612a-480.webp 480w, assets/img/card-nook-hd-5-7a612a-700.webp 700w" data-src="assets/img/card-nook-hd-5-7a612a-480.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="480" height="734" decoding="async"><img data-srcset="assets/img/card-nook-hd-6-2d638e-480.webp 480w, assets/img/card-nook-hd-6-2d638e-700.webp 700w" data-src="assets/img/card-nook-hd-6-2d638e-480.webp" sizes="(min-width: 1101px) 8vw, (min-width: 561px) 12vw, 25vw" alt="" width="480" height="734" decoding="async"></div></div></div></div></div></figure>
+            <div class="card__body">
+              <h3 class="card__title">NOOK HD</h3>
+              <p class="card__meta">2012 · Barnes &amp; Noble · Lead Interactive Designer, Shop and Search</p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" aria-label="Contact">
+      <div class="panel panel--contact panel--wide" id="contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="cv/">View CV</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
   <script>
-    // The name plays out once, then settles:
-    //   1. typed on a screen (blinking cursor, "Alex", Enter, "Grinshpoon")
-    //   2. every stroke of every letter painted over the typed name in one brush stroke, one colour each
-    //   3. spec guides come in over the paint, the paint fades, the spacing is fixed letter by letter,
-    //      then the guides leave and the name stays as black lettering
-    // The paint is traced from the real letters onto a canvas. The name is in the HTML,
-    // so without script or with reduced motion it simply shows in full.
+    /* sticky nav component (home only): hidden while the giant name is on screen, slides down once it has scrolled off */
     (() => {
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const bar = document.getElementById('hnav'), name = document.getElementById('name');
+      if (!bar || !name) return;
+      const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const set = (on) => { bar.classList.toggle('is-on', on); };
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => set(!e.isIntersecting && e.boundingClientRect.bottom <= 0)).observe(name);
+      } else {
+        const check = () => set(name.getBoundingClientRect().bottom <= 0);
+        addEventListener('scroll', check, { passive: true }); check();
+      }
+      // The small name returns to the top
+      bar.querySelector('.logo').addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); document.querySelector('.hero .pill').focus({ preventScroll: true }); });
+    })();
+
+  </script>
+
+  <script>
+    /* name hero component (2026-11-25): ported from the alexgrinshpoon.com placeholder. Belongs in ringer.js (or a shared home.js) once Alex approves.
+       The name plays out once, then settles:
+         1. typed on a screen (blinking cursor, "Alex", Enter, "Grinshpoon")
+         2. every stroke of every letter painted over the typed name in one brush stroke, one colour each
+         3. spec guides come in over the paint, the paint fades, the spacing is fixed letter by letter,
+            then the guides leave and the name stays as black lettering
+       Changes from the placeholder: the canvas covers the hero only (not the whole, now long, page); "Skip animation"
+       ends it at once; it also ends when the hero scrolls away or the window changes width; and it doesn't replay
+       when the visitor comes back from a page on the site (the inline script above settles it before first paint).
+       The name is in the HTML, so without script, or with reduced motion, it simply shows in full. */
+    (() => {
       const h1 = document.getElementById('name');
+      const hero = h1 && h1.closest('.hero');
+      if (!hero || h1.classList.contains('spec')) return;
       const [l1, l2] = h1.querySelectorAll('span');
       const words = [l1.textContent, l2.textContent];
+      const skip = hero.querySelector('.hero__skip');
       const R = Math.random, pick = a => a[Math.floor(R() * a.length)];
       const wait = ms => new Promise(r => setTimeout(r, ms));
       const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -114,37 +386,42 @@
       const set = (el, text, withCaret = true) => { el.textContent = text; el.dataset.text = text; if (withCaret) el.append(caret); };
       // Hold the name's height while lines change, so nothing jumps
       const lock = on => { h1.style.height = on ? h1.getBoundingClientRect().height + 'px' : ''; };
-      // A resize mid-drawing makes the traced letters stale: start over from the typing
-      let generation = 0;
-      addEventListener('resize', () => generation++);
+
+      // Ending early: Skip, the hero scrolled away, or a width change (the traced letters would be stale)
+      let aborted = false, done = false;
       const Stale = new Error('stale');
+      const ok = () => { if (aborted) throw Stale; };
+      let io, lastW = innerWidth;
+      const onResize = () => { if (innerWidth !== lastW) abort(); };
+      function abort() { aborted = true; finish(); }
 
       // ---- 1. Typing ----
-      // Start from a blank line and a cursor
+      // Reserve the full name's height first, so typing never moves the page below
+      h1.style.minHeight = h1.getBoundingClientRect().height + 'px';
       set(l2, '', false); l2.remove(); set(l1, '');
       const type = async (el, word) => {
         caret.classList.add('busy');
-        for (let i = 1; i <= word.length; i++) { set(el, word.slice(0, i)); await wait(85 + R() * 120); }
+        for (let i = 1; i <= word.length; i++) { set(el, word.slice(0, i)); await wait(85 + R() * 120); ok(); }
         caret.classList.remove('busy');
       };
       async function typeIn() {
-        await wait(1300);
+        await wait(1300); ok();
         await type(l1, words[0]);
-        await wait(650);
+        await wait(650); ok();
         // Enter: a new line opens at the bottom and pushes "Alex" up
         set(l1, words[0], false);
         h1.append(l2); set(l2, '');
         const lineH = l2.getBoundingClientRect().height;
         l2.animate([{ height: '0px' }, { height: lineH + 'px' }], { duration: 520, easing: 'cubic-bezier(.2, .7, .2, 1)' });
-        await wait(870);
+        await wait(870); ok();
         await type(l2, words[1]);
       }
 
-      // ---- Canvas over the page, and the letter shapes traced onto it ----
+      // ---- Canvas over the hero, and the letter shapes traced onto it ----
       const art = document.createElement('canvas');
-      art.className = 'art gone';
+      art.className = 'hero__paint gone';
       art.setAttribute('aria-hidden', 'true');
-      document.body.append(art);
+      hero.append(art);
       let W, H, K, ctx, u, region;
       const layer = () => {
         const c = document.createElement('canvas'); c.width = art.width; c.height = art.height;
@@ -152,32 +429,33 @@
         return [c, x];
       };
       function setup() {
-        W = document.documentElement.scrollWidth; H = Math.max(document.documentElement.scrollHeight, innerHeight);
+        const o = hero.getBoundingClientRect();
+        u = parseFloat(getComputedStyle(l2).fontSize) / 180; // 1 on a laptop, smaller on phones
+        W = Math.ceil(o.width); H = Math.ceil(o.height + 140 * u);
         K = Math.min(1.5, devicePixelRatio || 1);
         art.width = Math.round(W * K); art.height = Math.round(H * K);
         art.style.width = W + 'px'; art.style.height = H + 'px';
         ctx = art.getContext('2d'); ctx.setTransform(K, 0, 0, K, 0, 0); ctx.lineCap = ctx.lineJoin = 'round';
-        u = parseFloat(getComputedStyle(l2).fontSize) / 180; // 1 on a laptop, smaller on phones
         const b = h1.getBoundingClientRect();
-        region = { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height };
+        region = { x: b.left - o.left, y: b.top - o.top, w: b.width, h: b.height };
       }
-      // Each letter is drawn at the exact spot the browser placed it, so the shapes line up.
+      // Each letter is drawn at the exact spot the browser placed it (in hero coordinates), so the shapes line up.
       // Also returns each letter's ink box, which the brush paths are fitted to.
       function letterMask() {
-        const [m, c] = layer(), glyphs = [];
+        const [m, c] = layer(), glyphs = [], o = hero.getBoundingClientRect();
         c.fillStyle = '#000';
         for (const span of [l1, l2]) {
           const cs = getComputedStyle(span), fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight);
-          c.font = `900 ${fs}px "Mona Sans", sans-serif`;
+          c.font = `900 ${fs}px "AG Mona", "Mona Sans", sans-serif`;
           if ('fontStretch' in c) c.fontStretch = 'expanded';
           const mt = c.measureText('H'), asc = mt.fontBoundingBoxAscent, desc = mt.fontBoundingBoxDescent;
-          const top = span.getBoundingClientRect().top + scrollY, base = top + (lh - asc - desc) / 2 + asc;
+          const top = span.getBoundingClientRect().top - o.top, base = top + (lh - asc - desc) / 2 + asc;
           const text = span.firstChild, ls = parseFloat(cs.letterSpacing) || 0, boxes = [];
           let dom = 0, drawn = 0;
           for (let i = 0; i < text.length; i++) {
             const range = document.createRange(); range.setStart(text, i); range.setEnd(text, i + 1);
             const r = range.getBoundingClientRect(), ch = text.data[i].toUpperCase();
-            boxes.push([ch, r.left + scrollX]); dom += r.width - ls; drawn += c.measureText(ch).width;
+            boxes.push([ch, r.left - o.left]); dom += r.width - ls; drawn += c.measureText(ch).width;
           }
           // If this browser ignored the wide setting on canvas, stretch each letter to match the page
           const sx = Math.abs(dom / drawn - 1) > .05 ? dom / drawn : 1;
@@ -196,10 +474,8 @@
       // Appear at once; fading is only for leaving
       const show = () => { art.style.transition = 'none'; art.classList.remove('gone'); art.offsetWidth; art.style.transition = ''; };
 
-      // ---- 2. Brush lettering over the typed name ----
+      // ---- 2. Brush lettering: every stroke of every letter is one brush stroke in one colour ----
       const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-
-      // ---- Brush lettering: every stroke of every letter is one brush stroke in one colour ----
       // Stem thickness, measured from the real letters: the run of ink across a straight stem
       function stems(mask) {
         const out = [];
@@ -292,7 +568,6 @@
         c.globalAlpha = 1; c.lineCap = 'round';
       }
       async function paint() {
-        const g = generation;
         setup();
         const mask = letterMask(), stem = stems(mask);
         // Finished strokes live on one layer; the stroke being painted on another, so it can be glazed over the rest
@@ -328,7 +603,7 @@
         show();
         const start = performance.now();
         for (let now = 0; now < end; now = (await frame()) - start) {
-          if (g !== generation) throw Stale;
+          ok();
           for (const b of strokes) {
             if (b.done || now < b.t0) continue;
             const k = Math.min(1, (now - b.t0) / b.dur);
@@ -368,7 +643,7 @@
       // ---- 3. Type spec: guides go down over the paint, the paint fades, a designer fixes the spacing ----
       const SPEC = '#ff7a3d';
       async function spec(painted) {
-        const g = generation, { mask } = painted, gl = mask.glyphs;
+        const { mask } = painted, gl = mask.glyphs;
         const rows = [[l1, words[0]], [l2, words[1]]].map(([el, word], line) => {
           const gs = gl.filter(x => x.line === line);
           return { el, word, gs, fs: parseFloat(getComputedStyle(el).fontSize), letters: [], off: gs.map(() => 0), cap: Math.min(...gs.map(x => x.y0)), base: Math.max(...gs.map(x => x.y1)) };
@@ -403,7 +678,7 @@
         let fixes = null, exitAt = Infinity, end = Infinity, sketched = false;
         const start = performance.now();
         for (let t = 0; t < end; t = (await frame()) - start) {
-          if (g !== generation) throw Stale;
+          ok();
           if (!sketched && t >= fadeFrom) {
             sketched = true; sketch(); place();
             fixes = [];
@@ -465,23 +740,39 @@
       }
 
       // Whatever happens, end on the black lettering, fully set
-      const finish = () => {
-        art.classList.add('gone'); if (ctx) ctx.clearRect(0, 0, W, H);
-        caret.remove(); h1.classList.add('spec'); lock(false);
+      function finish() {
+        if (done) return;
+        done = true;
+        art.classList.add('gone'); if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, art.width, art.height); }
+        caret.remove(); h1.classList.add('spec'); lock(false); h1.style.minHeight = '';
         if (!l2.isConnected) h1.append(l2);
         for (const [el, word] of [[l1, words[0]], [l2, words[1]]]) {
           if (el.textContent !== word || el.querySelector('i')) set(el, word, false);
           el.querySelectorAll('b').forEach(b => { b.style.left = ''; });
         }
-      };
+        skip.hidden = true;
+        if (io) io.disconnect();
+        removeEventListener('resize', onResize);
+        setTimeout(() => art.remove(), 800);
+      }
+
+      skip.hidden = false;
+      skip.addEventListener('click', () => { abort(); h1.closest('.hero').querySelector('.pill').focus({ preventScroll: true }); });
+      addEventListener('resize', onResize);
+      // Scrolled away mid-play: end it, so it never runs where no one can see it
+      if ('IntersectionObserver' in window) {
+        io = new IntersectionObserver(([e]) => { if (e.intersectionRatio < .2) abort(); }, { threshold: [0, .2] });
+        io.observe(hero);
+      }
       (async () => {
         await Promise.race([document.fonts.ready, wait(1500)]);
         try {
+          ok();
           await typeIn();
-          await wait(3000);
+          await wait(3000); ok();
           caret.remove(); lock(true);
           const painted = await paint();
-          await wait(2200);
+          await wait(2200); ok();
           await spec(painted);
         } catch (e) {
           if (e !== Stale) throw e;

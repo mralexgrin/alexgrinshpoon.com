@@ -1,113 +1,143 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alex Grinshpoon · CV</title>
-<meta name="description" content="Alex Grinshpoon, product design leader: twenty years across media, education and commerce, as a timeline.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-  @font-face { font-family: "Mona Sans"; src: url(/fonts/mona-sans-latin.woff2) format("woff2"); font-weight: 700 900; font-stretch: 110% 125%; font-display: swap; }
-  @font-face { font-family: "Manrope"; src: url(/fonts/manrope-latin.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
-  :root { --ink: #111214; --ink-2: #4a4d52; --ink-3: #6b6e73; --line: #e2e2de; --soft: #f4f4f1; --accent: #ff5a1f; --gutter: clamp(20px, 4vw, 56px); }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-  body { margin: 0; background: #fff; color: var(--ink); font: 500 16px/1.6 "Manrope", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  ::selection { background: var(--accent); color: #fff; }
-  a { color: inherit; }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-  .d { font-family: "Mona Sans", system-ui, sans-serif; font-weight: 900; font-stretch: 125%; letter-spacing: -.035em; text-transform: uppercase; line-height: .9; }
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV · Alex Grinshpoon</title>
+  <meta name="description" content="Alex Grinshpoon, product design leader: twenty years across media, education and commerce, as a timeline.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/cv/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="CV · Alex Grinshpoon">
+  <meta property="og:description" content="Alex Grinshpoon, product design leader: twenty years across media, education and commerce, as a timeline.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/cv/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CV · Alex Grinshpoon">
+  <meta name="twitter:description" content="Alex Grinshpoon, product design leader: twenty years across media, education and commerce, as a timeline.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="preload" href="../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../ringer.css">
+  <script src="../ringer.js"></script>
+  <style>
+    /* CV page (2026-11-25): the alexgrinshpoon.com/cv/ timeline, brought into the portfolio under the site header and footer.
+       Styles are scoped to .cv so they never touch the shared ringer.css components. Belongs in ringer.css once approved. */
+    @font-face { font-family: "AG Mona"; src: url(../assets/fonts/mona-sans-latin.woff2) format("woff2"); font-weight: 700 900; font-stretch: 110% 125%; font-display: swap; }
+    .cv { font: 500 16px/1.6 var(--f-ui); }
+    .cv ::selection { background: var(--accent); color: #fff; }
+    .cv .entry a { color: inherit; }
+    .cv .d { font-family: "AG Mona", var(--f-display); font-weight: 900; font-stretch: 125%; letter-spacing: -.035em; text-transform: uppercase; line-height: .9; }
+    .cv-wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
 
-  .bar { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0; font-family: "Mona Sans", sans-serif; font-weight: 700; font-stretch: 110%; font-size: 15px; }
-  .bar a { text-decoration: none; border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
-  .bar a:hover { color: var(--accent); }
+    .cv-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 24px 32px; padding: clamp(24px, 4vw, 56px) 0 36px; }
+    .cv-head > div { flex: 1 1 0; min-width: min(100%, 280px); }
+    .cv-head h1 { margin: 0; font-size: clamp(44px, 8vw, 120px); }
+    .cv-head .role { margin: 16px 0 0; font-size: clamp(17px, 1.5vw, 21px); font-weight: 700; color: var(--ink-2); }
+    .cv-head .pill { min-height: 48px; flex: none; }
+    .cv-head .pill svg { width: 14px; height: 14px; }
 
-  header { padding: clamp(24px, 5vw, 64px) 0 36px; }
-  h1 { margin: 0; font-size: clamp(44px, 8vw, 120px); }
-  .role { margin: 16px 0 0; font-size: clamp(17px, 1.5vw, 21px); font-weight: 700; color: var(--ink-2); }
+    /* Vertical timeline */
+    .timeline { --date-w: clamp(120px, 16vw, 220px); position: relative; margin: 52px 0 0; padding: 0 0 72px; list-style: none; }
+    .timeline::before { content: ""; position: absolute; top: 10px; bottom: 80px; left: calc(var(--date-w) + 15px); width: 2px; background: var(--line); }
+    .entry { position: relative; display: grid; grid-template-columns: var(--date-w) 32px minmax(0, 1fr); padding-bottom: 52px; }
+    .entry__date { padding-top: 2px; font-size: clamp(28px, 3vw, 44px); text-align: right; font-variant-numeric: tabular-nums; }
+    .entry__date small { display: block; margin-top: 8px; font: 700 13px/1.2 var(--f-ui); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+    .entry__dot { position: relative; }
+    .entry__dot::before { content: ""; position: absolute; top: 12px; left: 50%; translate: -50% 0; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+    .entry:first-child .entry__dot::before { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 5px rgb(17 18 20 / .12); }
+    /* One orange dot moves down the line as you scroll and settles on the dot beside each year. Passed stops fill in. */
+    .tracker, .trail { position: absolute; top: 0; left: calc(var(--date-w) + 16px); margin: 0; pointer-events: none; list-style: none; }
+    .trail { top: 10px; width: 2px; height: var(--trail, 0px); translate: -50% 0; background: var(--ink); transition: height .45s cubic-bezier(.3, .7, .2, 1); }
+    .tracker { width: 16px; height: 16px; translate: -50% -50%; transform: translateY(var(--y, 20px)); border-radius: 50%; z-index: 1; background: var(--ink); box-shadow: 0 0 0 5px rgb(17 18 20 / .12); transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
+    .has-tracker .entry:first-child .entry__dot::before { background: #fff; border-color: var(--ink); box-shadow: none; }
+    .entry.is-past .entry__dot::before { background: var(--ink); }
+    .entry__body { padding-left: 14px; }
+    .co { margin: 0; font-size: clamp(26px, 2.6vw, 38px); }
+    .co small { display: block; margin-top: 8px; font: 700 14px/1.3 var(--f-ui); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+    .cv .title { margin: 10px 0 0; font-weight: 700; }
+    .cv .title span { font-weight: 500; color: var(--ink-3); }
+    .entry ul { margin: 14px 0 0; padding-left: 18px; max-width: 70ch; color: var(--ink-2); }
+    .entry li { margin: 0 0 8px; }
+    .entry li::marker { color: var(--ink-3); }
+    .entry li b { color: var(--ink); }
 
-  /* Vertical timeline */
-  .timeline { --date-w: clamp(120px, 16vw, 220px); position: relative; margin: 52px 0 0; padding: 0 0 72px; list-style: none; }
-  .timeline::before { content: ""; position: absolute; top: 10px; bottom: 80px; left: calc(var(--date-w) + 15px); width: 2px; background: var(--line); }
-  .entry { position: relative; display: grid; grid-template-columns: var(--date-w) 32px minmax(0, 1fr); padding-bottom: 52px; }
-  .entry__date { padding-top: 2px; font-size: clamp(28px, 3vw, 44px); text-align: right; font-variant-numeric: tabular-nums; }
-  .entry__date small { display: block; margin-top: 8px; font: 700 13px/1.2 "Manrope", sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
-  .entry__dot { position: relative; }
-  .entry__dot::before { content: ""; position: absolute; top: 12px; left: 50%; translate: -50% 0; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
-  .entry:first-child .entry__dot::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px rgb(255 90 31 / .18); }
-  /* One orange dot moves down the line as you scroll and settles on the dot beside each year.
-     Passed stops fill in. */
-  .tracker, .trail { position: absolute; top: 0; left: calc(var(--date-w) + 16px); margin: 0; pointer-events: none; list-style: none; }
-  .trail { top: 10px; width: 2px; height: var(--trail, 0px); translate: -50% 0; background: var(--accent); transition: height .45s cubic-bezier(.3, .7, .2, 1); }
-  .tracker { width: 16px; height: 16px; translate: -50% -50%; transform: translateY(var(--y, 20px)); border-radius: 50%; z-index: 1; background: var(--accent); box-shadow: 0 0 0 5px rgb(255 90 31 / .18); transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
-  .has-tracker .entry:first-child .entry__dot::before { background: #fff; border-color: var(--ink); box-shadow: none; }
-  .entry.is-past .entry__dot::before { background: var(--ink); }
-  .entry__body { padding-left: 14px; }
-  .co { margin: 0; font-size: clamp(26px, 2.6vw, 38px); }
-  .co small { display: block; margin-top: 8px; font: 700 14px/1.3 "Manrope", sans-serif; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
-  .title { margin: 10px 0 0; font-weight: 700; }
-  .title span { font-weight: 500; color: var(--ink-3); }
-  .entry ul { margin: 14px 0 0; padding-left: 18px; max-width: 70ch; color: var(--ink-2); }
-  .entry li { margin: 0 0 8px; }
-  .entry li::marker { color: var(--ink-3); }
-  .entry li b { color: var(--ink); }
-
-  /* Brand logos under each stop, always grayscale */
-  .entry ul.logos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 18px 0 0; padding: 0; list-style: none; max-width: none; }
-  .entry .logos li { margin: 0; display: flex; }
-  .logos img { display: block; height: calc(var(--h, 24px) * .72); width: auto; max-width: 130px; object-fit: contain; filter: grayscale(1) contrast(1.2); opacity: .72; }
-  .logos img.dim { filter: grayscale(1) brightness(.55) contrast(1.6); }
-  @media (max-width: 760px) {
-    .timeline { --date-w: 0px; }
-    .timeline::before { left: 15px; }
-    .entry { grid-template-columns: 32px minmax(0, 1fr); }
-    .entry__date { grid-column: 2; grid-row: 1; text-align: left; padding: 0 0 10px 14px; font-size: 26px; }
-    .entry__date small { display: inline; margin-left: 8px; }
-    .entry__dot { grid-column: 1; grid-row: 1 / span 2; }
-    .entry__body { grid-column: 2; }
-  }
-  @media print {
-    @page { margin: 10mm 13mm; }
-    .bar { display: none; }
-    header { padding: 0 0 18px; }
-    h1 { font-size: 40px; }
-    .timeline { margin-top: 18px; padding-bottom: 0; }
-    .timeline::before { bottom: 0; }
-    .entry { break-inside: avoid; padding-bottom: 10px; }
-    .entry ul { margin-top: 8px; } .entry li { margin-bottom: 3px; } .title { margin-top: 6px; } .co small { margin-top: 4px; }
-    body { font-size: 12.5px; line-height: 1.45; }
-    .entry ul { max-width: none; }
-    .co { font-size: 22px; }
-    .entry__date { font-size: 24px; }
-    /* Print keeps years beside the entries, like desktop */
-    .timeline { --date-w: 84px; }
-    .timeline::before { left: calc(var(--date-w) + 15px); }
-    .entry { grid-template-columns: var(--date-w) 32px minmax(0, 1fr); }
-    .entry__date { grid-column: 1; grid-row: 1; text-align: right; padding: 2px 0 0; font-size: 20px; }
-    .entry__date small { display: block; margin: 4px 0 0; font-size: 12px; }
-    .entry__dot { grid-column: 2; grid-row: 1; }
-    .entry__body { grid-column: 3; padding-left: 10px; }
-    .entry__dot::before { top: 6px; }
-    .tracker, .trail { display: none; }
-    .has-tracker .entry:first-child .entry__dot::before { background: var(--accent); border-color: var(--accent); }
-    .entry.is-past .entry__dot::before { background: #fff; }
-    .entry ul.logos { margin-top: 6px; gap: 6px 16px; } .logos img { height: calc(var(--h, 24px) * .42); max-width: 64px; }
-  }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-</style>
+    /* Brand logos under each stop, always grayscale */
+    .entry ul.logos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 18px 0 0; padding: 0; list-style: none; max-width: none; }
+    .entry .logos li { margin: 0; display: flex; }
+    .logos img { display: block; height: calc(var(--h, 24px) * .72); width: auto; max-width: 130px; object-fit: contain; filter: grayscale(1) contrast(1.2); opacity: .72; }
+    .logos img.dim { filter: grayscale(1) brightness(.55) contrast(1.6); }
+    @media (max-width: 760px) {
+      .timeline { --date-w: 0px; }
+      .timeline::before { left: 15px; }
+      .entry { grid-template-columns: 32px minmax(0, 1fr); }
+      .entry__date { grid-column: 2; grid-row: 1; text-align: left; padding: 0 0 10px 14px; font-size: 26px; }
+      .entry__date small { display: inline; margin-left: 8px; }
+      .entry__dot { grid-column: 1; grid-row: 1 / span 2; }
+      .entry__body { grid-column: 2; }
+    }
+    @media print {
+      @page { margin: 10mm 13mm; }
+      .skip, .bar, .foot, .cv-head .pill, .cursor-pill { display: none !important; }
+      .cv-head { padding: 0 0 18px; }
+      .cv-head h1 { font-size: 40px; }
+      .timeline { margin-top: 18px; padding-bottom: 0; }
+      .timeline::before { bottom: 0; }
+      .entry { break-inside: avoid; padding-bottom: 10px; }
+      .entry ul { margin-top: 8px; } .entry li { margin-bottom: 3px; } .cv .title { margin-top: 6px; } .co small { margin-top: 4px; }
+      .cv { font-size: 12.5px; line-height: 1.45; }
+      .entry ul { max-width: none; }
+      .co { font-size: 22px; }
+      .entry__date { font-size: 24px; }
+      /* Print keeps years beside the entries, like desktop */
+      .timeline { --date-w: 84px; }
+      .timeline::before { left: calc(var(--date-w) + 15px); }
+      .entry { grid-template-columns: var(--date-w) 32px minmax(0, 1fr); }
+      .entry__date { grid-column: 1; grid-row: 1; text-align: right; padding: 2px 0 0; font-size: 20px; }
+      .entry__date small { display: block; margin: 4px 0 0; font-size: 12px; }
+      .entry__dot { grid-column: 2; grid-row: 1; }
+      .entry__body { grid-column: 3; padding-left: 10px; }
+      .entry__dot::before { top: 6px; }
+      .tracker, .trail { display: none; }
+      .has-tracker .entry:first-child .entry__dot::before { background: var(--ink); border-color: var(--ink); }
+      .entry.is-past .entry__dot::before { background: #fff; }
+      .entry ul.logos { margin-top: 6px; gap: 6px 16px; } .logos img { height: calc(var(--h, 24px) * .42); max-width: 64px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .trail, .tracker { transition: none; } }
+  </style>
 </head>
 <body>
-  <div class="wrap">
-    <nav class="bar" aria-label="Page"><a href="/">← Home</a><a href="Alex-Grinshpoon-CV.pdf" download>Download PDF</a></nav>
-    <header>
-      <h1 class="d">Alex Grinshpoon</h1>
-      <p class="role">Product Design Leader · New York</p>
-    </header>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../#work">Work</a>
+        <a href="../about.html">About</a>
+        <a href="./" aria-current="page">CV</a>
+        <a class="nav__cta" href="../#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="cv" id="main">
+  <div class="cv-wrap">
+    <div class="cv-head">
+      <div>
+        <h1 class="d">Alex Grinshpoon</h1>
+        <p class="role">Product Design Leader · New York</p>
+      </div>
+      <a class="pill pill--ink" href="Alex-Grinshpoon-CV.pdf" download>Download PDF<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></a>
+    </div>
   </div>
 
-  <main class="wrap">
+  <div class="cv-wrap">
     <ol class="timeline" aria-label="Experience and education, newest first">
       <li class="entry" id="paradium">
         <div class="entry__date d">2021<small>to present</small></div><div class="entry__dot" aria-hidden="true"></div>
@@ -119,7 +149,7 @@
             <li><b>A modern platform in 18 months.</b> Managed several agencies to move every site onto a new CMS and front end within 18 months. Built the design system behind 300+ publications, cutting launch time from months to under two weeks and raising sprint capacity 68%, and added comments, games and other features to grow our community.</li>
             <li><b>Creator tools, designed with AI.</b> Now helping the company become a creator-led B2B business, designing Cutter Studio, Tablation and other video creator products. I work with AI agents that draft PRDs, explore directions in parallel, check accessibility and copy, and build working prototypes, while I make the calls.</li>
           </ul>
-          <ul class="logos" aria-label="Brands"><li><img src="/img/logos/sports-illustrated.svg" alt="Sports Illustrated" style="--h:30px" loading="lazy"></li><li><img src="/img/logos/parade.svg" alt="Parade" style="--h:24px" loading="lazy"></li><li><img src="/img/logos/thestreet.svg" alt="TheStreet" style="--h:22px" loading="lazy"></li></ul>
+          <ul class="logos" aria-label="Brands"><li><img src="../assets/img/logos/sports-illustrated.svg" alt="Sports Illustrated" style="--h:30px" loading="lazy"></li><li><img src="../assets/img/logos/parade.svg" alt="Parade" style="--h:24px" loading="lazy"></li><li><img src="../assets/img/logos/thestreet.svg" alt="TheStreet" style="--h:22px" loading="lazy"></li></ul>
         </div>
       </li>
       <li class="entry" id="pearson">
@@ -132,7 +162,7 @@
             <li><b>Pearson.com.</b> Led the team's design of 7 online stores across the US, UK and Canada, from a rebuilt checkout to the design language later products were built on, releasing monthly against KPIs and customer feedback.</li>
             <li><b>Pearson+, from brief to launch.</b> Wrote the brief and drew the flows, then took four directions to the executive team. The team carried the winner through the move to an eText subscription sold straight to students, and both the app and website shipped.</li>
           </ul>
-          <ul class="logos" aria-label="Brands"><li><img src="/img/logos/pearson.svg" alt="Pearson" style="--h:26px" loading="lazy"></li><li><img src="/img/logos/pearson-plus.svg" alt="Pearson+" style="--h:31px" loading="lazy"></li></ul>
+          <ul class="logos" aria-label="Brands"><li><img src="../assets/img/logos/pearson.svg" alt="Pearson" style="--h:26px" loading="lazy"></li><li><img src="../assets/img/logos/pearson-plus.svg" alt="Pearson+" style="--h:31px" loading="lazy"></li></ul>
         </div>
       </li>
       <li class="entry" id="newell">
@@ -145,7 +175,7 @@
             <li><b>New Stack.</b> Introduced one design system and front end for every brand, and moved more than 120 brands onto it.</li>
             <li><b>$350M in online sales.</b> A consumer insights program and A/B testing in Optimizely and Google Analytics shaped the brand sites as direct sales grew to $350M. Brought design in-house and cut agency costs by 35%.</li>
           </ul>
-          <ul class="logos" aria-label="Brands"><li><img src="/img/logos/yankee-candle.svg" alt="Yankee Candle" style="--h:15px" loading="lazy"></li><li><img src="/img/logos/graco.svg" alt="Graco" style="--h:40px" loading="lazy"></li><li><img src="/img/logos/marmot.svg" alt="Marmot" style="--h:24px" loading="lazy"></li><li><img src="/img/logos/parker.svg" alt="Parker" class="dim" style="--h:44px" loading="lazy"></li><li><img src="/img/logos/coleman.svg" alt="Coleman" style="--h:26px" loading="lazy"></li><li><img src="/img/logos/calphalon.svg" alt="Calphalon" style="--h:54px" loading="lazy"></li></ul>
+          <ul class="logos" aria-label="Brands"><li><img src="../assets/img/logos/yankee-candle.svg" alt="Yankee Candle" style="--h:15px" loading="lazy"></li><li><img src="../assets/img/logos/graco.svg" alt="Graco" style="--h:40px" loading="lazy"></li><li><img src="../assets/img/logos/marmot.svg" alt="Marmot" style="--h:24px" loading="lazy"></li><li><img src="../assets/img/logos/parker.svg" alt="Parker" class="dim" style="--h:44px" loading="lazy"></li><li><img src="../assets/img/logos/coleman.svg" alt="Coleman" style="--h:26px" loading="lazy"></li><li><img src="../assets/img/logos/calphalon.svg" alt="Calphalon" style="--h:54px" loading="lazy"></li></ul>
         </div>
       </li>
       <li class="entry" id="bn">
@@ -194,7 +224,7 @@
             <li><b>Won new business</b> with concepts, demos and design proposals.</li>
             <li><b>Clients</b> included Scholastic, MTV, Dish Network, Prudential and Essence.</li>
           </ul>
-          <ul class="logos" aria-label="Brands"><li><img src="/img/logos/scholastic.svg" alt="Scholastic" style="--h:15px" loading="lazy"></li><li><img src="/img/logos/mtv.svg" alt="MTV" style="--h:28px" loading="lazy"></li><li><img src="/img/logos/dish-network.svg" alt="Dish Network" style="--h:24px" loading="lazy"></li><li><img src="/img/logos/prudential.svg" alt="Prudential" style="--h:24px" loading="lazy"></li><li><img src="/img/logos/essence.png" alt="Essence" style="--h:17px" loading="lazy"></li></ul>
+          <ul class="logos" aria-label="Brands"><li><img src="../assets/img/logos/scholastic.svg" alt="Scholastic" style="--h:15px" loading="lazy"></li><li><img src="../assets/img/logos/mtv.svg" alt="MTV" style="--h:28px" loading="lazy"></li><li><img src="../assets/img/logos/dish-network.svg" alt="Dish Network" style="--h:24px" loading="lazy"></li><li><img src="../assets/img/logos/prudential.svg" alt="Prudential" style="--h:24px" loading="lazy"></li><li><img src="../assets/img/logos/essence.png" alt="Essence" style="--h:17px" loading="lazy"></li></ul>
         </div>
       </li>
       <li class="entry" id="ember-sd">
@@ -207,7 +237,7 @@
             <li><b>Mobile video.</b> Produced interactive mobile video for Mobile ESPN.</li>
             <li><b>Clients</b> included Discovery Channel, Animal Planet, Mobile ESPN and Cablevision.</li>
           </ul>
-          <ul class="logos" aria-label="Brands"><li><img src="/img/logos/discovery-channel.svg" alt="Discovery Channel" style="--h:28px" loading="lazy"></li><li><img src="/img/logos/animal-planet.svg" alt="Animal Planet" style="--h:40px" loading="lazy"></li><li><img src="/img/logos/espn.svg" alt="ESPN" style="--h:20px" loading="lazy"></li><li><img src="/img/logos/cablevision.svg" alt="Cablevision" style="--h:18px" loading="lazy"></li></ul>
+          <ul class="logos" aria-label="Brands"><li><img src="../assets/img/logos/discovery-channel.svg" alt="Discovery Channel" style="--h:28px" loading="lazy"></li><li><img src="../assets/img/logos/animal-planet.svg" alt="Animal Planet" style="--h:40px" loading="lazy"></li><li><img src="../assets/img/logos/espn.svg" alt="ESPN" style="--h:20px" loading="lazy"></li><li><img src="../assets/img/logos/cablevision.svg" alt="Cablevision" style="--h:18px" loading="lazy"></li></ul>
         </div>
       </li>
       <li class="entry" id="aestheticom">
@@ -229,7 +259,14 @@
         </div>
       </li>
     </ol>
+  </div>
   </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
   <script>
     // Moves one dot down the timeline with the scroll; it settles on the dot beside each year in turn.
     (() => {
@@ -265,6 +302,5 @@
       update();
     })();
   </script>
-
 </body>
 </html>

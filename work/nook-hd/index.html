@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOOK HD · Alex Grinshpoon</title>
+  <meta name="description" content="One product page for every book, app and magazine on the NOOK HD tablet, and search as you type. Lead Interactive Designer for Shop and Search.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/nook-hd/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="NOOK HD · Alex Grinshpoon">
+  <meta property="og:description" content="One product page for every book, app and magazine on the NOOK HD tablet, and search as you type. Lead Interactive Designer for Shop and Search.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/nook-hd/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NOOK HD · Alex Grinshpoon">
+  <meta name="twitter:description" content="One product page for every book, app and magazine on the NOOK HD tablet, and search as you type. Lead Interactive Designer for Shop and Search.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <link rel="stylesheet" href="../../assets/cards.css">
+  <link rel="stylesheet" href="../../assets/notes.css">
+  <script src="../../ringer.js"></script>
+  <script src="../../assets/cards.js" defer></script>
+  <script src="../../assets/notes.js" defer></script>
+  <style>
+    /* loop component and NOOK HD prototype: page-scoped for now; belongs in ringer.css (see _intake/builds/nook/BUILD.md) */
+    /* ---- loop component (copied from the Pearson+ app pieces; proposed for ringer.css, see ../NOTES.md) ---- */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 5;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop.is-paused *, .loop.is-offscreen * { animation-play-state: paused !important; }
+
+    /* controls: Back / Next with a label, a numbered rail, or state tabs */
+    .cx__nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .cx__btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .2s; }
+    .cx__btn:hover { background: var(--chip-hover); }
+    .cx__btn:active { transform: scale(.92); }
+    .cx__btn svg { width: 16px; height: 16px; }
+    .cx__btn:focus-visible, .cx__steps button:focus-visible, .cx__tabs button:focus-visible, .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cx__label { margin: 0; min-width: 10.5em; text-align: center; font: 600 15px/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; }
+    .cx__label b { font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: .5em; }
+    .cx__eyebrow { margin: 0 0 1.8cqw; font-size: max(12px, 1.05cqw); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .cx__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5cqw; }
+    .cx__steps button {
+      display: flex; align-items: baseline; gap: 1.1cqw; padding: .3cqw 0; border: 0; background: none; cursor: pointer; text-align: left;
+      font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: max(15px, 2.2cqw); letter-spacing: -0.02em; line-height: 1.1;
+      color: rgb(17 18 20 / .34); transition: color .3s;
+    }
+    .cx__steps button:hover { color: rgb(17 18 20 / .6); }
+    .cx__steps button span { font-family: var(--f-ui); font-size: .48em; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .cx__steps button[aria-current="step"] { color: var(--ink); }
+    .cx__steps button[aria-current="step"] span { color: var(--accent); }
+    .cx__hint { margin: 2cqw 0 0; font-size: max(12px, 1.05cqw); color: var(--ink-3); }
+    .cx__tabs { display: flex; justify-content: center; gap: 1cqw; }
+    .cx__tabs button {
+      position: relative; display: grid; gap: .15em; justify-items: start; min-width: 11cqw; padding: .9cqw 1.4cqw 1cqw; border: 0; border-radius: 1cqw;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .38); transition: color .3s, background .3s;
+    }
+    .cx__tabs button::before { content: ""; position: absolute; left: 1.4cqw; right: 1.4cqw; top: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .cx__tabs button:hover { color: rgb(17 18 20 / .62); }
+    .cx__tabs b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: max(15px, 1.75cqw); letter-spacing: -0.02em; line-height: 1.15; }
+    .cx__tabs small { font: 600 max(11px, .95cqw)/1.3 var(--f-ui); color: inherit; opacity: .9; }
+    .cx__tabs button[aria-pressed="true"] { color: var(--ink); }
+    .cx__tabs button[aria-pressed="true"]::before { background: var(--accent); opacity: 1; }
+    .cx__tabs button[aria-pressed="true"] small { color: var(--ink-3); }
+    .loop figcaption { z-index: 5; }
+    /* ---- NOOK HD prototype (v3, 2026-11-24): one tablet, real controls as hotspots, a finger dot as the cause ---- */
+    /* The device frame is part of every image (each frame is a cut-out NOOK HD on one 1238 x 1893 canvas). The
+       tablet box is the device's own box (1188 x 1826 at x 25, y 33), so its measured height is the device's height. */
+    .pz { background: var(--soft); }
+    .pz .loop__stage {
+      aspect-ratio: auto; display: grid; grid-template-columns: auto minmax(190px, 250px);
+      justify-content: center; align-items: center; column-gap: clamp(28px, 4.5cqw, 72px);
+      padding: max(20px, 3vh) 4cqw;
+    }
+    .pz__dev {
+      position: relative; aspect-ratio: 1188 / 1826;
+      width: min(calc(86vh * 1188 / 1826), calc(100cqw - 360px));
+      filter: drop-shadow(0 18px 26px rgb(17 18 20 / .22));
+      touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .pz__layers { position: absolute; left: -2.1044%; top: -1.8072%; width: 104.2088%; height: 103.6692%; }
+    .pz__scr { position: absolute; inset: 0; }
+    .pz__part { position: absolute; inset: 0; visibility: hidden; }
+    .pz__part.is-on { visibility: visible; }
+    .pz__part img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    .pz__img { will-change: transform; }
+    .pz__scr:not(.is-ready) .pz__img { visibility: hidden; }
+    .pz__scr.is-ready .pz__poster { visibility: hidden; }
+    .pz__dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+    /* the finger dot: a fingertip on a 7-inch screen, visible on light and dark screens */
+    .pz__finger {
+      position: absolute; z-index: 20; width: 6.6%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle, rgb(255 255 255 / .55) 0 34%, rgb(255 255 255 / .25) 35% 100%);
+      box-shadow: 0 0 0 2px rgb(17 18 20 / .55), 0 4px 12px rgb(17 18 20 / .35);
+      transition: transform .12s;
+    }
+    .pz__finger.is-down { transform: scale(.8); }
+    .pz__tap {
+      position: absolute; z-index: 19; width: 12%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; opacity: 0; pointer-events: none;
+      background: radial-gradient(circle, rgb(17 18 20 / .26) 0 40%, rgb(17 18 20 / .08) 41% 100%);
+    }
+    /* hotspots: shown briefly (Figma-style) when the visitor clicks somewhere that isn't a control */
+    .pz__hs { position: absolute; z-index: 18; border-radius: 1.2% / .8%; pointer-events: none; opacity: 0; visibility: hidden;
+      box-shadow: 0 0 0 2px rgb(255 90 31 / .9), 0 0 0 6px rgb(255 90 31 / .18); background: rgb(255 90 31 / .1); }
+    .pz__hs.is-cur { visibility: visible; }
+    .pz.is-flash .pz__hs.is-cur { animation: pz-flash .6s ease-in-out; }
+    .pz .pz__hs.is-cur { animation-play-state: running !important; }   /* the flash follows a takeover, so it runs while the loop is paused */
+    @keyframes pz-flash { 0% { opacity: 0; } 25%, 70% { opacity: 1; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pz.is-flash .pz__hs.is-cur { animation: none; opacity: 1; } .pz__finger { transition: none; } }
+
+    /* steps: a narrow vertical list beside the tablet */
+    .pz__side { min-width: 0; }
+    .pz .cx__tabs { flex-direction: column; gap: 2px; }
+    .pz .cx__tabs button { width: 100%; min-width: 0; padding: 10px 12px 11px 18px; border-radius: 12px; }
+    .pz .cx__tabs button::before { left: 0; right: auto; top: 10px; bottom: 10px; width: 2px; height: auto; }
+    .pz .cx__tabs b { font-size: clamp(16px, 1.55cqw, 20px); }
+    .pz .cx__tabs small { font-size: 12.5px; line-height: 1.35; }
+    .pz .cx__tabs button[aria-pressed="true"] { background: #fff; }
+    .pz .cx__tabs button.is-cue { background: rgb(255 90 31 / .12); color: var(--ink); }
+    .pz .cx__eyebrow { margin-bottom: 12px; padding-left: 18px; font-size: 12px; }
+    .pz .cx__hint { margin-top: 14px; padding-left: 18px; font-size: 12.5px; line-height: 1.4; }
+    @container (max-width: 640px) {
+      .pz .loop__stage { grid-template-columns: 1fr; justify-items: center; row-gap: 20px; padding: 20px 4cqw 64px; }
+      .pz__dev { width: min(84cqw, calc(70vh * 1188 / 1826)); }
+      .pz__side { width: 100%; }
+      .pz .cx__eyebrow, .pz .cx__hint { padding-left: 0; text-align: center; }
+      .pz .cx__tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .pz .cx__tabs button { padding: 9px 10px 10px 14px; border-radius: 10px; }
+      .pz .cx__tabs button::before { top: 10px; bottom: 10px; }
+      .pz .cx__tabs b { font-size: 15px; }
+      .pz .cx__tabs small { font-size: 12px; }
+    }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* narrow cards: the caption wraps beside the Pause button (already above); page layout */
+    .case-stack .loop { width: 100%; max-width: 1280px; margin-inline: auto; }   /* width: a size container shrinks to 0 in a grid with auto margins */
+    .case-hero > .loop { margin-top: 0; }
+    /* hero (revision 1): the title, lede and role sit in the column beside the tablet, so at 1440 x 900 the whole
+       device, its bottom bar and the role are on the first screen. Under 640px the intro goes above the tablet. */
+    .pz--hero .loop__stage { grid-template-columns: auto minmax(280px, 380px); }
+    .pz__intro { display: grid; gap: 12px; margin: 0 0 28px; padding-left: 18px; text-align: left; }
+    .pz__intro .case-title { margin: 0; font-size: clamp(44px, 4.6cqw, 72px); line-height: .95; }
+    .pz__intro .case-lede { margin: 0; max-width: 30ch; font-size: 18px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+    .pz__meta { margin: 0; max-width: 32ch; font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--ink-3); }
+    .pz--hero .cx__tabs button { padding-block: 7px 8px; }
+    @container (max-width: 640px) {
+      .pz--hero .loop__stage { grid-template-columns: 1fr; }
+      .pz--hero .pz__side { display: contents; }
+      .pz--hero .pz__intro { order: -1; margin: 0; padding: 8px 2cqw 4px; text-align: center; justify-items: center; }
+      .pz--hero .pz__intro .case-title { font-size: clamp(40px, 13cqw, 56px); }
+      .pz--hero .cx__eyebrow, .pz--hero .cx__tabs, .pz--hero .cx__hint { order: 1; width: 100%; }
+    }
+
+    /* notes cut (2026-12-04): a piece with no side column centres its device alone */
+    .pz:not(:has(.pz__side)) .loop__stage { grid-template-columns: auto; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <figure class="shot loop pz pz--hero" data-pz>
+        <script type="application/json" data-pz-config>
+{"canvas":[1238,1893],"img":"../../assets/img/","widths":[1000,1238],"sizes":"(max-width: 704px) 84vw, 540px","geo":{"x":173,"w":894,"T":338,"B":1394,"dy":845,"panel":[173,549,894,845],"screen":[173,239,894,1402]},"poster":0,"playAt":0.9,"screens":{"book":{"id":"nook-hd-pdp-book-6af9d6"},"overview":{"id":"nook-hd-pdp-overview-af0454"},"reviews":{"id":"nook-hd-pdp-reviews-26f565"},"explore":{"id":"nook-hd-pdp-explore-dc0d9f"},"app":{"id":"nook-hd-pdp-app-97f08d"},"mag":{"id":"nook-hd-pdp-mag-c186b2"}},"steps":[{"screen":"book","label":"Book","desc":"Cover, rating and Buy."},{"screen":"overview","label":"Overview","desc":"Overview rises from bar.","pick":false,"in":"book"},{"screen":"reviews","label":"Reviews","desc":"Average rating, reader reviews.","pick":false,"in":"book"},{"screen":"explore","label":"Explore","desc":"Related reading and authors.","pick":false,"in":"book"},{"screen":"app","label":"App","desc":"Same page, an app."},{"screen":"mag","label":"Magazine","desc":"Same page, a magazine."}],"links":{"book":{"overview":{"mode":"panel-up","press":[173,1396,894,140]},"reviews":{"mode":"panel-up","press":[173,1396,894,140]},"explore":{"mode":"panel-up","press":[173,1396,894,140]},"app":{"mode":"page"},"mag":{"mode":"page"}},"overview":{"reviews":{"mode":"swap","press":[173,1396,894,140]},"explore":{"mode":"swap","press":[173,1396,894,140]},"book":{"mode":"panel-down","press":[173,1396,894,140]},"app":{"mode":"page"},"mag":{"mode":"page"}},"reviews":{"overview":{"mode":"swap","press":[173,1396,894,140]},"explore":{"mode":"swap","press":[173,1396,894,140]},"book":{"mode":"panel-down","press":[173,1396,894,140]},"app":{"mode":"page"},"mag":{"mode":"page"}},"explore":{"overview":{"mode":"swap","press":[173,1396,894,140]},"reviews":{"mode":"swap","press":[173,1396,894,140]},"book":{"mode":"panel-down","press":[173,1396,894,140]},"app":{"mode":"page"},"mag":{"mode":"page"}},"app":{"mag":{"mode":"page"},"book":{"mode":"page"}},"mag":{"book":{"mode":"page"},"app":{"mode":"page"}}},"hotspots":{"book":[{"r":[266,1400,144,132],"to":"overview"},{"r":[465,1400,144,132],"to":"reviews"},{"r":[585,1225,220,50],"to":"reviews"},{"r":[835,1400,144,132],"to":"explore"}],"overview":[{"r":[465,1400,144,132],"to":"reviews"},{"r":[835,1400,144,132],"to":"explore"},{"r":[585,380,220,50],"to":"reviews"},{"r":[982,549,72,62],"to":"book"}],"reviews":[{"r":[266,1400,144,132],"to":"overview"},{"r":[835,1400,144,132],"to":"explore"},{"r":[982,549,72,62],"to":"book"}],"explore":[{"r":[266,1400,144,132],"to":"overview"},{"r":[465,1400,144,132],"to":"reviews"},{"r":[585,380,220,50],"to":"reviews"},{"r":[982,549,72,62],"to":"book"}]},"demo":[{"s":"book","hold":1300,"cause":{"taps":[[338,1448]]},"to":"overview"},{"s":"overview","hold":1400,"cause":{"taps":[[537,1448]]},"to":"reviews"},{"s":"reviews","hold":1300,"cause":{"taps":[[907,1448]]},"to":"explore"},{"s":"explore","hold":1300,"cause":{"taps":[[1018,576]]},"to":"book"},{"s":"book","hold":400,"cause":{"tab":1},"to":"app"},{"s":"app","hold":1300,"cause":{"tab":1},"to":"mag"},{"s":"mag","hold":1300,"cause":{"tab":1},"to":"book"}]}
+        </script>
+        <div class="loop__stage">
+          <div class="pz__dev" data-pz-dev role="img" aria-label="A NOOK HD product page as a clickable prototype on a tablet. A Book page for Imagine by Jonah Lehrer: the cover, a star rating with 823 reviews, a Buy button, and a bar at the bottom with Overview, Reviews, Extras and Explore. A finger presses Overview and a panel rises out of the bar with the book's description while the page above scrolls up to keep the rating and Buy in view. Reviews shows an average rating of 3.5 and reader reviews; Explore shows related reading: a NOOK Channel of books, related authors and more recommendations. The X slides the panel back down. Then the same page for an app, Cut the Rope, with its icon, rating, Buy button and screenshots, and for a magazine, with its cover, Free Trial and Buy. Covers and app icons are store inventory.">
+            <div class="pz__layers"></div>
+          </div>
+          <div class="pz__side">
+            <div class="pz__intro">
+              <h1 class="case-title">NOOK HD</h1>
+              <p class="case-lede">One product page for every book, app and magazine.</p>
+              <p class="pz__meta">Barnes &amp; Noble · 2012 · Lead Interactive Designer, Shop and Search</p>
+            </div>
+            <div class="cx__tabs" data-steps="tabs" role="group" aria-label="Show the step"></div>
+          </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">Search, as you type</h2>
+        <p class="chapter__text">Recent searches first, then suggestions, then results in one tap.</p>
+      </div>
+      <div class="shots">
+      <figure class="shot loop pz" data-pz>
+        <script type="application/json" data-pz-config>
+{"canvas":[1238,1893],"img":"../../assets/img/","widths":[1000,1238],"sizes":"(max-width: 704px) 84vw, 540px","geo":{"x":173,"w":894,"T":338,"B":1394,"dy":845,"panel":[173,549,894,845],"screen":[173,239,894,1402]},"poster":1,"screens":{"open":{"id":"nook-hd-search-recent-588a44"},"type":{"id":"nook-hd-search-suggest-fe7a2e"},"pick":{"id":"nook-hd-search-scroll-231e18"},"results":{"id":"nook-hd-results-mystery-f0528f"}},"steps":[{"screen":"open","label":"Open","desc":"Recent searches and keyboard."},{"screen":"type","label":"Type","desc":"Suggestions as you type."},{"screen":"pick","label":"Pick","desc":"Mystery books picked."},{"screen":"results","label":"Results","desc":"Results for mystery books."}],"links":{"open":{"type":{"mode":"fade","d":300,"press":[335,1368,74,68]}},"type":{"pick":{"mode":"fade","d":320,"then":{"to":"results","at":[330,832],"after":420}}},"pick":{"results":{"mode":"page","d":450}},"results":{"open":{"mode":"fade","d":400}}},"hotspots":{"open":[{"r":[174,1255,891,390],"to":"type"}],"type":[{"r":[174,896,893,62],"to":"pick"}],"pick":[{"r":[174,800,893,64],"to":"results"}],"results":[{"r":[373,1560,477,56],"to":"open"}]},"demo":[{"s":"open","hold":1300,"cause":{"taps":[[828,1485],[663,1322],[371,1402]]},"to":"type"},{"s":"type","hold":1500,"cause":{"taps":[[330,926]]},"to":"pick","keep":[330,832]},{"s":"pick","hold":700,"cause":{"lift":1},"to":"results"},{"s":"results","hold":2000,"cause":{"taps":[[612,1588]]},"to":"open"}]}
+        </script>
+        <div class="loop__stage">
+          <div class="pz__dev" data-pz-dev role="img" aria-label="Search on the NOOK HD Shop as a clickable prototype on a tablet. The search field is open over the dimmed Shop, with a list of recent searches (bejeweled, man booker, jeffery eugenides, walt whitman, hunger games, story books) and the keyboard. A finger types m, y and s: the field reads mys and suggestions appear, such as mystery science theater 3000, mystery books and mysterious island. The finger touches mystery books: the keyboard goes down, the longer list shows and the row is highlighted. Lifting the finger opens the results page for mystery books, 48,783 titles: a row of book covers with prices and ratings, links to Bestsellers, New Releases, Coming Soon and Mystery Channels, and a second row. Covers are store inventory.">
+            <div class="pz__layers"></div>
+          </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">Grid, list or mixed</h2>
+        <p class="chapter__text">Three layouts for store lists and search results.</p>
+      </div>
+      <div class="shots">
+      <figure class="shot loop pz" data-pz>
+        <script type="application/json" data-pz-config>
+{"canvas":[1238,1893],"img":"../../assets/img/","widths":[1000,1238],"sizes":"(max-width: 704px) 84vw, 540px","geo":{"x":173,"w":894,"T":338,"B":1394,"dy":845,"panel":[173,549,894,845],"screen":[173,239,894,1402]},"poster":0,"screens":{"grid":{"id":"nook-hd-view-grid-b37cc0"},"list":{"id":"nook-hd-view-list-f32cb3"},"mixed":{"id":"nook-hd-view-mixed-b232d2"},"book":{"id":"nook-hd-pdp-molto-677f42"}},"steps":[{"screen":"grid","label":"Grid","desc":"Covers three across."},{"screen":"list","label":"List","desc":"One book per row."},{"screen":"mixed","label":"Mixed","desc":"A search, curated first."},{"screen":"book","label":"A book","desc":"Its product page opens.","pick":false,"in":"mixed"}],"links":{"grid":{"list":{"mode":"fade"},"mixed":{"mode":"fade"}},"list":{"mixed":{"mode":"fade"},"grid":{"mode":"fade"}},"mixed":{"book":{"mode":"push","d":480},"grid":{"mode":"fade","d":400},"list":{"mode":"fade"}},"book":{"mixed":{"mode":"pop","d":420}}},"hotspots":{"mixed":[{"r":[215,560,210,372],"to":"book"}],"book":[{"r":[196,255,74,72],"to":"mixed"}]},"demo":[{"s":"grid","hold":1800,"cause":{"tab":1},"to":"list"},{"s":"list","hold":1800,"cause":{"tab":1},"to":"mixed"},{"s":"mixed","hold":1500,"cause":{"taps":[[320,690]]},"to":"book"},{"s":"book","hold":1500,"cause":{"taps":[[232,290]]},"to":"mixed"},{"s":"mixed","hold":500,"cause":{"tab":1},"to":"grid"}]}
+        </script>
+        <div class="loop__stage">
+          <div class="pz__dev" data-pz-dev role="img" aria-label="NOOK HD result views as a clickable prototype on a tablet. Grid: book covers three across, each with a price, title, author and star rating, under a Books to Talk About header with Follow, Refine and a view button. List: one book per row with a cover, title, author, rating, a short description, Buy and Free Sample, for New York Times Bestsellers. Mixed, a search for italian cooking with 2,423 results: a NOOK Basics: Italian Cooking row first (Molto Gusto, Mama's Italian Cooking, Beyond the Red Sauce), then Explore More on italian cooking. A finger taps Molto Gusto by Mario Batali and its product page pushes in: the cover, a star rating, a Buy button and the Overview, Reviews, Extras and Explore bar. The back arrow pops back to the results. Covers are store inventory.">
+            <div class="pz__layers"></div>
+          </div>
+          <div class="pz__side">
+            <div class="cx__tabs" data-steps="tabs" role="group" aria-label="Show the view"></div>
+          </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      </div>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card lp-next" href="../nook-readouts/" style="--field:#ede6d1;--on:var(--ink)" data-on="dark">
+        <figure class="lp lp--devices lp--screen" style="--field:#ede6d1;--r:0.5622" data-lp="devices" data-n="6" aria-hidden="true"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="menu"><img class="is-on" srcset="../../assets/img/card-nook-readouts-1-03f720-420.webp 420w" src="../../assets/img/card-nook-readouts-1-03f720-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="747" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-nook-readouts-2-6ef99d-420.webp 420w" data-src="../../assets/img/card-nook-readouts-2-6ef99d-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="747" decoding="async"></div><div class="lp__dev" data-t="push"><img class="is-on" srcset="../../assets/img/card-nook-readouts-3-25b278-420.webp 420w" src="../../assets/img/card-nook-readouts-3-25b278-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="746" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-nook-readouts-4-78b4a4-420.webp 420w" data-src="../../assets/img/card-nook-readouts-4-78b4a4-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="747" decoding="async"></div><div class="lp__dev" data-t="push"><img class="is-on" srcset="../../assets/img/card-nook-readouts-5-78b4a4-420.webp 420w" src="../../assets/img/card-nook-readouts-5-78b4a4-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="747" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-nook-readouts-6-b6a2da-420.webp 420w" data-src="../../assets/img/card-nook-readouts-6-b6a2da-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="747" decoding="async"></div></div></div></div></div></figure>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">NOOK Readouts</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <script>
+  /* loop component: the NOOK HD prototype engine (_intake/motion/nook/_src/proto.js, v3, plus the build's revision 1:
+     drawer modes, 44px minimum hit areas, playAt, blankGoesOn), page-scoped (belongs in ringer.js
+     later; see BUILD.md). The #t= review aid and the test handle are removed. Runs on DOMContentLoaded, after ringer.js has
+     set up the lightbox, so the prototype frames never become zoomable images. */
+  document.addEventListener("DOMContentLoaded", () => {
+
+  // NOOK HD prototype engine (v3, 2026-11-24). Replaces the loop engine for the NOOK HD pieces after Alex's review:
+  // every change has a visible cause, the transition matches the action, and the comp's real controls are clickable.
+  // Vanilla JS, no libraries. Each <figure data-pz> carries a JSON config:
+  //   screens  one frame per screen (a cut-out NOOK HD on a 1238 x 1893 canvas; the device frame is in the image)
+  //   steps    the step list (one per screen), with a four-word description for the live region
+  //   links    from -> to: the transition that control really makes (fade, page, swap, panel-up, panel-down, push,
+  //            pop), its duration, an optional "press" rectangle (the target frame's pixels there show the pressed
+  //            control, e.g. the bar icon) and an optional "then" (a second step that follows on its own)
+  //   hotspots per screen: the comp's real controls, [x, y, w, h] in canvas px, and where each goes
+  //   demo     the autoplay script: hold on a screen, then a cause (finger taps on the comp, a lift, or a press on
+  //            the step list for changes the comp has no control for), then that link's transition
+  // One virtual clock drives the demo; rendering is a pure function of time, so autoplay, Pause and play-only-in-view
+  // share one code path. Visitor input (a hotspot, the step list, a click elsewhere, which
+  // flashes the hotspots) takes over: the demo pauses and Play resumes it from the screen on show.
+  // Loading: each screen shows a small poster until its full image is decoded (img.decode()); the clock never
+  // enters a segment whose images aren't decoded, so a frame is never blank.
+  // Transitions move clipped copies of the frames: panels rise out of the bottom bar while the page above scrolls up
+  // with them (the comps show the page scrolled up by exactly the panel's travel), pushes move only the screen below
+  // the status bar, and fades are in place. Nothing zooms.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);              // fades, panels, the finger's travel
+    const ios = bez(.32, .72, 0, 1);                 // pushes and pops
+    const TAP = 600, TAP_NEXT = 340, CUE = 420, LIFT = 320, TAP_MANUAL = 380, FLASH = 600;
+    const DEF = { fade: 350, page: 420, swap: 300, "panel-up": 520, "panel-down": 460, push: 480, pop: 420, drawer: 420, "drawer-close": 380 };
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+
+    document.querySelectorAll("[data-pz]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-pz-config]").textContent);
+      const [CW, CH] = C.canvas, G = C.geo, IMG = C.img, S = C.screens, KEYS = Object.keys(S);
+      const STEPS = C.steps, N = STEPS.length, D = C.demo, HS = C.hotspots || {};
+      const stepOf = (s) => STEPS.findIndex((st) => st.screen === s);
+      const link = (a, b) => { const l = (C.links[a] || {})[b] || {}; const mode = l.mode || "fade"; return { ...l, mode, d: l.d || DEF[mode] }; };
+      const pct = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+      const inset = ([x, y, w, h]) => `inset(${pct(y, CH)} ${pct(CW - x - w, CW)} ${pct(CH - y - h, CH)} ${pct(x, CW)})`;
+      const mid = (r) => [r[0] + r[2] / 2, r[1] + r[3] / 2];
+
+      // ---------- build: three copies of each frame (still, moving, pressed), the finger, the hotspots ----------
+      const dev = fig.querySelector("[data-pz-dev]"), layers = dev.querySelector(".pz__layers");
+      const scr = {};
+      KEYS.forEach((k) => {
+        const sp = S[k], el = document.createElement("div");
+        const srcset = C.widths.map((w) => `${IMG}${sp.id}-${w}.webp ${w}w`).join(", ");
+        const im = `<img class="pz__img" alt="" width="${CW}" height="${CH}" sizes="${C.sizes}" data-srcset="${srcset}" data-src="${IMG}${sp.id}-${C.widths[0]}.webp">`;
+        el.className = "pz__scr";
+        el.innerHTML = `<div class="pz__part pz__base"><img class="pz__poster" alt="" width="${CW}" height="${CH}" data-src="${IMG}${sp.id}-poster.webp">${im}</div>`
+          + `<div class="pz__part pz__mov">${im}<span class="pz__dim"></span></div><div class="pz__part pz__prs">${im}</div>`;
+        layers.append(el);
+        const [base, mov, prs] = el.children;
+        scr[k] = { el, base, mov, prs, movImg: mov.querySelector(".pz__img"), dim: mov.querySelector(".pz__dim"),
+          poster: el.querySelector(".pz__poster"), full: [...el.querySelectorAll(".pz__img")] };
+        (HS[k] || []).forEach((h) => {
+          const b = document.createElement("span");
+          b.className = "pz__hs"; b.dataset.s = k;
+          Object.assign(b.style, { left: pct(h.r[0], CW), top: pct(h.r[1], CH), width: pct(h.r[2], CW), height: pct(h.r[3], CH) });
+          layers.append(b);
+        });
+      });
+      const fingerEl = document.createElement("span"), tapEl = document.createElement("span");
+      fingerEl.className = "pz__finger"; tapEl.className = "pz__tap";
+      fingerEl.setAttribute("aria-hidden", "true"); tapEl.setAttribute("aria-hidden", "true");
+      layers.append(tapEl, fingerEl);
+      const hsEls = [...layers.querySelectorAll(".pz__hs")];
+
+      // ---------- step list ----------
+      const stepsBox = fig.querySelector("[data-steps]");
+      const stepBtns = STEPS.map((s, i) => {          // notes cut: no picker on the page, or a step left out of it ("pick": false)
+        if (!stepsBox || s.pick === false) return null;
+        const b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-pressed", "false");
+        b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`;
+        b.addEventListener("click", () => jump(i));
+        stepsBox.append(b);
+        return b;
+      });
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster first, then the full frame (all three copies), each decoded before use ----------
+      const L = {}; KEYS.forEach((k) => { L[k] = { p: null, f: null, pOk: false, fOk: false }; });
+      function posterOf(k) {
+        const s = L[k];
+        if (!s.p) { const im = scr[k].poster; im.src = im.dataset.src; s.p = dec(im).then(() => { s.pOk = true; kick(); }); }
+        return s.p;
+      }
+      function fullOf(k) {
+        const s = L[k];
+        if (!s.f) s.f = posterOf(k).then(() => Promise.all(scr[k].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; scr[k].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const ORDER = [...new Set(D.map((b) => b.s).concat(KEYS))];
+      function preload(k) {                          // the screen on show first, then the rest in demo order
+        KEYS.forEach(posterOf);
+        const rest = ORDER.slice(ORDER.indexOf(k)).concat(ORDER.slice(0, ORDER.indexOf(k)));
+        rest.reduce((p, s) => p.then(() => fullOf(s)), Promise.resolve());
+      }
+
+      // ---------- timeline ----------
+      const segs = []; let T = 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      D.forEach((b, j) => {
+        const held = D[(j - 1 + D.length) % D.length].keep || null;   // the finger is still down from the beat before
+        add({ k: "hold", b: j, s: b.s, d: b.hold, held });
+        const c = b.cause || {};
+        const cd = c.taps ? TAP + (c.taps.length - 1) * TAP_NEXT : c.tab ? CUE : c.lift ? LIFT : 0;
+        if (cd) add({ k: "cause", b: j, s: b.s, d: cd, held });
+        const ln = link(b.s, b.to);
+        add({ k: "trans", b: j, s: b.s, to: b.to, d: ln.d, ln, held });
+      });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const canRun = (g) => g.k === "hold" ? L[g.s].pOk || L[g.s].fOk : L[g.s].fOk && L[D[g.b].to].fOk;
+
+      // ---------- drawing ----------
+      let on = [];
+      function begin() {
+        on.forEach(([k, w]) => {
+          const o = scr[k], el = o[w];
+          el.classList.remove("is-on"); el.style.cssText = "";
+          if (w === "mov") { o.movImg.style.transform = ""; o.movImg.style.clipPath = ""; o.dim.style.opacity = ""; }
+        });
+        on = [];
+      }
+      function part(k, w, o = {}) {
+        const s = scr[k], el = s[w];
+        el.classList.add("is-on"); on.push([k, w]);
+        el.style.zIndex = o.z || 1;
+        if (o.op != null) el.style.opacity = o.op;
+        if (o.win) el.style.clipPath = inset(o.win);
+        if (w === "mov") {
+          s.movImg.style.transform = `translate(${pct(o.tx || 0, CW)}, ${pct(o.ty || 0, CH)})`;
+          s.movImg.style.clipPath = o.clip ? inset(o.clip) : "";
+          s.dim.style.opacity = o.dim || 0;
+        }
+      }
+      const CONTENT = [G.x, G.T, G.w, G.B - G.T];       // between the header and the bottom bar
+      function still(k) { begin(); part(k, "base"); }
+      // a panel over a page: q = 0 closed, 1 open. The page's content scrolls up by dy while the panel rises from the
+      // bar; the panel frame's own content (its scrolled page strip and the panel) comes up beneath, clipped.
+      function panel(base, pan, q) {
+        part(base, "base", { z: 1 });
+        part(base, "mov", { z: 3, win: CONTENT, clip: CONTENT, ty: -G.dy * q });
+        const top = G.panel[1] + G.dy * (1 - q);       // only the panel rises; the page strip above it is the page itself
+        part(pan, "mov", { z: 4, win: [G.x, top, G.w, Math.max(0, G.B - top)], clip: G.panel, ty: G.dy * (1 - q) });
+      }
+      // a drill-in: only the screen below the status bar moves; the page behind slides a little and dims
+      function push(a, b, e) {
+        const R = G.screen, W = R[2];
+        part(a, "base", { z: 1 });
+        part(a, "mov", { z: 3, win: R, clip: R, tx: -.28 * W * e, dim: .22 * e });
+        part(b, "mov", { z: 4, win: R, clip: R, tx: W * (1 - e) });
+      }
+      function trans(a, b, ln, p) {
+        const m = ln.mode, e = m === "push" || m === "pop" ? ios(p) : inOut(p);
+        begin();
+        if (m === "panel-up") panel(a, b, e);
+        else if (m === "panel-down") panel(b, a, 1 - e);
+        else if (m === "push") push(a, b, e);
+        else if (m === "pop") push(b, a, 1 - e);
+        else if (m === "swap") { part(a, "base", { z: 1 }); part(b, "mov", { z: 3, win: G.panel, clip: G.panel, op: e }); }
+        else if (m === "drawer") { const R = G.drawer; part(a, "base", { z: 1 }); part(b, "mov", { z: 3, win: R, clip: R, tx: -R[2] * (1 - e) }); }   // a menu slides in from its edge
+        else if (m === "drawer-close") { const R = G.drawer; part(b, "base", { z: 1 }); part(a, "mov", { z: 3, win: R, clip: R, tx: -R[2] * e }); }
+        else { part(a, "base", { z: 1 }); part(b, "base", { z: 2, op: e }); }   // fade (in place) and page (a page load)
+        if (ln.press) part(b, "prs", { z: 6, win: ln.press });
+      }
+      function finger(f) {
+        if (!f || f.op <= 0) { fingerEl.style.opacity = 0; fingerEl.classList.remove("is-down"); return; }
+        fingerEl.style.left = pct(f.x, CW); fingerEl.style.top = pct(f.y, CH);
+        fingerEl.style.opacity = Math.min(1, f.op); fingerEl.classList.toggle("is-down", !!f.down);
+      }
+      function ripple(r) {
+        if (!r || r.q <= 0 || r.q >= 1) { tapEl.style.opacity = 0; return; }
+        tapEl.style.left = pct(r.x, CW); tapEl.style.top = pct(r.y, CH);
+        tapEl.style.opacity = r.q < .2 ? r.q / .2 : 1 - (r.q - .2) / .8;
+        tapEl.style.transform = `scale(${.5 + .9 * Math.min(1, r.q / .7)})`;
+      }
+      let cueIdx = -1;
+      function cue(i) { if (i === cueIdx) return; stepBtns[cueIdx]?.classList.remove("is-cue"); cueIdx = i; stepBtns[i]?.classList.add("is-cue"); }
+
+      // where the finger is after a beat's cause (null if it has lifted or there was none)
+      const lastPt = (b, held) => b.cause?.taps ? b.cause.taps[b.cause.taps.length - 1] : b.cause?.lift ? null : held;
+
+      let cur = null, curStep = -1, near = false, busy = false;
+      function setStep(i, announce) {
+        if (i !== curStep) {
+          curStep = i;
+          stepBtns.forEach((b, k) => b && b.setAttribute("aria-pressed", String(k === i || STEPS[i].in === STEPS[k].screen)));
+        }
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+      }
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), b = D[g.b], c = b.cause || {}, ln = link(b.s, b.to);
+        let f = null, r = null, ci = -1;
+        if (g.k === "hold") { still(g.s); if (g.held) f = { x: g.held[0], y: g.held[1], op: 1, down: true }; }
+        else if (g.k === "cause") {
+          still(g.s);
+          if (c.tab) ci = stepOf(b.to);
+          else if (c.lift) { const [x, y] = g.held || c.at; f = { x, y, op: 1 - p, down: p < .3 }; r = { x, y, q: p }; }
+          else if (c.taps) {
+            const P = c.taps, u = t - g.t0, first = u < TAP;
+            const i = first ? 0 : Math.min(P.length - 1, 1 + Math.floor((u - TAP) / TAP_NEXT));
+            const q = first ? u / TAP : clamp((u - TAP - (i - 1) * TAP_NEXT) / TAP_NEXT);
+            const from = first ? [P[0][0] + 70, P[0][1] + 110] : P[i - 1], at = first ? .45 : .5, end = first ? .62 : .75;
+            const e = inOut(clamp(q / at)), last = i === P.length - 1;
+            f = { x: from[0] + (P[i][0] - from[0]) * e, y: from[1] + (P[i][1] - from[1]) * e, op: first ? q / .15 : 1,
+              down: q >= at && (q < end || (last && b.keep)) };
+            if (q >= at) r = { x: P[i][0], y: P[i][1], q: (q - at) / (1 - at) };
+            if (last && q >= at && ln.press) part(b.to, "prs", { z: 6, win: ln.press });
+          }
+        } else {
+          trans(g.s, g.to, ln, p);
+          const lp = lastPt(b, g.held);
+          if (b.keep && lp) { const e = inOut(p); f = { x: lp[0] + (b.keep[0] - lp[0]) * e, y: lp[1] + (b.keep[1] - lp[1]) * e, op: 1, down: true }; }
+          else if (lp) f = { x: lp[0], y: lp[1], op: 1 - p / .3, down: false };
+        }
+        finger(f); ripple(r); cue(ci);
+        cur = g.k === "trans" && p >= .5 ? g.to : g.s;
+        setStep(stepOf(cur), false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                       // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      function kick() { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } }
+
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) {                             // resume the demo from the screen on show
+          const j = D.findIndex((b) => b.s === cur);
+          t = j < 0 ? 0 : segs.find((g) => g.b === j).t0;
+          dirty = false;
+        }
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) { setAuto(false); if (cur) { still(cur); finger(null); ripple(null); } } };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      // the visitor takes over: pause on the screen on show, with nothing half-drawn
+      function takeover() {
+        if (auto) setAuto(false);
+        dirty = true; cue(-1); finger(null); ripple(null);
+        if (cur) still(cur);
+      }
+      // go to a screen the way its control goes there; "at" is where the visitor's tap landed (a hotspot)
+      function goTo(to, at, chain) {
+        if (busy || tween || !to || to === cur) return;
+        takeover(); busy = true;
+        const from = cur, ln = link(from, to);
+        Promise.all([fullOf(from), fullOf(to)]).then(() => {
+          const run = () => play(ln.d, (p) => trans(from, to, ln, p), () => {
+            still(to); cur = to; busy = false; setStep(stepOf(to), true);
+            if (chain && ln.then) setTimeout(() => goTo(ln.then.to, ln.then.at, true), reduce.matches ? 0 : ln.then.after || 260);
+          });
+          if (at && !reduce.matches) {
+            play(TAP_MANUAL, (p) => {
+              still(from);
+              if (p > .3 && ln.press) part(to, "prs", { z: 6, win: ln.press });
+              finger({ x: at[0], y: at[1], op: p < .15 ? p / .15 : 1, down: p > .3 && p < .75 });
+              ripple({ x: at[0], y: at[1], q: (p - .3) / .7 });
+            }, () => { finger(null); ripple(null); run(); });
+          } else run();
+        });
+      }
+      function jump(i) {
+        if (busy || tween) return;
+        const to = STEPS[i].screen;
+        if (to === cur) { takeover(); setStep(i, true); return; }
+        goTo(to, null, false);
+      }
+
+      // ---------- the device: hotspots go where the control goes; a click elsewhere flashes the hotspots ----------
+      const toCanvas = (e) => { const r = layers.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CW, (e.clientY - r.top) / r.height * CH]; };
+      // the hit area is at least MIN css px square around each control (the outline stays the drawn size); nearest wins
+      const MIN = C.minHit || 44;
+      const hit = (k, [x, y]) => {
+        const m = MIN / (layers.getBoundingClientRect().width / CW);
+        let best = null, bd = Infinity;
+        (HS[k] || []).forEach((h) => {
+          const [cx, cy] = mid(h.r), hw = Math.max(h.r[2], m) / 2, hh = Math.max(h.r[3], m) / 2;
+          if (Math.abs(x - cx) <= hw && Math.abs(y - cy) <= hh) { const d = Math.hypot(x - cx, y - cy); if (d < bd) { bd = d; best = h; } }
+        });
+        return best;
+      };
+      let flashT = 0;
+      function flash() {
+        hsEls.forEach((el) => el.classList.toggle("is-cur", el.dataset.s === cur));
+        fig.classList.remove("is-flash"); void fig.offsetWidth; fig.classList.add("is-flash");
+        clearTimeout(flashT); flashT = setTimeout(() => fig.classList.remove("is-flash"), FLASH);
+      }
+      dev.addEventListener("click", (e) => {
+        if (busy || tween || !cur) return;
+        const pt = toCanvas(e), h = hit(cur, pt);
+        if (h) { goTo(h.to, h.at || mid(h.r), true); return; }
+        takeover(); flash();
+        if (C.blankGoesOn !== false && !(HS[cur] || []).length) {               // a screen with no controls drawn: go on, as the demo does
+          const b = D.find((x) => x.s === cur);
+          if (b) setTimeout(() => goTo(b.to, null, false), reduce.matches ? 0 : FLASH * .5);
+        }
+      });
+      dev.addEventListener("pointermove", (e) => { dev.style.cursor = cur && hit(cur, toCanvas(e)) ? "pointer" : "default"; });
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      const first = reduce.matches ? STEPS[C.poster].screen : D[0].s;
+      if ("IntersectionObserver" in window) {
+        // load as the figure nears the viewport; play only while enough of the device itself is on screen
+        const PLAY = C.playAt || .25;
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(cur || first); }
+        }, { rootMargin: "300px 0px" }).observe(fig);
+        new IntersectionObserver(([e]) => {
+          inView = e.intersectionRatio >= PLAY - .001; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, PLAY - .001, 1] }).observe(dev);
+      } else { inView = near = true; preload(first); }
+      if (reduce.matches) { cur = first; still(first); setStep(C.poster, false); syncReduce(); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+  });
+  </script>
+</body>
+</html>

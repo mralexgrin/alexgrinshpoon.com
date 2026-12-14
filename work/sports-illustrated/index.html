@@ -1,0 +1,2043 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sports Illustrated · Alex Grinshpoon</title>
+  <meta name="description" content="Sports Illustrated: the subscription path inside the story, and event hubs like March Madness, as clickable prototypes.">
+  <link rel="canonical" href="https://alexgrinshpoon.com/work/sports-illustrated/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Alex Grinshpoon">
+  <meta property="og:title" content="Sports Illustrated · Alex Grinshpoon">
+  <meta property="og:description" content="Sports Illustrated: the subscription path inside the story, and event hubs like March Madness, as clickable prototypes.">
+  <meta property="og:url" content="https://alexgrinshpoon.com/work/sports-illustrated/">
+  <meta property="og:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Alex Grinshpoon. VP of Product Design at Paradium AI, formerly The Arena Group.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sports Illustrated · Alex Grinshpoon">
+  <meta name="twitter:description" content="Sports Illustrated: the subscription path inside the story, and event hubs like March Madness, as clickable prototypes.">
+  <meta name="twitter:image" content="https://alexgrinshpoon.com/assets/og.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/fonts.css">
+  <link rel="stylesheet" href="../../ringer.css">
+  <link rel="stylesheet" href="../../assets/cards.css">
+  <link rel="stylesheet" href="../../assets/notes.css">
+  <script src="../../ringer.js"></script>
+  <script src="../../assets/cards.js" defer></script>
+  <script src="../../assets/notes.js" defer></script>
+  <style>
+    /* loop component: the SI motion pieces' CSS (_intake/motion/sports-illustrated/: meter-flow pass 2, hub-scroll and
+       two-events pass 6/6b, hub-compare pass 5/6b), page-scoped for now; belongs in ringer.css as the shared loop
+       component later (see _intake/builds/sports-illustrated/BUILD.md). Order matters: the meter engine first, then the
+       pass 6 loop + Safari + hotspot block (its .loop__stage has no 16:9 ratio, and its toggle and caption sit at z 7),
+       then the per-piece blocks. The hub-compare file's own copy of the loop block is left out (same rules). */
+    /* ---- device frames (copied from the Pearson+ app pieces; here the web viewport takes --vp, and a 320-wide phone is added) ---- */
+    .dev-phone {
+      position: relative; padding: .55cqw; border-radius: 3.7cqw; background: #0b0b0c;
+      box-shadow: 0 0 0 1px rgb(17 18 20 / .9), 0 28px 56px -24px rgb(17 18 20 / .45);
+    }
+    .dev-phone__vp { position: relative; aspect-ratio: 375 / 812; border-radius: 3.15cqw; overflow: hidden; background: #111316; isolation: isolate; }
+    .dev-phone__island { position: absolute; z-index: 6; left: 50%; top: 1.35%; width: 30%; height: 3.3%; translate: -50% 0; border-radius: 999px; background: #000; pointer-events: none; }
+    .dev-web { border-radius: 1cqw; overflow: hidden; background: #26282c; box-shadow: 0 0 0 1px rgb(17 18 20 / .12), 0 28px 56px -24px rgb(17 18 20 / .45); }
+    .dev-web__bar { display: flex; align-items: center; gap: .55cqw; height: 2.5cqw; padding: 0 1cqw; }
+    .dev-web__bar i { width: .75cqw; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .22); }
+    .dev-web__bar b { flex: 0 1 34%; height: 1.35cqw; margin: 0 auto; border-radius: 999px; background: rgb(255 255 255 / .1); }
+    .dev-web__vp { position: relative; aspect-ratio: var(--vp, 1440 / 1024); overflow: hidden; background: #fff; isolation: isolate; }
+    /* New Stack templates are 320 wide on phones (2018): a 320 x 599 viewport, no island */
+    .dev-phone--320 { padding: .5cqw; border-radius: 2.6cqw; }
+    .dev-phone--320 .dev-phone__vp { aspect-ratio: 320 / 599; border-radius: 2.1cqw; background: #fff; }
+
+    /* ---- app loop engine: screens, posters, taps (copied from the Pearson+ app pieces) ---- */
+    .cx__vp { cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .cx__layers { position: absolute; inset: 0; }
+    .cx__screen { position: absolute; inset: 0; visibility: hidden; overflow: hidden; background: #fff; will-change: transform; }
+    .cx__screen.is-on { visibility: visible; }
+    .cx__screen img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    /* first-frame poster: shown until the full page is decoded, then the page takes over */
+    .cx__poster { position: absolute; left: 0; top: 0; }
+    .cx__page { will-change: transform; }
+    .cx__screen .cx__page, .cx__screen .cx__sticky, .cx__screen .cx__bar { visibility: hidden; }
+    .cx__screen.is-on.is-ready .cx__page, .cx__screen.is-on.is-ready .cx__sticky, .cx__screen.is-on.has-poster .cx__bar { visibility: visible; }
+    .cx__screen.is-ready .cx__poster { visibility: hidden; }
+    .cx__sticky { position: absolute; left: 0; right: 0; top: 0; overflow: hidden; z-index: 2; }
+    .cx__bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; pointer-events: none; }
+    .cx__dim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
+    .cx__screen.is-front { box-shadow: -10px 0 30px rgb(0 0 0 / .35); }
+    .cx__tap {
+      position: absolute; z-index: 5; width: 20%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+      background: radial-gradient(circle, rgb(17 18 20 / .3) 0 38%, rgb(17 18 20 / .1) 39% 100%);  /* dark: New Stack screens are white */
+      opacity: 0; pointer-events: none;
+    }
+    .dev-web .cx__tap { width: 5.5%; }
+    .cx__cursor { position: absolute; z-index: 6; width: 2.4%; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .12s; }
+    .cx__cursor svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5)); }
+
+    /* controls: Back / Next with a label, a numbered rail, or state tabs */
+    .cx__nav { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .cx__btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .2s; }
+    .cx__btn:hover { background: var(--chip-hover); }
+    .cx__btn:active { transform: scale(.92); }
+    .cx__btn svg { width: 16px; height: 16px; }
+    .cx__btn:focus-visible, .cx__steps button:focus-visible, .cx__tabs button:focus-visible, .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cx__label { margin: 0; min-width: 10.5em; text-align: center; font: 600 15px/1.2 var(--f-ui); color: var(--ink); white-space: nowrap; }
+    .cx__label b { font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; margin-right: .5em; }
+    .cx__eyebrow { margin: 0 0 1.8cqw; font-size: max(12px, 1.05cqw); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .cx__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: .5cqw; }
+    .cx__steps button {
+      display: flex; align-items: baseline; gap: 1.1cqw; padding: .3cqw 0; border: 0; background: none; cursor: pointer; text-align: left;
+      font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: max(15px, 2.2cqw); letter-spacing: -0.02em; line-height: 1.1;
+      color: rgb(17 18 20 / .34); transition: color .3s;
+    }
+    .cx__steps button:hover { color: rgb(17 18 20 / .6); }
+    .cx__steps button span { font-family: var(--f-ui); font-size: .48em; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .cx__steps button[aria-current="step"] { color: var(--ink); }
+    .cx__steps button[aria-current="step"] span { color: var(--accent); }
+    .cx__hint { margin: 2cqw 0 0; font-size: max(12px, 1.05cqw); color: var(--ink-3); }
+    .cx__tabs { display: flex; justify-content: center; gap: 1cqw; }
+    .cx__tabs button {
+      position: relative; display: grid; gap: .15em; justify-items: start; min-width: 11cqw; padding: .9cqw 1.4cqw 1cqw; border: 0; border-radius: 1cqw;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .38); transition: color .3s, background .3s;
+    }
+    .cx__tabs button::before { content: ""; position: absolute; left: 1.4cqw; right: 1.4cqw; top: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .cx__tabs button:hover { color: rgb(17 18 20 / .62); }
+    .cx__tabs b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: max(15px, 1.75cqw); letter-spacing: -0.02em; line-height: 1.15; }
+    .cx__tabs small { font: 600 max(11px, .95cqw)/1.3 var(--f-ui); color: inherit; opacity: .9; }
+    .cx__tabs button[aria-pressed="true"] { color: var(--ink); }
+    .cx__tabs button[aria-pressed="true"]::before { background: var(--accent); opacity: 1; }
+    .cx__tabs button[aria-pressed="true"] small { color: var(--ink-3); }
+    .loop figcaption { z-index: 5; }
+
+    /* ---- hotspots (Pearson.com addition): the comp's real controls are buttons; a click elsewhere flashes them all ---- */
+    .cx__hots { position: absolute; left: 0; right: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform; }
+    .cx__hot {
+      position: absolute; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; pointer-events: auto;
+      box-shadow: inset 0 0 0 2px transparent; transition: background .35s, box-shadow .35s;
+    }
+    .cx__hot:hover { box-shadow: inset 0 0 0 2px rgb(13 153 255 / .55); }
+    .cx__hot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .is-hinting .cx__hot { background: rgb(13 153 255 / .22); box-shadow: inset 0 0 0 2px rgb(13 153 255 / .9); transition-duration: .08s; }
+    .cx__vp { cursor: default; }
+    @media (prefers-reduced-motion: reduce) { .cx__hot { transition: none; } }
+
+    /* SI: the paywall sheet (a copy of the page, clipped to the sheet) rises over the story during a "sheet" change */
+    .cx__sheet { position: absolute; inset: 0; z-index: 2; display: none; will-change: transform; }
+    .cx__screen.is-sheet { background: transparent; }
+    .cx__screen.is-sheet .cx__sheet { display: block; }
+    .cx__sheet img { visibility: hidden; }
+    .cx__screen.is-on.is-ready .cx__sheet img { visibility: visible; }
+    /* SI: on a touch device the cursor is a finger dot (it glides in, presses, lifts) */
+    .cx__cursor.is-finger {
+      width: 12%; aspect-ratio: 1; translate: -50% -50%; transform-origin: 50% 50%; border-radius: 50%;
+      background: rgb(255 255 255 / .55); box-shadow: 0 0 0 1.5px rgb(17 18 20 / .35), 0 2px 10px rgb(0 0 0 / .3);
+          }
+
+    /* ---- SI meter, pass 2: one phone as tall as the window allows (84vh; --vh can be set by an embedding page), the
+       flow as a narrow numbered rail beside it with Back / Next ---- */
+    .mt { background: var(--soft); }
+    .mt .loop__stage { --ph: min(calc(var(--vh, 1vh) * 84), 66cqw); aspect-ratio: auto; display: flex; justify-content: center; align-items: center; gap: 6cqw; padding: 26px 2cqw 64px; }
+    .mt .cx__nav { justify-content: flex-start; margin-top: 1.6cqw; }
+    .mt .cx__label { min-width: 9.5em; text-align: left; }
+    .mt__rail { flex: 0 0 auto; width: min(24cqw, 330px); }
+    .mt .cx__steps button { font-size: max(15px, 1.9cqw); }
+    /* the phone: true 20:9 screen (428 x 948 comp under a 28 px status bar), 10 px bezels, rounded like the real one */
+    .sp { position: relative; flex: none; width: calc(var(--ph) * .4462); padding: calc(var(--ph) * .0098); border-radius: calc(var(--ph) * .052);
+      background: linear-gradient(135deg, #2a2b2e, #0c0c0d 40%); box-shadow: 0 0 0 1px #000, inset 0 0 0 1.5px #3a3b3f, 0 30px 60px -28px rgb(17 18 20 / .5); }
+    .sp__screen { position: relative; overflow: hidden; border-radius: calc(var(--ph) * .042); background: #0e141b; isolation: isolate; }
+    .sp__status { position: relative; display: flex; align-items: center; justify-content: space-between; aspect-ratio: 428 / 28; padding: 0 6.5%;
+      color: #fff; font: 600 calc(var(--ph) * .0128)/1 var(--f-ui); background: #0e141b; }
+    .sp__status svg { width: 12.5%; height: auto; }
+    .sp__hole { position: absolute; left: 50%; top: 50%; width: 3.4%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px #1d2229; }
+    .mt .dev-phone__vp { aspect-ratio: 428 / 948; border-radius: 0; background: #1c1a18; }
+    .sp__key { position: absolute; right: calc(var(--ph) * -.0042); width: calc(var(--ph) * .0046); border-radius: 0 3px 3px 0; background: #1c1d20; box-shadow: inset -1px 0 0 #3a3b3f; }
+    .sp__key--vol { top: 17%; height: 11%; }
+    .sp__key--pwr { top: 31%; height: 6.5%; }
+    .mt .cx__tap { width: 16%; background: radial-gradient(circle, rgb(128 128 128 / .5) 0 38%, rgb(128 128 128 / .18) 39% 100%); }
+    @container (max-width: 640px) {
+      .mt .loop__stage { --ph: min(calc(var(--vh, 1vh) * 84), 188cqw); flex-direction: column; gap: 7cqw; padding: 7cqw 3cqw 24cqw; }
+      .mt__rail { width: 86cqw; }
+      .mt .cx__eyebrow { margin-bottom: 2.4cqw; }
+      .mt .cx__steps button { font-size: 17px; }
+      .mt .cx__nav { justify-content: center; margin-top: 5cqw; }
+      .mt .cx__label { min-width: 9.5em; font-size: 14px; text-align: center; }
+      .mt .cx__hint { text-align: center; }
+    }
+
+    /* narrow cards: the caption wraps beside the Pause button instead of running under it */
+    @container (max-width: 640px) { .loop figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; } }
+
+    /* ==== SI pass 6 (2026-11-25): hub-scroll, two-events, hero-configs. Same look as the other SI pieces: the loop
+       toggle, the arrow cursor (a finger dot on touch or narrow cards), the blue hotspot flash, the dark press wash. ==== */
+    .loop { container-type: inline-size; }
+    .loop__stage { position: relative; overflow: hidden; }
+    .loop__toggle {
+      position: absolute; right: 14px; bottom: 14px; z-index: 7;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 10px; border: 0; border-radius: 999px; cursor: pointer;
+      background: rgb(17 18 20 / .78); color: #fff; font: 600 12px/1.5 var(--f-ui);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    }
+    .loop__toggle[hidden] { display: none; }
+    .loop__toggle:hover { background: rgb(17 18 20 / .92); }
+    .loop__toggle svg { width: 12px; height: 12px; fill: currentColor; }
+    .loop__toggle .i-play { display: none; }
+    .loop.is-paused .loop__toggle .i-play { display: block; }
+    .loop.is-paused .loop__toggle .i-pause { display: none; }
+    .loop__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .loop figcaption { z-index: 7; }
+
+    /* ---- a Safari window of the comps' era (macOS Big Sur / Monterey, 2021-22), drawn to the comp's scale: 1 unit =
+       1/1440 of the window, because the window shows a 1440 px page. 52-unit toolbar, 12-unit window buttons, a
+       centred address field with the domain only, as Safari shows it. On a narrow card the chrome keeps a legible
+       minimum and drops the side tools. ---- */
+    .dev-safari {
+      --u: calc(100cqw / 1440); container-type: inline-size; position: relative; overflow: hidden;
+      border-radius: max(calc(10 * var(--u)), 5px); background: #f6f6f6;
+      box-shadow: 0 0 0 .5px rgb(0 0 0 / .32), 0 calc(22 * var(--u)) calc(70 * var(--u)) rgb(17 18 20 / .26), 0 2px 6px rgb(17 18 20 / .12);
+      overflow-anchor: none;
+    }
+    .dev-safari * { overflow-anchor: none; }
+    .sf__bar {
+      position: relative; display: flex; align-items: center; height: max(calc(52 * var(--u)), 24px); padding: 0 max(calc(20 * var(--u)), 9px);
+      background: #f6f6f6; border-bottom: 1px solid #d9d9d9; color: #4d4d4f;
+    }
+    .sf__lights { display: flex; gap: max(calc(8 * var(--u)), 4px); }
+    .sf__lights i { width: max(calc(12 * var(--u)), 7px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .18); }
+    .sf__lights i:nth-child(1) { background: #ff5f57; }
+    .sf__lights i:nth-child(2) { background: #febc2e; }
+    .sf__lights i:nth-child(3) { background: #28c840; }
+    .sf__nav { display: flex; margin-left: calc(28 * var(--u)); gap: calc(2 * var(--u)); color: #3c3c3e; }
+    .sf__nav i { display: grid; place-items: center; width: calc(30 * var(--u)); height: calc(26 * var(--u)); }
+    .sf__nav i + i { color: #b9b9bb; }
+    .sf__nav svg, .sf__tools svg { width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .sf__field {
+      position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(calc(560 * var(--u)), 62%); height: max(calc(30 * var(--u)), 16px);
+      display: flex; align-items: center; justify-content: center; gap: max(calc(6 * var(--u)), 3px); overflow: hidden;
+      border-radius: max(calc(7 * var(--u)), 4px); background: #e6e6e7; color: #2b2b2d;
+      font: 500 max(calc(13 * var(--u)), 9px)/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: .01em;
+    }
+    .sf__field svg { width: max(calc(10 * var(--u)), 6px); height: max(calc(12 * var(--u)), 7px); fill: #6e6e73; flex: none; }
+    .sf__load { position: absolute; left: 0; bottom: 0; height: max(calc(2 * var(--u)), 1.5px); width: 0; background: #0a84ff; opacity: 0; }
+    .sf__tools { display: flex; gap: calc(22 * var(--u)); margin-left: auto; color: #4d4d4f; }
+    .sf__tools svg { stroke-width: 1.7; }
+    @container (max-width: 700px) { .sf__nav, .sf__tools { display: none; } }
+
+    /* ---- the page viewport: the page image moves under the fixed toolbar ---- */
+    .bx__vp { position: relative; aspect-ratio: 1440 / var(--vh); overflow: hidden; background: #ededed; isolation: isolate;
+      touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+    .bx__page { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+    .bx__page img { display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    .bx__poster { position: absolute; left: 0; top: 0; }
+    .bx__full { position: relative; visibility: hidden; }
+    .is-ready .bx__full { visibility: visible; }
+    .is-ready .bx__poster { visibility: hidden; }
+    .bx__layer { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+    .bx__layer.is-on { opacity: 1; visibility: visible; }
+    .bx__hots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .bx__hot {
+      position: absolute; padding: 0; border: 0; border-radius: max(calc(6 * var(--u)), 3px); background: transparent; cursor: pointer; pointer-events: auto;
+      box-shadow: inset 0 0 0 2px transparent; transition: background .3s, box-shadow .3s;
+    }
+    .bx__hot:hover { box-shadow: inset 0 0 0 2px rgb(13 153 255 / .5); }
+    .bx__hot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .is-hint .bx__hot, .is-hint .hs__steps button, .is-hint .tg__tabs button {
+      background: rgb(13 153 255 / .2); box-shadow: inset 0 0 0 2px rgb(13 153 255 / .9); transition-duration: .08s;
+    }
+    /* :active on the control the cursor presses: a dark wash at the control's own shape */
+    .bx__press { position: absolute; z-index: 4; border-radius: max(calc(6 * var(--u)), 3px); background: #111214; opacity: 0; pointer-events: none; }
+    /* macOS overlay scroll bar: shows while the page scrolls, then fades */
+    .bx__sb { position: absolute; z-index: 4; right: max(calc(3 * var(--u)), 2px); top: max(calc(3 * var(--u)), 2px); bottom: max(calc(3 * var(--u)), 2px);
+      width: max(calc(8 * var(--u)), 4px); opacity: 0; pointer-events: none; }
+    .bx__sb i { position: absolute; left: 0; right: 0; border-radius: 99px; background: rgb(0 0 0 / .45); box-shadow: 0 0 0 1px rgb(255 255 255 / .35); }
+
+    /* ---- the pointer: lives over the whole stage, so it can reach the page and the tabs outside the window ---- */
+    .bx__over { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+    .bx__cursor { position: absolute; left: 0; top: 0; width: 17px; opacity: 0; transform-origin: 0 0; }
+    .bx__cursor svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .45)); }
+    .bx__cursor.is-finger { width: 30px; height: 30px; translate: -50% -50%; transform-origin: 50% 50%; border-radius: 50%;
+      background: rgb(255 255 255 / .55); box-shadow: 0 0 0 1.5px rgb(17 18 20 / .35), 0 2px 10px rgb(0 0 0 / .3); }
+    .bx__cursor.is-finger svg { display: none; }
+    /* the wheel: a small scroll cue beside the cursor while it scrolls the page */
+    .bx__wheel { position: absolute; left: 15px; top: 17px; width: 15px; height: 22px; opacity: 0; }
+    .bx__wheel svg { display: block; width: 100%; height: 100%; fill: none; stroke: #111214; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+      filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff); }
+    .bx__cursor.is-finger .bx__wheel { display: none; }
+    @media (prefers-reduced-motion: reduce) { .bx__hot, .hs__steps button, .tg__tabs button { transition: none; } }
+
+    /* ---- hub-scroll: the browser dominates; a narrow list of steps beside it (below it on a phone) ---- */
+    .hs { background: var(--soft); --vh: 790; }
+    .hs .loop__stage { padding: 32px 32px 72px; }
+    .hs__grid { display: grid; grid-template-columns: minmax(0, 960px) minmax(200px, 270px); gap: 44px; justify-content: center; align-items: center; }
+    .hs__win { width: 100%; }
+    .hs__vp { cursor: default; }
+    .hs__rail { align-self: center; }
+    .hs__eyebrow { margin: 0 0 14px; font: 600 12px/1.3 var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+    .hs__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .hs__steps button {
+      display: grid; grid-template-columns: 2.1em 1fr; column-gap: 4px; width: 100%; padding: 8px 10px 9px 8px; border: 0; border-radius: 10px;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .4); transition: color .3s, background .3s, box-shadow .3s;
+    }
+    .hs__steps button:hover { color: rgb(17 18 20 / .66); }
+    .hs__steps span { grid-row: span 2; font: 700 12px/1.6 var(--f-ui); letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    .hs__steps b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: 17px; letter-spacing: -0.015em; line-height: 1.2; }
+    .hs__steps small { display: block; margin-top: 3px; font: 500 13px/1.35 var(--f-ui); color: inherit; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s, opacity .35s; }
+    .hs__steps button[aria-current="step"] { color: var(--ink); background: #fff; box-shadow: 0 1px 2px rgb(17 18 20 / .08); }
+    .hs__steps button[aria-current="step"] span { color: var(--accent); }
+    .hs__steps button[aria-current="step"] small { max-height: 4em; opacity: 1; color: var(--ink-2); }
+    .hs__steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .hs__hint { margin: 14px 0 0 8px; font: 500 12px/1.4 var(--f-ui); color: var(--ink-3); }
+    .hs__now { display: none; }
+    @container (max-width: 900px) {
+      .hs .loop__stage { padding: 14px 8px 84px; }
+      .hs__grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .hs__eyebrow, .hs__hint { display: none; }
+      .hs__now { display: block; margin: 0 4px; min-height: 3.6em; }
+      .hs__now b { display: block; font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: 16px; letter-spacing: -0.01em; }
+      .hs__now span { display: block; font: 500 13px/1.35 var(--f-ui); color: var(--ink-2); }
+      .hs__steps { display: flex; gap: 6px; margin: 10px 4px 0; }
+      .hs__steps li { flex: 1; }
+      .hs__steps button { display: block; padding: 7px 0; text-align: center; background: rgb(17 18 20 / .06); }
+      .hs__steps b, .hs__steps small { display: none; }
+      .hs__steps span { font-size: 13px; }
+      .hs figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .hs__steps small { transition: none; } }
+
+    /* ---- two-events: two tabs above one browser; a page load between them ---- */
+    .te { background: var(--soft); --vh: 1107; }
+    .te .loop__stage { display: grid; justify-items: center; gap: 16px; padding: 24px 32px 68px; }
+    .tg__win { width: min(960px, 100%); }
+
+    .tg__tabs { display: flex; justify-content: center; gap: 8px; }
+    .tg__tabs button {
+      position: relative; display: grid; gap: .1em; justify-items: start; min-width: 168px; padding: 10px 16px 11px; border: 0; border-radius: 12px;
+      background: none; cursor: pointer; text-align: left; color: rgb(17 18 20 / .4); transition: color .3s, background .3s, box-shadow .3s;
+    }
+    .tg__tabs button::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: .25; transition: background .3s, opacity .3s; }
+    .tg__tabs button:hover { color: rgb(17 18 20 / .66); }
+    .tg__tabs b { font-family: var(--f-display); font-weight: 700; font-stretch: var(--d-stretch); font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+    .tg__tabs small { font: 600 12px/1.3 var(--f-ui); color: inherit; opacity: .9; white-space: nowrap; }
+    .tg__tabs button[aria-pressed="true"] { color: var(--ink); }
+    .tg__tabs button[aria-pressed="true"]::before { background: var(--accent); opacity: 1; }
+    .tg__tabs button[aria-pressed="true"] small { color: var(--ink-3); }
+    .tg__tabs button.is-pressed { background: rgb(17 18 20 / .08); }
+    .tg__tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .te .bx__layer { overflow: hidden; }
+    .te .bx__layer img { display: block; width: 100%; height: auto; }
+    @container (max-width: 700px) {
+      .te .loop__stage { padding: 12px 8px 84px; gap: 10px; }
+      .tg__tabs button { min-width: 0; padding: 8px 10px 9px; }
+      .tg__tabs b { font-size: 15px; } .tg__tabs small { font-size: 11px; }
+      .te figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; }
+    }
+
+    /* ---- SI hub compare: the slide's two frames on one grid, current over future, split at --pos (starts at 50%) ---- */
+    .hc { background: var(--soft); }
+    .hc .loop__stage { display: grid; justify-items: center; padding: 24px 16px 64px; }
+    .hc__vp { position: relative; width: min(688px, 100%); aspect-ratio: 1032 / 932; overflow: hidden; cursor: ew-resize;
+      touch-action: pan-y; user-select: none; -webkit-user-select: none; --pos: 50%;
+      /* pass 4: the frame is the browser window itself (its top corners are the slide's own); a hairline and soft shadow
+         give the white page an edge on the white card */
+      border-radius: 10px 10px 4px 4px; box-shadow: 0 0 0 1px rgb(17 18 20 / .12), 0 24px 48px -28px rgb(17 18 20 / .45); }
+    .hc__vp img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+    .hc__a { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+    .hc__handle { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgb(17 18 20 / .3); pointer-events: none; }
+    .hc__knob {
+      position: absolute; z-index: 3; top: 50%; left: clamp(24px, var(--pos), calc(100% - 24px)); width: 44px; height: 44px; translate: -50% -50%;
+      display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); cursor: grab;
+      box-shadow: 0 2px 10px rgb(17 18 20 / .35); outline: none; transition: scale .12s;
+    }
+    .hc__knob svg { width: 22px; height: 22px; }
+    .hc__knob:focus-visible { box-shadow: 0 0 0 3px var(--accent), 0 2px 10px rgb(17 18 20 / .35); }
+    .hc.is-dragging .hc__knob { cursor: grabbing; scale: .94; }
+    .hc__tag { position: absolute; z-index: 2; bottom: 12px; padding: 4px 10px; border-radius: 999px; font: 600 12px/1.5 var(--f-ui); pointer-events: none; white-space: nowrap; }
+    .hc__tag:empty { display: none; }
+    .hc__tag--l { left: 12px; background: rgb(17 18 20 / .78); color: #fff; }
+    .hc__tag--r { right: 12px; background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgb(17 18 20 / .25); }
+    .hc__cursor { position: absolute; z-index: 4; width: 17px; opacity: 0; pointer-events: none; transform-origin: 0 0; transition: transform .1s; }
+    .hc__cursor svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .45)); }
+    @container (max-width: 640px) {
+      .hc .loop__stage { padding: 12px 8px 78px; }
+      .hc__tag { font-size: 11px; padding: 2px 8px; bottom: 8px; }
+      .hc__tag--l { left: 8px; } .hc__tag--r { right: 8px; }
+      .hc__knob { width: 34px; height: 34px; left: clamp(18px, var(--pos), calc(100% - 18px)); }
+      .hc figcaption { max-width: calc(100% - 120px); line-height: 1.35; border-radius: 12px; }
+    }
+
+    /* page: loop figures carry no "shot" class (see the script note), so the card look is given here */
+    .loop { position: relative; margin: 32px 0 0; border-radius: var(--radius); overflow: hidden; background: var(--soft); box-shadow: var(--shadow); }
+    .loop.is-paused *, .loop.is-offscreen * { animation-play-state: paused !important; }
+    .loop figcaption { position: absolute; left: 14px; bottom: 14px; padding: 5px 10px; border-radius: 999px; background: rgb(17 18 20 / .78); color: #fff; font-size: 12px; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    /* page: the pieces run wider than the text column (prototype size rule, 2026-11-24), up to 1440 px and 16 px from
+       the window edges, centred on the column. At 1440 x 900 the phone is about 337 x 750 and each Safari window 960 px
+       wide (the hub comps' 1.5x limit). The compare pair is held to 688 px by its source (1032 px), so its card is narrower. */
+    .case-stack .loop { --w: min(1440px, 100vw - 2 * var(--gutter)); width: var(--w); max-width: none; margin-inline: calc(50% - var(--w) / 2); overflow-anchor: none; }
+    .case-stack .loop.hc { --w: min(1040px, 100vw - 2 * var(--gutter)); }
+    .case-hero > .loop { margin-top: 8px; }
+    .case-hero .case-lede { text-wrap: balance; }
+    /* page: open facts wait for Alex. Visible on purpose; listed in BUILD.md and QUESTIONS.md. */
+    .ph { padding: 0 .3em; border-radius: 4px; background: #fff1a8; color: var(--ink); font-weight: 600; }
+    .case-outcome { margin: 20px auto 0; max-width: 680px; text-align: center; font-size: 15px; color: var(--ink-3); }
+    /* ==== loop component: the SI app onboarding prototype (motion pass 7, _intake/motion/sports-illustrated/pick-team/,
+       2026-11-30), page-scoped; belongs in ringer.css later with the other loop rules (see BUILD.md). Everything is
+       scoped under .pk (the piece's own .mt and .mt__rail are renamed), because the meter above shares the .cx__*
+       class names: these rules undo the meter's white screens, short hotspot layer, wide tap and centred label. ==== */
+    .pk { background: var(--soft); }
+    .pk .loop__stage { --ph: min(calc(var(--vh, 1vh) * 85), 62cqw); aspect-ratio: auto; display: flex; justify-content: center; align-items: center; gap: 6cqw; padding: 28px 2cqw 64px; }
+    .pk__rail { flex: 0 0 auto; width: min(26cqw, 340px); }
+    .pk .cx__vp { cursor: default; user-select: none; -webkit-user-select: none; }
+    .pk .cx__screen { background: transparent; will-change: auto; }
+    .pk .cx__body { position: absolute; inset: 0; will-change: transform; }
+    .pk .cx__screen img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; -webkit-user-drag: none; }
+    .pk .cx__screen.is-front { box-shadow: -10px 0 30px rgb(0 0 0 / .45); }
+    .pk .cx__tap { z-index: 7; width: 16%; background: radial-gradient(circle, rgb(128 128 128 / .5) 0 38%, rgb(128 128 128 / .18) 39% 100%); }
+    .pk .cx__cursor.is-finger { z-index: 8; }
+    .pk .cx__hots { inset: 0; will-change: auto; }
+    .pk.is-moving .cx__hot { pointer-events: none; }
+    .pk .cx__nav { justify-content: flex-start; margin-top: 1.6cqw; }
+    .pk .cx__label { min-width: 0; text-align: left; }
+    .pk .cx__steps { gap: .35cqw; }
+    .pk .cx__steps button { padding: .25cqw 0; font-size: max(15px, 1.75cqw); }
+    .pk .cx__desc { margin: 1.4cqw 0 0; min-height: 4.2em; font-size: max(13px, 1.05cqw); line-height: 1.4; color: var(--ink-2); }
+    .pk .cx__hint { margin: 1.6cqw 0 0; font-size: max(12px, 1.0cqw); }
+
+    /* iPhone X (2017; these comps are its 375 x 812 pt screen): true 70.9 x 143.6 mm body, 4.25 mm bezels all round,
+       stainless band, the notch (209 x 30 pt) over the status bar, mute switch and volume keys left, side button right */
+    .ipx { position: relative; flex: none; width: calc(var(--ph) * .4937); padding: calc(var(--ph) * .0296); border-radius: calc(var(--ph) * .0745);
+      background: #050506;
+      box-shadow: inset 0 0 0 calc(var(--ph) * .0016) #1c1d20, 0 0 0 calc(var(--ph) * .0028) #5d5f63, 0 0 0 calc(var(--ph) * .0042) #2a2b2e,
+        0 30px 60px -26px rgb(17 18 20 / .55); }
+    .ipx__screen { position: relative; aspect-ratio: 375 / 812; border-radius: calc(var(--ph) * .0453); overflow: hidden; background: #111;
+      isolation: isolate; container-type: inline-size; }
+    .ipx__notch { position: absolute; z-index: 6; left: 50%; top: 0; width: 55.73%; height: 3.69%; translate: -50% 0; background: #000;
+      border-radius: 0 0 5.3cqw 5.3cqw; pointer-events: none; }
+    .ipx__notch::before, .ipx__notch::after { content: ""; position: absolute; top: 0; width: 1.6cqw; height: 1.6cqw; }
+    .ipx__notch::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 1.6cqw, #000 calc(1.6cqw + .5px)); }
+    .ipx__notch::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 1.6cqw, #000 calc(1.6cqw + .5px)); }
+    .ipx__notch i { position: absolute; top: 34%; height: 1.3cqw; border-radius: 99px; }
+    .ipx__notch i:first-child { left: 50%; width: 13cqw; translate: -50% 0; background: #16171a; }
+    .ipx__notch i:last-child { left: 69%; width: 2.2cqw; height: 2.2cqw; top: 26%; background: radial-gradient(circle at 40% 40%, #2b3550, #0b0d14 60%); }
+    .ipx__key { position: absolute; width: calc(var(--ph) * .0042); background: linear-gradient(90deg, #3c3e42, #1d1e21); }
+    .ipx__key--mute { left: calc(var(--ph) * -.0062); top: 14.5%; height: 3.6%; border-radius: 3px 0 0 3px; }
+    .ipx__key--up { left: calc(var(--ph) * -.0062); top: 22.5%; height: 7%; border-radius: 3px 0 0 3px; }
+    .ipx__key--down { left: calc(var(--ph) * -.0062); top: 31.5%; height: 7%; border-radius: 3px 0 0 3px; }
+    .ipx__key--side { right: calc(var(--ph) * -.0062); top: 25%; height: 11%; border-radius: 0 3px 3px 0; background: linear-gradient(270deg, #3c3e42, #1d1e21); }
+
+    /* typed text in the two sign-up fields, picked tiles on the NFL grid, the keyboard layer, the still home indicator */
+    .pk__field { position: absolute; inset: 0; display: none; pointer-events: none; }
+    .pk__field.is-on { display: block; }
+    .pk__cover { position: absolute; background: rgb(6 6 6); }
+    .pk__val { position: absolute; margin-top: -.84em; font: 500 4.27cqw/1 Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif; color: #fff; white-space: nowrap; }
+    .pk__val.is-code { letter-spacing: .18em; }
+    .pk__caret { display: inline-block; width: .55cqw; height: 1.18em; margin-left: .06em; vertical-align: -.2em; border-radius: 1px; background: #fff; animation: pk-blink 1s steps(1) infinite; }
+    .pk__field.is-typing .pk__caret, .pk__field.is-still .pk__caret { animation: none; }
+    @keyframes pk-blink { 50% { opacity: 0; } }
+    .pk__sel { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+    .pk__sel[hidden] { display: none; }
+    .pk .cx__kb { position: absolute; inset: 0; z-index: 2; display: none; will-change: transform; }
+    .pk .cx__screen.has-kb .cx__kb { display: block; }
+    .pk__ind { position: absolute; inset: 0; z-index: 3; display: none; pointer-events: none; }
+    .pk__ind.is-on { display: block; }
+    .pk__ind img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; }
+
+    @container (max-width: 640px) {
+      .pk .loop__stage { --ph: min(calc(var(--vh, 1vh) * 85), 176cqw); flex-direction: column; gap: 7cqw; padding: 7cqw 3cqw 34cqw; }
+      .pk__rail { width: 86cqw; }
+      .pk .cx__eyebrow { margin-bottom: 2.4cqw; }
+      .pk .cx__steps { grid-template-columns: 1fr 1fr; column-gap: 4cqw; }
+      .pk .cx__steps button { font-size: 16px; }
+      .pk .cx__desc { min-height: 0; margin-top: 4cqw; font-size: 14px; }
+      .pk .cx__nav { justify-content: center; margin-top: 4cqw; }
+      .pk .cx__label { font-size: 14px; }
+      .pk .cx__hint { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <div class="bar__in">
+      <a class="logo" href="../../" aria-label="Alex Grinshpoon, home">Alex Grinshpoon</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../../#work">Work</a>
+        <a href="../../about.html">About</a>
+        <a href="../../cv/">CV</a>
+        <a class="nav__cta" href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+    <main id="main" class="case-stack">
+    <header class="case-hero case-hero--stacked case-hero--boxed">
+      <div class="case-hero__intro">
+        <h1 class="case-title">Sports Illustrated</h1>
+        <p class="case-lede">The subscription path inside the story, and hubs for big events.</p>
+        <p class="case-result"><a href="../../cv/#paradium">Across SI, Parade and TheStreet: new templates and content strategy grew organic and affiliate traffic 42% year over year and engagement 125%.</a></p>
+      </div>
+      <figure class="loop mt" data-cx>
+        <script type="application/json" data-cx-config>
+    {"img":"../../assets/img/","poster":2,"devices":[{"key":"ph","vw":428,"vh":948,"widths":[428],"sizes":"(max-width: 704px) 80vw, 40vh"}],
+     "steps": [
+      {"label":"Article","hold":1600,"out":{"mode":"sheet","d":700},"desc":"The story. Swipe to read on; the meter rises.","screens":{"ph":{"id":"si-meter-1-article-c3545b","h":948,"tap":{"x":236,"y":880,"swipe":150},"hots":[{"x":18,"y":772,"w":392,"h":172,"label":"Keep reading the story","to":1}]}}},
+      {"label":"Free-article count","hold":1600,"out":{"mode":"sheet","d":650},"desc":"A banner counts free reads. Sign up opens the next sheet.","screens":{"ph":{"id":"si-meter-2-banner-1ecb25","h":948,"sheet":{"top":697,"x0":14,"x1":414},"tap":{"x":214,"y":869},"hots":[{"x":34,"y":848,"w":360,"h":43,"label":"Sign up","to":2}]}}},
+      {"label":"Limit reached","hold":1700,"out":{"mode":"sheet","d":650},"desc":"Sheet over the story, email first.","screens":{"ph":{"id":"si-meter-3-limit-3928bc","h":948,"sheet":{"top":640,"x0":14,"x1":414},"tap":{"x":214,"y":869},"hots":[{"x":34,"y":848,"w":360,"h":43,"label":"Continue to payment","to":3}]}}},
+      {"label":"Choose plan","hold":1700,"out":{"mode":"sheet","d":600},"desc":"Two plans, step one of three.","screens":{"ph":{"id":"si-meter-4-plan-c342db","h":948,"sheet":{"top":478,"x0":0,"x1":428},"tap":{"x":214,"y":882},"hots":[{"x":20,"y":861,"w":388,"h":42,"label":"Continue to payment","to":4},{"x":178,"y":910,"w":72,"h":26,"label":"Cancel, back to the story","to":0,"mode":"dismiss"}]}}},
+      {"label":"Billing","hold":2100,"out":{"mode":"dismiss","d":520},"desc":"Card, summary, renewal terms. Cancel returns to the story.","screens":{"ph":{"id":"si-meter-5-billing-8f4336","h":948,"sheet":{"top":103,"x0":0,"x1":428},"tap":{"x":214,"y":922},"hots":[{"x":178,"y":910,"w":72,"h":26,"label":"Cancel, back to the story","to":0},{"x":20,"y":126,"w":145,"h":32,"label":"Choose Plan tab, back to the plans","to":3},{"x":336,"y":462,"w":64,"h":26,"label":"Change email, back to the plans","to":3},{"x":336,"y":519,"w":64,"h":26,"label":"Change plan, back to the plans","to":3}]}}}]}
+    </script>
+        <div class="loop__stage">
+          <div class="sp mt__phone">
+            <div class="sp__screen">
+              <div class="sp__status" aria-hidden="true"><span>12:41</span><i class="sp__hole"></i><svg viewBox="0 0 54 12"><path d="M2 10h2v1H2zM6 8h2v3H6zM10 6h2v5h-2zM14 3h2v8h-2z" fill="currentColor"/><path d="M24.5 4.2a7.5 7.5 0 0 1 9 0l-1.2 1.4a5.6 5.6 0 0 0-6.6 0zM26.6 6.7a4.3 4.3 0 0 1 4.8 0L29 10z" fill="currentColor"/><rect x="38.5" y="2.5" width="12" height="7" rx="1.6" fill="none" stroke="currentColor"/><rect x="40" y="4" width="7.5" height="4" rx=".6" fill="currentColor"/><rect x="51.2" y="4.6" width="1.3" height="2.8" rx=".5" fill="currentColor"/></svg></div>
+              <div class="dev-phone__vp cx__vp" data-vp="ph" role="img" aria-label="A Sports Illustrated story on a phone, moving through the metered subscription flow in five screens. A finger swipes up the story and a banner counts free premium articles. Sign up brings the limit sheet with an email field; Continue to payment opens Choose Plan, with two plans, then Billing. Cancel slides the sheet back to the story. Prices, the meter count and the comp test data show as designed.">
+                <div class="cx__layers"></div>
+                <span class="cx__tap" aria-hidden="true"></span>
+                <span class="cx__cursor is-finger" aria-hidden="true"></span>
+              </div>
+            </div>
+            <i class="sp__key sp__key--vol" aria-hidden="true"></i><i class="sp__key sp__key--pwr" aria-hidden="true"></i>
+          </div>
+          <nav class="mt__rail" aria-label="Show the step">
+            <p class="cx__eyebrow">SI · metered article</p>
+            <ol class="cx__steps" data-steps="rail"></ol>
+            <div class="cx__nav">
+              <button class="cx__btn" type="button" data-prev aria-label="Previous screen">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p class="cx__label" aria-hidden="true"><b>01/05</b><span></span></p>
+              <button class="cx__btn" type="button" data-next aria-label="Next screen">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p class="cx__hint">Tap a button on the phone, or pick a step.</p>
+          </nav>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>Comps · SI photos</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      <p class="case-metaline">The Arena Group (now Paradium AI) · VP, Product Design</p>
+    </header>
+
+    <section class="chapter wrap" aria-labelledby="c1">
+      <div class="chapter__head">
+        <h2 id="c1" class="chapter__title display">The hub, top to bottom</h2>
+        <p class="chapter__text">The whole tournament on one page.</p>
+      </div>
+      <figure class="loop hs" data-hs>
+        <script type="application/json" data-hs-config>{"W":1440,"H":3263,"V":790,"stops":[{"y":0,"name":"Event header and nav","line":"Custom event art, the event's own nav and a Follow button.","hold":0,"scroll":0},{"y":573,"name":"Live games","line":"A strip of scores and tip-offs under the top stories.","hold":1500,"scroll":650},{"y":963,"name":"Video up front","line":"A featured video carousel, high on the page.","hold":1500,"scroll":600},{"y":1527,"name":"Betting and analysis","line":"A collage of stories beside league, game or player data.","hold":1800,"scroll":700},{"y":2187,"name":"Across our network","line":"Stories from SI's network sites, in one, two or three columns.","hold":1500,"scroll":800},{"y":2473,"name":"Newsletter","line":"Sign-up at the end of the page; its placement to be tested higher up.","hold":1600,"scroll":450}],"hold0":1800,"up":1200,"out":500}</script>
+        <div class="loop__stage">
+          <p class="sr-only" id="hs-desc">The Sports Illustrated March Madness hub from the 2022 hub deck, one long desktop page in a Safari window, scrolled top to bottom: the SI header, a custom event banner, the event's own nav with a Follow button, top stories, a strip of live games, a Game Highlights video carousel, Betting &amp; Analysis, stories from across the network (The Spun, FanNation, Athlon Sports) and a newsletter sign-up. The deck’s ad banners show as designed.</p>
+          <div class="hs__grid">
+            <div class="hs__win dev-safari" role="group" aria-label="The March Madness hub, a scrolling prototype" aria-describedby="hs-desc">
+            <div class="sf__bar" aria-hidden="true">
+              <span class="sf__lights"><i></i><i></i><i></i></span>
+              <span class="sf__nav"><i><svg viewBox="0 0 16 16"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></i><i><svg viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></i></span>
+              <span class="sf__field"><svg viewBox="0 0 10 12"><path d="M2 5V3.6a3 3 0 0 1 6 0V5h.6c.5 0 .9.4.9.9v5.2c0 .5-.4.9-.9.9H1.4a.9.9 0 0 1-.9-.9V5.9c0-.5.4-.9.9-.9H2zm1.3 0h3.4V3.6a1.7 1.7 0 0 0-3.4 0V5z"/></svg>si.com<i class="sf__load"></i></span>
+              <span class="sf__tools"><svg viewBox="0 0 16 16"><path d="M8 1.5v9M5 4.3 8 1.5l3 2.8M5.5 7H3.5v7.5h9V7h-2"/></svg><svg viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11"/></svg><svg viewBox="0 0 16 16"><rect x="1.8" y="4.2" width="9.5" height="9.5" rx="1.6"/><path d="M4.8 2.2h7.4c1 0 1.8.8 1.8 1.8v7.4"/></svg></span>
+            </div>
+              <div class="bx__vp hs__vp">
+                <div class="bx__page">
+                  <img class="bx__poster" alt="" width="1440" height="1107" data-src="../../assets/img/si-hub-mm-fc1de8-poster.webp">
+                  <img class="bx__full" alt="" width="1440" height="3263" data-src="../../assets/img/si-hub-mm-fc1de8-1440.webp" data-srcset="../../assets/img/si-hub-mm-fc1de8-960.webp 960w, ../../assets/img/si-hub-mm-fc1de8-1440.webp 1440w" data-sizes="(max-width: 700px) 96vw, 960px">
+                  <div class="bx__hots"><button class="bx__hot" type="button" style="left:20.347%;top:5.578%;width:4.097%;height:1.165%" aria-label="NCAA Tournament nav: Home" data-act="top"></button><button class="bx__hot" type="button" style="left:24.722%;top:5.578%;width:10.417%;height:1.165%" aria-label="NCAA Tournament nav: Men's Tournament"></button><button class="bx__hot" type="button" style="left:35.486%;top:5.578%;width:12.014%;height:1.165%" aria-label="NCAA Tournament nav: Women's Tournament"></button><button class="bx__hot" type="button" style="left:47.847%;top:5.578%;width:5.556%;height:1.165%" aria-label="NCAA Tournament nav: Brackets"></button><button class="bx__hot" type="button" style="left:53.75%;top:5.578%;width:6.944%;height:1.165%" aria-label="NCAA Tournament nav: Live Games"></button><button class="bx__hot" type="button" style="left:60.972%;top:5.578%;width:4.444%;height:1.165%" aria-label="NCAA Tournament nav: Teams"></button><button class="bx__hot" type="button" style="left:65.694%;top:5.578%;width:5.764%;height:1.165%" aria-label="NCAA Tournament nav: Schedule"></button><button class="bx__hot" type="button" style="left:71.806%;top:5.578%;width:4.792%;height:1.165%" aria-label="NCAA Tournament nav: Betting"></button><button class="bx__hot" type="button" style="left:76.875%;top:5.578%;width:6.597%;height:1.165%" aria-label="NCAA Tournament nav: Fan Nation"></button><button class="bx__hot" type="button" style="left:88.264%;top:5.486%;width:6.736%;height:1.257%" aria-label="Follow NCAA Tournament"></button></div>
+                </div>
+                <span class="bx__press" aria-hidden="true"></span>
+                <span class="bx__sb" aria-hidden="true"><i></i></span>
+              </div>
+            </div>
+            <div class="hs__rail">
+              <p class="hs__eyebrow">The March Madness hub · 2022</p>
+              <p class="hs__now" aria-hidden="true"><b></b><span></span></p>
+              <ol class="hs__steps" aria-label="Modules on the page: pick one to scroll there">
+                <li><button type="button"><span>01</span><b>Event header and nav</b><small>Custom event art, the event's own nav and a Follow button.</small></button></li>
+                <li><button type="button"><span>02</span><b>Live games</b><small>A strip of scores and tip-offs under the top stories.</small></button></li>
+                <li><button type="button"><span>03</span><b>Video up front</b><small>A featured video carousel, high on the page.</small></button></li>
+                <li><button type="button"><span>04</span><b>Betting and analysis</b><small>A collage of stories beside league, game or player data.</small></button></li>
+                <li><button type="button"><span>05</span><b>Across our network</b><small>Stories from SI's network sites, in one, two or three columns.</small></button></li>
+                <li><button type="button"><span>06</span><b>Newsletter</b><small>Sign-up at the end, marked to test higher up.</small></button></li>
+              </ol>
+              <p class="hs__hint">Pick a step to scroll there, or click the page.</p>
+            </div>
+          </div>
+          <div class="bx__over" aria-hidden="true"><span class="bx__cursor"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#111214" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="bx__wheel"><svg viewBox="0 0 15 22"><rect x="1.5" y="1.5" width="12" height="19" rx="6"/><path d="M7.5 5.5v4M5 13.5l2.5 2.5 2.5-2.5"/></svg></span></span></div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>2022 comps · SI photos</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      <div class="chapter__head" style="margin-top:40px">
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c2">
+      <div class="chapter__head">
+        <h2 id="c2" class="chapter__title display">Current page, future hub</h2>
+        <p class="chapter__text">The page today, and the hub it becomes.</p>
+      </div>
+      <figure class="loop hc" data-hc>
+        <script type="application/json" data-hc-config>
+    {"img":"../../assets/img/","vw":1032,"vh":932,"a":{"id":"si-hub-current-75bc9b","name":"Current · no dev"},"b":{"id":"si-hub-future-f69210","name":"Future state · needs dev"}}
+    </script>
+        <div class="loop__stage">
+          <p class="sr-only" id="hc-desc">Two versions of the Sports Illustrated NCAA Tournament hub, split by a slider. Left, the current version that needs no dev or publishing support: the SI header, a tournament banner, a plain row of links, and one top story beside headlines. Right, the future state that needs dev: a slimmer event banner, the event's own nav with a Follow button, a live games strip, a four-story top grid and a video carousel. The deck’s ad banners show as designed.</p>
+          <div class="hc__vp" role="group" aria-label="The hub's current version and future state, split by a slider" aria-describedby="hc-desc">
+            <img class="hc__b" alt="" width="1032" height="932" data-poster="../../assets/img/si-hub-future-f69210-poster.webp" data-src="../../assets/img/si-hub-future-f69210-1032.webp">
+            <div class="hc__a"><img alt="" width="1032" height="932" data-poster="../../assets/img/si-hub-current-75bc9b-poster.webp" data-src="../../assets/img/si-hub-current-75bc9b-1032.webp"></div>
+            <span class="hc__handle" aria-hidden="true"></span>
+            <span class="hc__knob" role="slider" tabindex="0" aria-label="Compare the current version and the future state: share of the current version shown" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="hc__tag hc__tag--l" aria-hidden="true"></span>
+            <span class="hc__tag hc__tag--r" aria-hidden="true"></span>
+            <span class="hc__cursor" aria-hidden="true"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#111214" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg></span>
+          </div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>2022 comps · SI photos</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+      <div class="chapter__head" style="margin-top:40px">
+      </div>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c3">
+      <div class="chapter__head">
+        <h2 id="c3" class="chapter__title display">One framework, every big event</h2>
+        <p class="chapter__text">March Madness to the 2022 NFL Draft: header, nav and Follow stay put.</p>
+      </div>
+      <figure class="loop te" data-tg>
+        <script type="application/json" data-tg-config>{"mode":"load","start":1,"hold":[2000,2400],"move":700,"change":760,"out":600,"tabs":[{"say":"March Madness: the NCAA Tournament hub."},{"say":"NFL Draft 2022: the NFL Draft hub."}],"hintSay":"Click the page to switch events; the event nav and Follow are the comp's own controls."}</script>
+        <div class="loop__stage">
+          <p class="sr-only" id="te-desc">Two Sports Illustrated event hubs from the 2022 hub deck on one framework, in the same Safari window; tabs switch between them, and it opens on NFL Draft 2022. Both keep the red SI header, a custom event banner, an event nav with a Follow button and a large top story. March Madness adds a live games strip; the NFL Draft adds a headlines list and a Follow The Teams strip of team logos. The deck’s ad banners show as designed.</p>
+          <div class="tg__tabs" role="group" aria-label="Switch the event">
+            <button type="button" aria-pressed="false"><b>March Madness</b></button>
+            <button type="button" aria-pressed="true"><b>NFL Draft 2022</b></button>
+          </div>
+          <div class="tg__win dev-safari" role="group" aria-label="One hub framework, two events" aria-describedby="te-desc">
+            <div class="sf__bar" aria-hidden="true">
+              <span class="sf__lights"><i></i><i></i><i></i></span>
+              <span class="sf__nav"><i><svg viewBox="0 0 16 16"><path d="M10.5 2.5 5 8l5.5 5.5"/></svg></i><i><svg viewBox="0 0 16 16"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></i></span>
+              <span class="sf__field"><svg viewBox="0 0 10 12"><path d="M2 5V3.6a3 3 0 0 1 6 0V5h.6c.5 0 .9.4.9.9v5.2c0 .5-.4.9-.9.9H1.4a.9.9 0 0 1-.9-.9V5.9c0-.5.4-.9.9-.9H2zm1.3 0h3.4V3.6a1.7 1.7 0 0 0-3.4 0V5z"/></svg>si.com<i class="sf__load"></i></span>
+              <span class="sf__tools"><svg viewBox="0 0 16 16"><path d="M8 1.5v9M5 4.3 8 1.5l3 2.8M5.5 7H3.5v7.5h9V7h-2"/></svg><svg viewBox="0 0 16 16"><path d="M8 2.5v11M2.5 8h11"/></svg><svg viewBox="0 0 16 16"><rect x="1.8" y="4.2" width="9.5" height="9.5" rx="1.6"/><path d="M4.8 2.2h7.4c1 0 1.8.8 1.8 1.8v7.4"/></svg></span>
+            </div>
+            <div class="bx__vp">
+              <div class="bx__layer" data-layer="0">
+                <img alt="" width="1440" height="1107" data-poster="../../assets/img/si-hub-mm-fc1de8-poster.webp" data-src="../../assets/img/si-hub-mm-fc1de8-1440.webp" data-srcset="../../assets/img/si-hub-mm-fc1de8-960.webp 960w, ../../assets/img/si-hub-mm-fc1de8-1440.webp 1440w" data-sizes="(max-width: 700px) 96vw, 960px">
+                <div class="bx__hots"><button class="bx__hot" type="button" style="left:20.347%;top:16.441%;width:4.097%;height:3.433%" aria-label="NCAA Tournament nav: Home"></button><button class="bx__hot" type="button" style="left:24.722%;top:16.441%;width:10.417%;height:3.433%" aria-label="NCAA Tournament nav: Men's Tournament"></button><button class="bx__hot" type="button" style="left:35.486%;top:16.441%;width:12.014%;height:3.433%" aria-label="NCAA Tournament nav: Women's Tournament"></button><button class="bx__hot" type="button" style="left:47.847%;top:16.441%;width:5.556%;height:3.433%" aria-label="NCAA Tournament nav: Brackets"></button><button class="bx__hot" type="button" style="left:53.75%;top:16.441%;width:6.944%;height:3.433%" aria-label="NCAA Tournament nav: Live Games"></button><button class="bx__hot" type="button" style="left:60.972%;top:16.441%;width:4.444%;height:3.433%" aria-label="NCAA Tournament nav: Teams"></button><button class="bx__hot" type="button" style="left:65.694%;top:16.441%;width:5.764%;height:3.433%" aria-label="NCAA Tournament nav: Schedule"></button><button class="bx__hot" type="button" style="left:71.806%;top:16.441%;width:4.792%;height:3.433%" aria-label="NCAA Tournament nav: Betting"></button><button class="bx__hot" type="button" style="left:76.875%;top:16.441%;width:6.597%;height:3.433%" aria-label="NCAA Tournament nav: Fan Nation"></button><button class="bx__hot" type="button" style="left:88.264%;top:16.17%;width:6.736%;height:3.704%" aria-label="Follow NCAA Tournament"></button></div>
+              </div>
+              <div class="bx__layer is-on" data-layer="1">
+                <img alt="" width="1440" height="1221" data-poster="../../assets/img/si-hub-nfl-4e5574-poster.webp" data-src="../../assets/img/si-hub-nfl-4e5574-1440.webp" data-srcset="../../assets/img/si-hub-nfl-4e5574-960.webp 960w, ../../assets/img/si-hub-nfl-4e5574-1440.webp 1440w" data-sizes="(max-width: 700px) 96vw, 960px">
+                <div class="bx__hots"><button class="bx__hot" type="button" style="left:14.792%;top:16.441%;width:4.097%;height:3.433%" aria-label="NFL Draft nav: Home"></button><button class="bx__hot" type="button" style="left:19.236%;top:16.441%;width:5.764%;height:3.433%" aria-label="NFL Draft nav: Rankings"></button><button class="bx__hot" type="button" style="left:25.278%;top:16.441%;width:9.861%;height:3.433%" aria-label="NFL Draft nav: Scouting Reports"></button><button class="bx__hot" type="button" style="left:35.486%;top:16.441%;width:6.667%;height:3.433%" aria-label="NFL Draft nav: Mock Draft"></button><button class="bx__hot" type="button" style="left:42.431%;top:16.441%;width:8.958%;height:3.433%" aria-label="NFL Draft nav: Drafted Players"></button><button class="bx__hot" type="button" style="left:51.667%;top:16.441%;width:6.319%;height:3.433%" aria-label="NFL Draft nav: FanNation"></button><button class="bx__hot" type="button" style="left:86.181%;top:16.26%;width:6.667%;height:3.613%" aria-label="Follow NFL Draft"></button></div>
+              </div>
+              <span class="bx__press" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="bx__over" aria-hidden="true"><span class="bx__cursor"><svg viewBox="0 0 16 22"><path d="M1.5 1.5v16.2l4.3-4 2.9 6.6 2.9-1.3-2.9-6.4h5.8z" fill="#111214" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="bx__wheel"><svg viewBox="0 0 15 22"><rect x="1.5" y="1.5" width="12" height="19" rx="6"/><path d="M7.5 5.5v4M5 13.5l2.5 2.5 2.5-2.5"/></svg></span></span></div>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>2022 comps · SI photos</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <section class="chapter wrap" aria-labelledby="c4">
+      <div class="chapter__head">
+        <h2 id="c4" class="chapter__title display">The app starts with your teams</h2>
+        <p class="chapter__text">Pick your teams, and your feed starts.</p>
+      </div>
+      <figure class="loop pk" data-pk>
+        <script type="application/json" data-pk-config>
+{"img":"../../assets/img/","vw":375,"vh":812,"poster":6,"kb":520.5,"ind":{"from":6,"rect":[119.8,797.8,136.4,7.4]},
+ "holds":[1300,450,550,1200,950,950,1400,1600],
+ "screens":[
+  {"file":"si-pick-01-landing-b54858-844.webp","label":"Start","desc":"The SI app’s first screen: Sign up with Email, or Login.",
+   "hots":[{"id":"signup","x":60,"y":598,"w":246,"h":38,"label":"Sign up with Email","act":{"go":1,"mode":"sheet"}}]},
+  {"file":"si-pick-02-email-b2b1c0-844.webp","label":"Email","desc":"The sign-up card rises with the keyboard. Type an email, then Next.","kb":true,
+   "field":{"key":"e","text":"fan@example.com","x":63.6,"base":275.6,"cover":[61,259,46,21]},
+   "hots":[{"id":"email","x":60,"y":252,"w":256,"h":46,"label":"Email field","act":{"type":1}},
+           {"id":"next","x":246,"y":330,"w":70,"h":30,"label":"Next","act":{"go":2,"mode":"pushk"}},
+           {"id":"cancel","x":56,"y":330,"w":62,"h":30,"label":"Cancel","act":{"go":0,"mode":"sheet","rev":1,"reset":1}}]},
+  {"file":"si-pick-03-code-1434d0-844.webp","label":"Code","desc":"A code sent to that address confirms it. Type it, then Sign Up.","kb":true,
+   "field":{"key":"c","text":"481902","code":1,"x":63.6,"base":305.8,"cover":[61,289,44,21]},
+   "hots":[{"id":"code","x":60,"y":282,"w":186,"h":46,"label":"Code field","act":{"type":1}},
+           {"id":"signupBtn","x":224,"y":360,"w":90,"h":30,"label":"Sign Up","act":{"go":3,"mode":"sheet","rev":1}},
+           {"id":"change","x":56,"y":360,"w":110,"h":32,"label":"Change Email","act":{"go":1,"mode":"pushk","rev":1}}]},
+  {"file":"si-pick-04-pick-nfl-6e72a5-844.webp","label":"NFL teams","desc":"A logo grid, one league per tab. Tap a team to pick it.",
+   "tiles":{"from":6,"dy":14,"r":12,"rects":[[16,271.1,105.6,105.4],[134.2,271.1,105.8,105.4],[252,271.1,105.8,105.4]]},
+   "hots":[{"id":"nba","x":118,"y":193,"w":81,"h":40,"label":"NBA tab","act":{"go":4,"mode":"tab"}},
+           {"id":"mlb","x":217,"y":193,"w":110,"h":40,"label":"MLB tab","act":{"go":5,"mode":"tab"}},
+           {"id":"t0","x":16,"y":257,"w":106,"h":106,"label":"Buffalo Bills","act":{"sel":0}},
+           {"id":"t1","x":134,"y":257,"w":106,"h":106,"label":"Miami Dolphins","act":{"sel":1}},
+           {"id":"t2","x":252,"y":257,"w":106,"h":106,"label":"New York Jets","act":{"sel":2}}]},
+  {"file":"si-pick-05-pick-nba-954a4d-844.webp","label":"NBA teams","desc":"The NBA tab: the grid switches in place.",
+   "hots":[{"id":"nfl","x":16,"y":193,"w":84,"h":40,"label":"NFL tab","act":{"go":3,"mode":"tab"}},
+           {"id":"mlb","x":217,"y":193,"w":110,"h":40,"label":"MLB tab","act":{"go":5,"mode":"tab"}}]},
+  {"file":"si-pick-06-pick-mlb-cfc314-844.webp","label":"MLB teams","desc":"The MLB tab, the same way.",
+   "hots":[{"id":"nfl","x":16,"y":193,"w":84,"h":40,"label":"NFL tab","act":{"go":3,"mode":"tab"}},
+           {"id":"nba","x":118,"y":193,"w":81,"h":40,"label":"NBA tab","act":{"go":4,"mode":"tab"}}]},
+  {"file":"si-pick-07-my-teams-fefa9c-844.webp","label":"My Teams","desc":"Picks get a check. The header becomes My Teams, each pick a removable chip.",
+   "hots":[{"id":"done","x":296,"y":52,"w":70,"h":28,"label":"Done","act":{"go":7,"mode":"push"}},
+           {"id":"c0","x":11,"y":93,"w":99,"h":34,"label":"Remove Bills","act":{"unsel":0}},
+           {"id":"c1","x":122,"y":93,"w":125,"h":34,"label":"Remove Dolphins","act":{"unsel":1}},
+           {"id":"c2","x":259,"y":93,"w":100,"h":34,"label":"Remove Jets","act":{"unsel":2}},
+           {"id":"u0","x":16,"y":271,"w":106,"h":106,"label":"Unpick Buffalo Bills","act":{"unsel":0}},
+           {"id":"u1","x":134,"y":271,"w":106,"h":106,"label":"Unpick Miami Dolphins","act":{"unsel":1}},
+           {"id":"u2","x":252,"y":271,"w":106,"h":106,"label":"Unpick New York Jets","act":{"unsel":2}}]},
+  {"file":"si-pick-08-welcome-9f3188-844.webp","label":"Welcome","desc":"Welcome: the teams you follow, Add More Teams, and Start My Feed.",
+   "hots":[{"id":"add","x":24,"y":455,"w":156,"h":40,"label":"Add More Teams","act":{"go":6,"mode":"push","rev":1}},
+           {"id":"start","x":16,"y":714,"w":343,"h":56,"label":"Start My Feed","act":{"go":0,"mode":"fade","reset":1}}]}
+ ]}
+        </script>
+        <div class="loop__stage">
+          <div class="ipx">
+            <div class="ipx__screen cx__vp" data-vp role="group" aria-roledescription="prototype" aria-label="The Sports Illustrated app's sign-up and pick-your-teams flow on an iPhone, as a clickable prototype. Sign up with Email brings up a card and keyboard; an email, then a code, confirm the account. Pick Your Team shows league tabs for the NFL, NBA, MLB and NHL over a grid of team logos. Three taps pick three teams, each outlined with a check, and the header becomes My Teams with removable chips. Done leads to a Welcome screen that lists the followed teams, with Start My Feed. Logos belong to their leagues.">
+              <div class="cx__layers"></div>
+              <span class="ipx__notch" aria-hidden="true"><i></i><i></i></span>
+              <span class="cx__tap" aria-hidden="true"></span>
+              <span class="cx__cursor is-finger" aria-hidden="true"></span>
+            </div>
+            <i class="ipx__key ipx__key--mute" aria-hidden="true"></i><i class="ipx__key ipx__key--up" aria-hidden="true"></i><i class="ipx__key ipx__key--down" aria-hidden="true"></i><i class="ipx__key ipx__key--side" aria-hidden="true"></i>
+          </div>
+          <nav class="pk__rail" aria-label="Show a screen">
+            <p class="cx__eyebrow">SI app · onboarding</p>
+            <ol class="cx__steps" data-steps></ol>
+            <p class="cx__desc" data-desc></p>
+            <div class="cx__nav">
+              <button class="cx__btn" type="button" data-prev aria-label="Previous screen">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <p class="cx__label" aria-hidden="true"><b>01/08</b><span></span></p>
+              <button class="cx__btn" type="button" data-next aria-label="Next screen">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p class="cx__hint">Tap a control on the phone, or pick a step.</p>
+          </nav>
+          <p class="sr-only" aria-live="polite" data-live></p>
+        </div>
+        <figcaption>App comps · league logos · email masked</figcaption>
+        <button class="loop__toggle" type="button" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1"/><rect x="7" y="1.5" width="3" height="9" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5z"/></svg>
+          <span class="loop__label">Pause</span>
+        </button>
+      </figure>
+    </section>
+
+    <div class="wrap next-wrap end">
+      <a class="next-card lp-next" href="../pearson-plus/" style="--field:#1e1846;--on:#fff" data-on="light">
+        <figure class="lp lp--devices lp--screen" style="--field:#1e1846;--r:0.4618" data-lp="devices" data-n="6" data-single data-field="dark" aria-hidden="true"><div class="lp__stage"><div class="lp__fit"><div class="lp__view"><div class="lp__row"><div class="lp__dev" data-t="push"><img class="is-on" srcset="../../assets/img/card-pearson-plus-1-f922fb-420.webp 420w, ../../assets/img/card-pearson-plus-1-f922fb-600.webp 600w" src="../../assets/img/card-pearson-plus-1-f922fb-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" loading="lazy" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-2-4b8ae6-420.webp 420w, ../../assets/img/card-pearson-plus-2-4b8ae6-600.webp 600w" data-src="../../assets/img/card-pearson-plus-2-4b8ae6-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-3-0f9940-420.webp 420w, ../../assets/img/card-pearson-plus-3-0f9940-600.webp 600w" data-src="../../assets/img/card-pearson-plus-3-0f9940-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-4-3a4549-420.webp 420w, ../../assets/img/card-pearson-plus-4-3a4549-600.webp 600w" data-src="../../assets/img/card-pearson-plus-4-3a4549-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-5-d6e8bc-420.webp 420w, ../../assets/img/card-pearson-plus-5-d6e8bc-600.webp 600w" data-src="../../assets/img/card-pearson-plus-5-d6e8bc-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"><img data-srcset="../../assets/img/card-pearson-plus-6-7cc1d2-420.webp 420w, ../../assets/img/card-pearson-plus-6-7cc1d2-600.webp 600w" data-src="../../assets/img/card-pearson-plus-6-7cc1d2-420.webp" sizes="(min-width: 861px) 10vw, 25vw" alt="" width="420" height="909" decoding="async"></div></div></div></div></div></figure>
+        <span class="next-card__text"><span class="tag">Next project</span><span class="next-card__title">Pearson+</span></span>
+        <span class="next-card__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <section class="panel panel--contact" id="contact" aria-label="Contact">
+        <div>
+          <h2>Let’s talk.</h2>
+          <p>LinkedIn is the quickest way to reach me. The CV has the rest.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn" href="https://www.linkedin.com/in/alexgrinshpoon" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+          <a class="btn btn--ghost" href="../../cv/">View CV</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>© <span data-year>2026</span> Alex Grinshpoon</span>
+    <a href="#main">Back to top</a>
+  </footer>
+
+  <script>
+  /* loop component: the SI motion pieces' engines, page-scoped (belong in ringer.js later; see BUILD.md), without the
+     review aids that froze a frame (#t=) or showed the hotspots (#hint) from the URL. Four small vanilla components:
+     [data-cx] the meter prototype (meter-flow), [data-hs] the hub scroll-through (hub-scroll), [data-hc] the compare
+     slider (hub-compare, starts at 50%), [data-tg] the event tabs (two-events, opens on the NFL Draft). Each keeps its
+     Pause button, plays only in view, and shows a still under reduced motion. No figure has the "shot" class, so
+     ringer.js's lightbox never takes a prototype frame. */
+  // App loop engine, copied from the Pearson+ app pieces (_intake/motion/pearson-plus/app/, see its NOTES.md), with these
+  // additions for Newell: per-screen "img" prefix and "posterFile" (to reuse existing frames); "page" is a plain short
+  // cross-fade (a browser page load), not a fade with a rise; a device can "follow" another (while the device it follows
+  // is on screen it stays at the top of each page and changes page with a plain cross-fade, so only one thing moves at a
+  // time; when it is the only device shown it scrolls, taps and pushes on its own); and a small fig.cx API plus a
+  // "cx:off" event, so a page script can add controls (the theme switch on system-to-brand).
+  // Vanilla JS, no libraries. Each <figure data-cx> carries its own JSON config: devices (phone, web) and steps
+  // (one screen per device, scroll stops, tap points, transitions). One virtual clock drives a list of segments
+  // (hold, scroll, tap, transition) and rendering is a pure function of time, so autoplay, pause, play-only-in-view,
+  // manual stepping shares one code path.
+  // Pearson.com addition (2026-11-24, prototype rules): per-screen "hots" (buttons on the real controls, in page px);
+  // a hotspot click goes where the control goes, any other click pauses and flashes the hotspots without advancing.
+  // WayBetter additions (2026-11-24, prototype rules), marked WB: an "expand" transition (a note opened from a link in
+  // the page grows down from that line and pushes the rest of the page down; Back runs it in reverse, so Hide collapses
+  // it), set on the incoming screen as expand: { y, by } in page px; and a hotspot that jumps to a step that is not next
+  // or previous shows its click ripple before the change, as the autoplay does.
+  // SI additions (2026-11-24, pass 2, marked SI): a "sheet" mode (the incoming screen's bottom sheet, sp.sheet =
+  // { top, x0, x1 } in device px, slides up from below while the dimmed story behind it cross-fades in) and its reverse,
+  // "dismiss" (the outgoing sheet slides down and the story behind it un-dims: what Cancel does); a finger dot on touch
+  // devices (the .cx__cursor element styled as a dot glides in, presses, then the ripple); a "swipe" tap (tap.swipe, in
+  // device px: the finger drags up the story, the reading gesture that brings up the meter); and a hotspot "mode", so a
+  // jump that is not next or previous can use the transition the control really makes (Cancel dismisses the sheet).
+  // Loading: each screen shows a small first-frame poster (a crop of exactly what the frame shows first) until its full
+  // page has been decoded with img.decode(). The clock never enters a segment that needs an image that isn't decoded yet;
+  // it waits on the poster instead, so a frame is never blank.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {          // cubic-bezier, solved by bisection (plenty for 60 fps)
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1);               // scrolls and fades: same ease as the other loops
+    const ios = bez(.32, .72, 0, 1);                  // pushes: iOS-like ease-out
+    const TAP = 620, TAP_MANUAL = 380, TRANS = { push: 480, page: 240, fade: 500, expand: 520, sheet: 620, dismiss: 520 };
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).catch(() => {});
+
+    document.querySelectorAll("[data-cx]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-cx-config]").textContent);
+      const IMG = C.img, STEPS = C.steps, N = STEPS.length;
+      const DEVS = C.devices.map((d) => ({ ...d, vp: fig.querySelector(`[data-vp="${d.key}"]`) }));
+      const SP = (i, k) => STEPS[i].screens[DEVS[k].key];
+      const ent = (i, k) => SP(i, k).enter || 0;
+      const exitY = (i, k) => { const m = SP(i, k).moves; return m && m.length ? m[m.length - 1] : ent(i, k); };
+      const maxY = (i, k) => Math.max(0, SP(i, k).h - DEVS[k].vh);
+      // a follower mirrors the device it follows while that one is shown (visibility is read once the screens are built)
+      let vis = DEVS.map(() => true);
+      const following = (k) => { const f = DEVS[k].follow; return !!f && vis[DEVS.findIndex((d) => d.key === f)]; };
+      const lead = () => Math.max(0, DEVS.findIndex((_, k) => vis[k] && !following(k)));
+      const modeOf = (i, k) => { if (following(k)) return "fade"; const m = STEPS[i].out.mode; return typeof m === "string" ? m : m[DEVS[k].key]; };
+      const durOf = (i) => STEPS[i].out.d || TRANS[modeOf(i, lead())];
+
+      // ---------- build the screens ----------
+      const srcset = (d, sp) => (sp.widths || d.widths).map((w) => `${sp.img || IMG}${sp.id}-${w}.webp ${w}w`).join(", ");
+      const scr = STEPS.map((s, i) => DEVS.map((d, k) => {
+        const sp = SP(i, k), el = document.createElement("div"), pre = sp.img || IMG;
+        const page = `alt="" width="${d.vw}" height="${sp.h}" sizes="${d.sizes}" data-srcset="${srcset(d, sp)}" data-src="${pre}${sp.id}-${(sp.widths || d.widths)[0]}.webp"`;
+        el.className = "cx__screen";
+        el.innerHTML =
+          `<img class="cx__poster" alt="" width="${d.vw}" height="${d.vh}" data-src="${pre}${sp.posterFile || `${sp.id}-poster${sp.enter ? "-y" + sp.enter : ""}.webp`}">` +
+          `<img class="cx__page" ${page}>` +
+          (sp.sticky ? `<div class="cx__sticky" style="height:${(sp.sticky / d.vh * 100).toFixed(3)}%"><img ${page}></div>` : "") +
+          (sp.bar ? `<img class="cx__bar" alt="" width="${d.vw}" height="${sp.bar.h}" data-src="${IMG}${sp.bar.id}-${d.widths[0]}.webp">` : "") +
+          (sp.sheet ? `<div class="cx__sheet" style="clip-path:inset(${(sp.sheet.top / d.vh * 100).toFixed(3)}% ${((d.vw - sp.sheet.x1) / d.vw * 100).toFixed(3)}% 0 ${(sp.sheet.x0 / d.vw * 100).toFixed(3)}%)"><img ${page}></div>` : "") +   // SI
+          `<span class="cx__dim"></span>`;
+        // hotspots (Pearson.com addition): buttons on the comp's real controls, in page px, scrolling with the page
+        let hots = null;
+        if (sp.hots) {
+          hots = document.createElement("div");
+          hots.className = "cx__hots";
+          hots.style.height = `${(sp.h / d.vh * 100).toFixed(4)}%`;
+          sp.hots.forEach((h) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "cx__hot"; b.setAttribute("aria-label", h.label);
+            Object.assign(b.style, { left: `${(h.x / d.vw * 100).toFixed(4)}%`, top: `${(h.y / sp.h * 100).toFixed(4)}%`,
+              width: `${(h.w / d.vw * 100).toFixed(4)}%`, height: `${(h.h / sp.h * 100).toFixed(4)}%` });
+            b.addEventListener("click", (e) => { e.stopPropagation(); hotGo(i, k, h, e.detail === 0); });
+            hots.append(b);
+          });
+          el.append(hots);
+        }
+        d.vp.querySelector(".cx__layers").append(el);
+        return { el, page: el.querySelector(".cx__page"), dim: el.querySelector(".cx__dim"), hots, sheet: el.querySelector(".cx__sheet"),
+          first: [...el.querySelectorAll(".cx__poster, .cx__bar")], full: [...el.querySelectorAll(".cx__page, .cx__sticky img, .cx__sheet img")] };
+      }));
+      DEVS.forEach((d) => {
+        d.tap = d.vp.querySelector(".cx__tap");
+        d.cursor = d.vp.querySelector(".cx__cursor");
+      });
+
+      // ---------- steps UI: a rail (numbered list) or tabs (state buttons), plus optional Back/Next and a label ----------
+      const stepsBox = fig.querySelector("[data-steps]");
+      const stepBtns = STEPS.map((s, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        if (stepsBox.dataset.steps === "tabs") { b.innerHTML = `<b>${s.label}</b>${s.sub ? `<small>${s.sub}</small>` : ""}`; b.setAttribute("aria-pressed", "false"); }
+        else b.innerHTML = `<span>0${i + 1}</span>${s.label}`;
+        b.addEventListener("click", () => jump(i));   // tabs switch in place (a cross-fade, no cursor)
+        if (stepsBox.tagName === "OL") { const li = document.createElement("li"); li.append(b); stepsBox.append(li); } else stepsBox.append(b);
+        return b;
+      });
+      const labelNum = fig.querySelector(".cx__label b"), labelTxt = fig.querySelector(".cx__label span");
+      const live = fig.querySelector("[data-live]");
+      const btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- loading: poster (and tab bar) first, then the full page, both decoded before use ----------
+      // Per device, and only for devices that are displayed (narrow cards hide the browser, so its pages never load there).
+      vis = DEVS.map((d) => d.vp.getClientRects().length > 0);
+      const L = STEPS.map(() => DEVS.map(() => ({ p: null, f: null, pOk: false, fOk: false })));
+      const want = new Set();
+      function posterDev(i, k) {
+        const s = L[i][k];
+        if (!s.p) s.p = Promise.all(scr[i][k].first.map((im) => { im.src = im.dataset.src; return dec(im); }))
+          .then(() => { s.pOk = true; scr[i][k].el.classList.add("has-poster"); kick(); });
+        return s.p;
+      }
+      function fullDev(i, k) {
+        const s = L[i][k];
+        if (!s.f) s.f = posterDev(i, k).then(() => Promise.all(scr[i][k].full.map((im) => { im.srcset = im.dataset.srcset; im.src = im.dataset.src; return dec(im); })))
+          .then(() => { s.fOk = true; scr[i][k].el.classList.add("is-ready"); kick(); });
+        return s.f;
+      }
+      const poster = (i) => { i = (i + N) % N; return Promise.all(DEVS.map((_, k) => vis[k] && posterDev(i, k))); };
+      const ensure = (i) => { i = (i + N) % N; want.add(i); return Promise.all(DEVS.map((_, k) => vis[k] && fullDev(i, k))); };
+      const pOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].pOk);
+      const fOk = (i) => DEVS.every((_, k) => !vis[k] || L[i][k].fOk);
+      const ok = (i, still) => fOk(i) || (still && pOk(i));
+      // the current screen's full pages first; the next ones' posters alongside, their full pages after
+      const preload = (i) => { ensure(i).then(() => ensure(i + 1)); poster(i + 1); poster(i + 2); };
+      let rz = 0;
+      addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { vis = DEVS.map((d) => d.vp.getClientRects().length > 0); want.forEach((i) => ensure(i)); }, 200); });
+
+      // ---------- timeline ----------
+      const segs = [], stepStart = [];
+      let T = 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      STEPS.forEach((s, i) => {
+        stepStart[i] = T;
+        let y = DEVS.map((_, k) => ent(i, k));
+        add({ k: "hold", step: i, y, d: s.hold, still: true });
+        (s.moves || []).forEach((m, j) => {
+          const to = DEVS.map((_, k) => (SP(i, k).moves || [])[j] ?? y[k]);
+          add({ k: "scroll", step: i, y0: y, y1: to, d: m.d }); y = to;
+          add({ k: "hold", step: i, y, d: m.after });
+        });
+        const still = !(s.moves || []).length;
+        if (DEVS.some((_, k) => SP(i, k).tap)) add({ k: "tap", step: i, y, d: TAP, still });
+        add({ k: "trans", step: i, y, to: (i + 1) % N, d: durOf(i), still });
+      });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      // SI: sheet and dismiss changes show both full pages at once (no poster stage), so they wait for both to be decoded
+      const canRun = (g) => g.k === "trans" ? ok(g.step, g.still) && (/^(sheet|dismiss)$/.test(modeOf(g.step, lead())) ? fOk(g.to) && fOk(g.step) : pOk(g.to)) : ok(g.step, g.still);
+
+      // ---------- drawing ----------
+      const ys = DEVS.map(() => STEPS.map(() => 0));
+      const shown = DEVS.map(() => []);
+      function setScroll(k, i, y) {
+        ys[k][i] = y; const tr = `translateY(${(-y / SP(i, k).h * 100).toFixed(4)}%)`;
+        scr[i][k].page.style.transform = tr; if (scr[i][k].hots) scr[i][k].hots.style.transform = tr;
+      }
+      function reset(o) { o.el.style.transform = ""; o.el.style.opacity = ""; o.el.style.clipPath = ""; o.el.style.zIndex = ""; o.el.classList.remove("is-front"); o.dim.style.opacity = 0;
+        if (o.sheet) { o.el.classList.remove("is-sheet"); o.page.style.opacity = ""; o.page.style.clipPath = ""; o.sheet.style.transform = ""; o.hots && (o.hots.style.opacity = ""); } }   // SI
+      // device k: a is the screen in front, b the incoming one, p the eased progress
+      function draw(k, a, ya, b = null, yb = 0, mode = null, p = 0) {
+        const on = b == null ? [a] : [a, b];
+        shown[k].forEach((i) => { if (!on.includes(i)) { scr[i][k].el.classList.remove("is-on"); reset(scr[i][k]); fig.dispatchEvent(new CustomEvent("cx:off", { detail: { step: i, dev: DEVS[k].key } })); } });
+        on.forEach((i) => { scr[i][k].el.classList.add("is-on"); reset(scr[i][k]); });
+        shown[k] = on;
+        setScroll(k, a, ya);
+        if (b == null) return;
+        setScroll(k, b, yb);
+        const A = scr[a][k], B = scr[b][k];
+        // SI: a sheet rises from below over the story (sheet), or slides back down off it (dismiss, the reverse for Cancel)
+        const sheetOf = (S, i, q) => {
+          const s = SP(i, k).sheet, top = s.top / DEVS[k].vh * 100, l = s.x0 / DEVS[k].vw * 100, r = s.x1 / DEVS[k].vw * 100;
+          S.el.style.zIndex = 2; S.el.classList.add("is-sheet"); if (S.hots) S.hots.style.opacity = q >= 1 ? "" : 0;
+          S.page.style.opacity = clamp(q * 1.6);
+          S.page.style.clipPath = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${l}% ${top}%, ${r}% ${top}%, ${r}% 100%, ${l}% 100%, ${l}% ${top}%)`;
+          S.sheet.style.transform = `translateY(${((100 - top) * (1 - q)).toFixed(3)}%)`;
+          if (q >= 1) { S.el.classList.remove("is-sheet"); S.page.style.clipPath = ""; }
+        };
+        if (mode === "sheet" && SP(b, k).sheet) sheetOf(B, b, p);
+        else if (mode === "dismiss" && SP(a, k).sheet) { A.el.style.zIndex = 3; sheetOf(A, a, 1 - p); }
+        else if (mode === "push") {
+          A.el.style.transform = `translateX(${-28 * p}%)`; A.dim.style.opacity = .3 * p;
+          B.el.style.transform = `translateX(${100 * (1 - p)}%)`; B.el.style.zIndex = 2; B.el.classList.add("is-front");
+        } else if (mode === "expand") {                  // WB: the note grows down from its line and pushes the page below down
+          const e = SP(b, k).expand, vh = DEVS[k].vh, edge = e.y + e.by * p;
+          B.el.style.zIndex = 2; B.el.style.clipPath = `inset(0 0 ${(Math.max(0, vh - edge) / vh * 100).toFixed(3)}% 0)`;
+          A.el.style.transform = `translateY(${(e.by * p / vh * 100).toFixed(3)}%)`;
+          if (p >= 1) B.el.style.clipPath = "";
+        } else { B.el.style.opacity = p; B.el.style.zIndex = 2; }  // "page" and "fade": a plain cross-fade (page: short, like a page load)
+      }
+      const drawAll = (i, y) => DEVS.forEach((_, k) => draw(k, i, y[k]));
+      function drawTrans(a, ya, b, yb, p) {
+        DEVS.forEach((_, k) => { const m = modeOf(a, k); draw(k, a, ya[k], b, yb[k], m, m === "push" ? ios(p) : inOut(p)); });
+      }
+      const entries = (i) => DEVS.map((_, k) => ent(i, k)), exits = (i) => DEVS.map((_, k) => exitY(i, k));
+      const now = (i) => DEVS.map((_, k) => ys[k][i]);
+
+      // taps: a ripple where the "user" taps; on web a cursor glides in first
+      function ripple(k, x, y, p) {
+        const d = DEVS[k], el = d.tap;
+        if (p <= 0 || p >= 1) { el.style.opacity = 0; return; }
+        el.style.left = `${x / d.vw * 100}%`; el.style.top = `${y / d.vh * 100}%`;
+        el.style.opacity = p < .25 ? p / .25 : 1 - (p - .25) / .75;
+        el.style.transform = `scale(${.45 + .85 * Math.min(1, p / .7)})`;
+      }
+      function cursor(k, q, p, fade = 1) {
+        const d = DEVS[k], el = d.cursor; if (!el) return;
+        if (!q || fade <= 0) { el.style.opacity = 0; return; }
+        const g = inOut(clamp(p / .45)), x = q.x + d.vw * .07 * (1 - g), y = q.y + d.vh * .09 * (1 - g);
+        el.style.left = `${x / d.vw * 100}%`; el.style.top = `${y / d.vh * 100}%`;
+        el.style.opacity = Math.min(1, p / .15) * fade;
+        el.style.transform = p > .45 && p < .62 ? "scale(.86)" : "";
+      }
+      // SI: the finger lands on the story, drags up by dy (the reading gesture), and lifts
+      function swipe(k, q, dy, p) {
+        const d = DEVS[k], el = d.cursor; if (!el) return;
+        const m = inOut(clamp((p - .22) / .5)), y = q.y - dy * m;
+        el.style.left = `${q.x / d.vw * 100}%`; el.style.top = `${y / d.vh * 100}%`;
+        el.style.opacity = p < .15 ? p / .15 : p > .8 ? Math.max(0, 1 - (p - .8) / .2) : 1;
+        el.style.transform = p > .15 && p < .78 ? "scale(.86)" : "";
+      }
+      const hideTaps = () => DEVS.forEach((_, k) => { ripple(k, 0, 0, 0); cursor(k, null, 0); });
+      const tapPoint = (i, k) => { const t = SP(i, k).tap; if (!t || following(k)) return null; const y = t.fixed ? t.y : t.y - ys[k][i]; return y > 0 && y < DEVS[k].vh ? { x: t.x, y } : null; };
+
+      let cur = -1, near = false, pending = false, wantFocus = false;
+      function setStep(i, announce) {
+        if (i === cur) return;
+        cur = i;
+        if (labelNum) { labelNum.textContent = `0${i + 1}/0${N}`; labelTxt.textContent = STEPS[i].label; }
+        stepBtns.forEach((b, k) => {
+          if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(k === i));
+          else if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+        });
+        if (announce) live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`;
+        // keyboard: the pressed hotspot's screen is gone, so focus moves to the new screen's first hotspot
+        if (announce && wantFocus) { wantFocus = false; scr[i][lead()].el.querySelector(".cx__hot")?.focus({ preventScroll: true }); }
+        if (near) preload(i);
+      }
+
+      const F = (i, y) => y.map((v, k) => (following(k) ? ent(i, k) : v));   // followers stay at the top of each page
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d);
+        hideTaps();
+        if (g.k === "hold") drawAll(g.step, F(g.step, g.y));
+        else if (g.k === "scroll") { const e = inOut(p); drawAll(g.step, F(g.step, g.y0.map((v, k) => v + (g.y1[k] - v) * e))); }
+        else if (g.k === "tap") {
+          drawAll(g.step, F(g.step, g.y));
+          DEVS.forEach((_, k) => { const q = tapPoint(g.step, k), sw = SP(g.step, k).tap?.swipe;
+            if (q && sw) swipe(k, q, sw, p);                                                     // SI
+            else if (q) { cursor(k, q, p); ripple(k, q.x, q.y, (p - .45) / .55); } });
+        } else {
+          drawTrans(g.step, F(g.step, g.y), g.to, entries(g.to), p);
+          DEVS.forEach((_, k) => cursor(k, SP(g.step, k).tap?.swipe ? null : tapPoint(g.step, k), 1, 1 - p / .3));   // SI: a swipe has already lifted
+        }
+        setStep(g.k === "trans" && p >= .5 ? g.to : g.step, false);
+      }
+
+      // ---------- clock: autoplay, manual tweens, pause, in-view, decode gate ----------
+      let t = 0, auto = !reduce.matches, inView = false, tween = null, raf = 0, last = 0, dirty = false;
+      const running = () => inView && (tween || auto);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const p = Math.min(1, tween.e / tween.d); tween.fn(p);
+          if (p >= 1) { const done = tween.done; tween = null; done && done(); }
+        } else if (auto) {
+          const nt = (t + dt) % T, g = segAt(nt);
+          if (canRun(g)) t = nt;                       // otherwise wait on the poster until the images are decoded
+          else if (segAt(t) !== g && g.t0 > 0) t = Math.max(t, g.t0 - 1);
+          renderAt(t);
+        }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+      const same = (a, b) => a.every((v, k) => Math.abs(v - b[k]) < 1);
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) {                             // resume from where the visitor left the screen
+          const out = segs.find((g) => g.step === cur && (g.k === "tap" || g.k === "trans"));
+          t = same(now(cur), exits(cur)) && !same(exits(cur), entries(cur)) ? out.t0 : stepStart[cur];
+          dirty = false;
+        }
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      const syncReduce = () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); };
+      reduce.addEventListener?.("change", syncReduce);
+
+      function play(d, fn, done) {
+        if (reduce.matches) { fn(1); done && done(); return; }
+        tween = { e: 0, d, fn, done }; kick();
+      }
+      // manual: Next (or a tap on a screen) runs the same transition as the autoplay; Back runs it in reverse
+      function go(dir, at) {
+        if (tween || pending) return;
+        setAuto(false); dirty = true;
+        const from = cur, to = (cur + dir + N) % N, ya = now(from);
+        hideTaps(); pending = true;
+        Promise.all([ensure(to), ensure(from)]).then(() => {
+          pending = false;
+          if (dir > 0) {
+            const trans = () => play(durOf(from), (p) => drawTrans(from, ya, to, entries(to), p), () => { drawAll(to, entries(to)); setStep(to, true); });
+            if (at && !reduce.matches) play(TAP_MANUAL, (p) => ripple(at.k, at.x, at.y, p), () => { ripple(at.k, 0, 0, 0); trans(); });
+            else trans();
+          } else {
+            const yb = now(from);
+            const back = () => play(durOf(to), (p) => drawTrans(to, exits(to), from, yb, 1 - p), () => { drawAll(to, exits(to)); setStep(to, true); });
+            if (at && !reduce.matches) play(TAP_MANUAL, (p) => ripple(at.k, at.x, at.y, p), () => { ripple(at.k, 0, 0, 0); back(); });
+            else back();
+          }
+        });
+      }
+      function jump(i, at, mode = "fade") {   // SI: mode (a hotspot's own transition; default a cross-fade)
+        if (tween || pending) return;
+        if (i === cur) { setAuto(false); dirty = true; live.textContent = `${STEPS[i].label}, ${i + 1} of ${N}. ${STEPS[i].desc}`; return; }
+        setAuto(false); dirty = true;
+        const from = cur, ya = now(from);
+        hideTaps(); pending = true;
+        ensure(i).then(() => {
+          pending = false;
+          const fade = () => play(TRANS[mode], (p) => DEVS.forEach((_, k) => draw(k, from, ya[k], i, ent(i, k), mode, inOut(p))), () => { drawAll(i, entries(i)); setStep(i, true); });
+          if (at && !reduce.matches) play(TAP_MANUAL, (p) => ripple(at.k, at.x, at.y, p), () => { ripple(at.k, 0, 0, 0); fade(); });   // WB
+          else fade();
+        });
+      }
+      // hotspots: a click on a real control goes where that control goes (same transition as the autoplay);
+      // a click anywhere else takes over (pauses), does not advance, and briefly shows every hotspot, as in a Figma prototype
+      function hotGo(i, k, h, kb) {
+        if (i !== cur || tween || pending) return;
+        wantFocus = kb;
+        const at = { k, x: h.x + h.w / 2, y: h.y + h.h / 2 - ys[k][i] };
+        if (h.to === (cur + 1) % N) go(1, at);
+        else if (h.to === (cur - 1 + N) % N) go(-1, at);
+        else jump(h.to, at, h.mode);
+      }
+      let hintT = 0;
+      function hint(k) {
+        if (auto) { setAuto(false); dirty = true; }
+        const flash = () => { fig.classList.remove("is-hinting"); void fig.offsetWidth; fig.classList.add("is-hinting"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hinting"), 900); };
+        // if the screen's hotspots are scrolled out of view, scroll the page to the first one first, then flash
+        const hs = SP(cur, k).hots || [], y = ys[k][cur], vh = DEVS[k].vh;
+        if (hs.length && !hs.some((h) => h.y + h.h > y && h.y < y + vh) && fOk(cur) && !tween) {
+          const y1 = Math.max(0, Math.min(maxY(cur, k), hs[0].y + hs[0].h / 2 - vh / 2)), i = cur;
+          play(700, (p) => setScroll(k, i, y + (y1 - y) * inOut(p)), flash);
+        } else flash();
+      }
+      // for page scripts (the theme switch): jump to a step, pause, read the step, reach a screen, announce
+      fig.cx = {
+        jump, get step() { return cur; }, get reduced() { return reduce.matches; },
+        pause() { if (auto) setAuto(false); dirty = true; },
+        screen: (i, key) => scr[i][DEVS.findIndex((d) => d.key === key)].el,
+        say(msg) { live.textContent = msg; },
+      };
+      fig.querySelector("[data-next]")?.addEventListener("click", () => go(1));
+      fig.querySelector("[data-prev]")?.addEventListener("click", () => go(-1));
+
+      // tap a screen to go on; drag (mouse) or wheel to scroll a long screen once the visitor has taken over
+      DEVS.forEach((d, k) => {
+        const vp = d.vp;
+        let drag = null;
+        const toPx = (e) => { const r = vp.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * d.vw, y: (e.clientY - r.top) / r.height * d.vh, s: d.vh / r.height }; };
+        vp.addEventListener("pointerdown", (e) => { if (tween || e.button > 0) return; const q = toPx(e); drag = { id: e.pointerId, y: e.clientY, y0: ys[k][cur], q, moved: false }; });
+        vp.addEventListener("pointermove", (e) => {
+          if (!drag || e.pointerId !== drag.id) return;
+          const dy = e.clientY - drag.y;
+          if (!drag.moved && Math.abs(dy) > 6 && maxY(cur, k) > 0 && fOk(cur)) { drag.moved = true; try { vp.setPointerCapture(e.pointerId); } catch {} if (auto) { setAuto(false); dirty = true; } }
+          if (drag.moved) setScroll(k, cur, Math.max(0, Math.min(maxY(cur, k), drag.y0 - dy * drag.q.s)));
+        });
+        // a plain click: on a hotspot, its own click handler acts; anywhere else, flash the hotspots (no advance)
+        vp.addEventListener("pointerup", (e) => {
+          if (!drag || e.pointerId !== drag.id) return; const g = drag; drag = null;
+          if (g.moved) { suppress = true; setTimeout(() => { suppress = false; }, 0); return; }
+          if (!e.target.closest(".cx__hot")) hint(k);
+        });
+        let suppress = false;   // a drag that ends on a hotspot is a scroll, not a click
+        vp.addEventListener("click", (e) => { if (suppress) { e.stopPropagation(); e.preventDefault(); } }, true);
+        vp.addEventListener("pointercancel", () => { drag = null; });
+        // the wheel never hijacks page scroll during autoplay, and hands it back to the page at either end of the screen
+        vp.addEventListener("wheel", (e) => {
+          if (auto || tween || !fOk(cur)) return;
+          const max = maxY(cur, k); if (max <= 0) return;
+          const y = Math.max(0, Math.min(max, ys[k][cur] + e.deltaY * d.vh / vp.getBoundingClientRect().height));
+          if (y === ys[k][cur]) return;
+          e.preventDefault(); setScroll(k, cur, y);
+        }, { passive: false });
+      });
+
+      // ---------- start: posters load as the figure nears the viewport; the clock runs only while it is in view ----------
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; preload(cur); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; }
+      if (reduce.matches) { drawAll(C.poster, entries(C.poster)); setStep(C.poster, false); syncReduce(); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+
+  // SI pass 6: a scroll-through you can drive (hub-scroll). One tall page image under a fixed Safari toolbar. Autoplay
+  // is the demo: the cursor comes onto the page and wheel-scrolls it from module to module, holding at each; the step
+  // list beside the window follows the page; at the end it scrolls back up (the loop seam is that scroll). The visitor
+  // takes over by clicking a step (the page scrolls there), clicking the page, the comp's event nav or Follow (they
+  // flash as hotspots; Home scrolls to the top, the others have no comp to go to), or by wheel-scrolling the page once
+  // taken over. Plays only in view; Pause/Play; reduced motion: the top of the page, still, steps still scroll
+  // (instantly).
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const touch = matchMedia("(hover: none)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1), easeOut = bez(.2, .7, .2, 1), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const dec = (im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    document.querySelectorAll("[data-hs]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-hs-config]").textContent);
+      const stage = fig.querySelector(".loop__stage"), vp = fig.querySelector(".bx__vp"), page = fig.querySelector(".bx__page");
+      const poster = fig.querySelector(".bx__poster"), full = fig.querySelector(".bx__full");
+      const sb = fig.querySelector(".bx__sb"), thumb = sb.querySelector("i"), press = fig.querySelector(".bx__press");
+      const cur = fig.querySelector(".bx__cursor"), wheel = fig.querySelector(".bx__wheel"), wheelSvg = wheel.querySelector("svg");
+      const steps = [...fig.querySelectorAll(".hs__steps button")], hots = [...fig.querySelectorAll(".bx__hot")];
+      const nowB = fig.querySelector(".hs__now b"), nowS = fig.querySelector(".hs__now span");
+      const live = fig.querySelector("[data-live]"), btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+      const S = C.stops, maxY = C.H - C.V;
+
+      // ---------- load gate: the poster (the page top) paints first; scrolling waits for the full page ----------
+      let pOk = false, fOk = false, pr = null, fr = null;
+      const posters = () => pr || (pr = (poster.src = poster.dataset.src, dec(poster)).then(() => { pOk = true; kick(); }));
+      const fulls = () => fr || (fr = posters().then(() => { full.sizes = full.dataset.sizes; full.srcset = full.dataset.srcset; return dec(full); })
+        .then(() => { fOk = true; fig.classList.add("is-ready"); kick(); }));
+
+      // ---------- geometry ----------
+      let s = 1; // CSS px per page px
+      const measure = () => { s = vp.clientWidth / C.W; };
+      const narrow = () => touch.matches || fig.clientWidth <= 700;
+      let y = 0, step = -1;
+      function setY(v) {
+        y = clamp(v, 0, maxY);
+        page.style.transform = `translate3d(0, ${(-y * s).toFixed(2)}px, 0)`;
+        const tr = sb.clientHeight, th = Math.max(18, tr * C.V / C.H);
+        thumb.style.height = th + "px"; thumb.style.top = ((tr - th) * y / maxY).toFixed(2) + "px";
+      }
+      const stepFor = (v) => { if (v >= maxY - 6) return S.length - 1; let k = 0; S.forEach((o, i) => { if (o.y <= v + 40) k = i; }); return k; };
+      function setStep(i, say) {
+        if (i === step) return; step = i;
+        steps.forEach((b, j) => (j === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+        if (nowB) { nowB.textContent = `${i + 1}/${S.length} · ${S[i].name}`; nowS.textContent = S[i].line; }
+        if (say) live.textContent = `${S[i].name}, ${i + 1} of ${S.length}. ${S[i].line}`;
+      }
+      const sbShow = (o) => { sb.style.opacity = o; };
+
+      // ---------- the pointer (stage px) ----------
+      function place(fx, fy, o, scale = 1) {
+        const r = stage.getBoundingClientRect(), v = vp.getBoundingClientRect();
+        cur.style.transform = `translate(${(v.left - r.left + fx * v.width).toFixed(1)}px, ${(v.top - r.top + fy * v.height).toFixed(1)}px) scale(${scale})`;
+        cur.style.opacity = o;
+      }
+      const hideCursor = () => { cur.style.opacity = 0; wheel.style.opacity = 0; };
+
+      // ---------- timeline ----------
+      const segs = []; let T = 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      add({ k: "hold", y: 0, step: 0, d: C.hold0, enter: true });
+      for (let i = 1; i < S.length; i++) {
+        add({ k: "scroll", a: S[i - 1].y, b: S[i].y, from: i - 1, step: i, d: S[i].scroll });
+        add({ k: "hold", y: S[i].y, step: i, d: S[i].hold, after: true });
+      }
+      add({ k: "scroll", a: S[S.length - 1].y, b: 0, from: S.length - 1, step: 0, d: C.up, up: true });
+      add({ k: "hold", y: 0, step: 0, d: C.out, after: true, leave: true });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const canRun = (g) => (g.k === "hold" && g.enter ? pOk : fOk);
+      const REST = [.66, .58];
+
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), fing = narrow();
+        cur.classList.toggle("is-finger", fing);
+        if (g.k === "scroll") {
+          setY(lerp(g.a, g.b, inOut(p))); setStep(p < .5 ? g.from : g.step); sbShow(1);
+          if (fing) { // a finger swipes the page: lands, drags against the scroll, lifts; the page carries on
+            const dir = g.up ? -1 : 1, q = clamp(p / .55);
+            place(.5, dir > 0 ? lerp(.72, .34, easeOut(q)) : lerp(.3, .68, easeOut(q)), p < .08 ? p / .08 : p > .55 ? clamp(1 - (p - .55) / .15) : 1, p < .55 ? .9 : 1);
+            wheel.style.opacity = 0;
+          } else {
+            place(REST[0], REST[1], 1);
+            wheel.style.opacity = p < .1 ? p / .1 : p > .85 ? (1 - p) / .15 : 1;
+            wheelSvg.style.transform = `translateY(${(Math.sin(p * Math.PI * 8) * 1.6).toFixed(2)}px) rotate(${g.up ? 180 : 0}deg)`;
+          }
+        } else {
+          setY(g.y); setStep(g.step); wheel.style.opacity = 0;
+          sbShow(g.after ? clamp(1 - (t - g.t0 - 350) / 450) : 0);
+          if (fing) cur.style.opacity = 0;
+          else if (g.enter) { const q = clamp((p - .45) / .35); place(lerp(.92, REST[0], easeOut(q)), lerp(1.02, REST[1], easeOut(q)), q > 0 ? Math.min(1, q * 2) : 0); }
+          else if (g.leave) { const q = clamp(p / .8); place(lerp(REST[0], .92, inOut(q)), lerp(REST[1], 1.02, inOut(q)), 1 - q); }
+          else place(REST[0], REST[1], 1);
+        }
+      }
+
+      // ---------- clock ----------
+      let t = 0, auto = !reduce.matches, inView = false, raf = 0, last = 0, near = false, taken = false, anim = null;
+      const running = () => inView && (auto || anim);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (anim) { const p = clamp((performance.now() - anim.t0) / anim.d); anim.fn(p); if (p >= 1) { const a = anim; anim = null; a.done && a.done(); } }
+        else if (auto) { const nt = (t + dt) % T, g = segAt(nt); if (canRun(g)) t = nt; renderAt(t); }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+
+      // a scroll the visitor asked for: timed by distance, eased; instant under reduced motion
+      function goTo(to, done) {
+        to = clamp(to, 0, maxY);
+        const from = y, dist = Math.abs(to - from);
+        if (reduce.matches || dist < 1 || !fOk) { setY(to); setStep(stepFor(to), true); done && done(); return; }
+        const d = Math.min(1300, 420 + dist * .35);
+        anim = { t0: performance.now(), d: d + 500, done, fn: (p) => {
+          const q = clamp(p * (d + 500) / d);
+          setY(lerp(from, to, inOut(q))); sbShow(q < 1 ? 1 : clamp(1 - ((p * (d + 500)) - d) / 450));
+          if (q >= .5) setStep(stepFor(to), q >= 1 && !anim.said && (anim.said = true));
+        } };
+        kick();
+      }
+      function setAuto(on) {
+        auto = on; fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && taken) { // carry on from the step the page is at: scroll to its stop, then its hold
+          taken = false; const i = stepFor(y), hold = segs.find((g) => g.k === "hold" && g.step === i && !g.leave);
+          auto = false; goTo(S[i].y, () => { t = hold.t0 + 1; auto = true; kick(); });
+          fig.classList.remove("is-paused");
+        }
+        if (!on) hideCursor();
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      function take() { if (auto) setAuto(false); taken = true; hideCursor(); }
+
+      let hintT = 0;
+      function hint() { fig.classList.add("is-hint"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hint"), 900); }
+      function pressOn(el) {
+        const v = vp.getBoundingClientRect(), r = el.getBoundingClientRect();
+        Object.assign(press.style, { left: r.left - v.left + "px", top: r.top - v.top + "px", width: r.width + "px", height: r.height + "px" });
+        if (reduce.matches) return;
+        press.animate([{ opacity: .16 }, { opacity: 0 }], { duration: 260, easing: "ease-out" });
+      }
+
+      // ---------- visitor ----------
+      steps.forEach((b, i) => b.addEventListener("click", () => { take(); goTo(S[i].y); setStep(i, true); }));
+      hots.forEach((h) => {
+        h.addEventListener("click", (e) => {
+          e.stopPropagation(); take(); pressOn(h);
+          if (h.dataset.act === "top") { goTo(0); live.textContent = "Home: the top of the hub."; }
+          else { hint(); live.textContent = `${h.getAttribute("aria-label")}: not in the deck. Click the page to move through it.`; }
+        });
+        h.addEventListener("focus", () => { if (h.matches(":focus-visible") && y > 0) { take(); goTo(0); } });
+      });
+      vp.addEventListener("click", () => { take(); hint(); live.textContent = "Click a step, the event nav or Follow; scroll the page with the wheel."; });
+      vp.addEventListener("wheel", (e) => {
+        if (auto || anim) return;
+        const ny = clamp(y + e.deltaY / s, 0, maxY);
+        if (Math.abs(ny - y) < .5) return; // at an end: let the document scroll
+        e.preventDefault(); setY(ny); setStep(stepFor(ny)); sbShow(1);
+        clearTimeout(vp._sb); vp._sb = setTimeout(() => sbShow(0), 700);
+      }, { passive: false });
+
+      // ---------- view, size, start ----------
+      new ResizeObserver(() => { measure(); setY(y); if (!running() && auto) renderAt(t); }).observe(vp);
+      measure();
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; posters(); fulls(); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; posters(); fulls(); }
+
+      fig.hs = { get y() { return y; }, get step() { return step; }, get auto() { return auto; }, get seconds() { return T / 1000; } };
+      setStep(0);
+      if (reduce.matches) { posters(); fulls(); setY(0); setAuto(false); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+
+  // Compare slider, one pair (SI pass 3). Starts at 50%. Autoplay is the demo: the cursor takes the handle, drags it left,
+  // right and back to the middle, lets go and rests (the last frame is the first). The visitor takes over by dragging
+  // anywhere on the picture or by the handle's keys; Play goes on from the start. Plays only in view; reduced motion:
+  // still at 50%, no cursor, no Pause button.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1), clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
+
+    document.querySelectorAll("[data-hc]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-hc-config]").textContent);
+      const vp = fig.querySelector(".hc__vp"), knob = fig.querySelector(".hc__knob"), cursorEl = fig.querySelector(".hc__cursor");
+      const tagL = fig.querySelector(".hc__tag--l"), tagR = fig.querySelector(".hc__tag--r");
+      const live = fig.querySelector("[data-live]"), btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+      const ims = [...vp.querySelectorAll("img")];
+      let pOk = false, fOk = false, pr = null, fr = null;
+      const posters = () => pr || (pr = Promise.all(ims.map((im) => { im.src = im.dataset.poster; return dec(im); })).then(() => { pOk = true; kick(); }));
+      const fulls = () => fr || (fr = posters().then(() => Promise.all(ims.map((im) => { const n = new Image(); n.src = im.dataset.src; return dec(n).then(() => n); })))
+        .then((ns) => { ns.forEach((n, k) => { ims[k].src = n.src; }); fOk = true; kick(); }));
+
+      // ---------- timeline ----------
+      const segs = []; let T = 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      add({ k: "hold", a: 50, d: 1000 });
+      add({ k: "grab", a: 50, d: 160 });
+      add({ k: "drag", a: 50, b: 22, d: 950 });
+      add({ k: "hold", a: 22, d: 1200, held: true });
+      add({ k: "drag", a: 22, b: 78, d: 1250 });
+      add({ k: "hold", a: 78, d: 1200, held: true });
+      add({ k: "drag", a: 78, b: 50, d: 750 });
+      add({ k: "release", a: 50, d: 160 });
+      add({ k: "hold", a: 50, d: 1400 });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const canRun = (g) => (g.k === "hold" && !g.held ? pOk : fOk);
+
+      let pos = 50;
+      function setPos(v) {
+        pos = Math.max(0, Math.min(100, v));
+        vp.style.setProperty("--pos", pos.toFixed(2) + "%");
+        const r = Math.round(pos);
+        knob.setAttribute("aria-valuenow", r);
+        knob.setAttribute("aria-valuetext", `${C.a.name} ${r}%, ${C.b.name} ${100 - r}%`);
+        tagL.textContent = pos > 24 ? C.a.name : ""; tagR.textContent = pos < 76 ? C.b.name : "";
+      }
+      function cursorAt(on, grabbed) {
+        if (!on || reduce.matches) { cursorEl.style.opacity = 0; return; }
+        cursorEl.style.left = `${pos}%`; cursorEl.style.top = "calc(50% + 4px)";
+        cursorEl.style.opacity = 1; cursorEl.style.transform = grabbed ? "scale(.86)" : "";
+      }
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d);
+        setPos(g.k === "drag" ? g.a + (g.b - g.a) * inOut(p) : g.a);
+        const grabbed = g.k === "drag" || g.held || (g.k === "grab" && p > .4) || (g.k === "release" && p < .6);
+        fig.classList.toggle("is-dragging", grabbed);
+        // the cursor arrives at the handle during the first hold and leaves it during the last one
+        const vis = g === segs[0] ? p > .35 : g === segs[segs.length - 1] ? p < .5 : true;
+        cursorAt(vis, grabbed);
+      }
+
+      // ---------- clock ----------
+      let t = 0, auto = !reduce.matches, inView = false, raf = 0, last = 0, near = false;
+      const running = () => inView && auto;
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (auto) { const nt = (t + dt) % T, g = segAt(nt); if (canRun(g)) t = nt; renderAt(t); }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+      function setAuto(on) {
+        auto = on; fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) { t = 0; dirty = false; }
+        kick();
+      }
+      let dirty = false;
+      btn.addEventListener("click", () => setAuto(!auto));
+      function take() { if (auto) setAuto(false); dirty = true; cursorAt(false); fig.classList.remove("is-dragging"); }
+
+      const fromX = (x) => { const r = vp.getBoundingClientRect(); return (x - r.left) / r.width * 100; };
+      let drag = null;
+      vp.addEventListener("pointerdown", (e) => {
+        if (e.button > 0) return;
+        drag = e.pointerId; try { vp.setPointerCapture(e.pointerId); } catch {}
+        take(); fig.classList.add("is-dragging"); setPos(fromX(e.clientX)); knob.focus({ preventScroll: true });
+      });
+      vp.addEventListener("pointermove", (e) => { if (e.pointerId === drag) setPos(fromX(e.clientX)); });
+      const end = (e) => { if (e.pointerId === drag) { drag = null; fig.classList.remove("is-dragging"); live.textContent = knob.getAttribute("aria-valuetext"); } };
+      vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
+      knob.addEventListener("keydown", (e) => {
+        const step = e.shiftKey ? 20 : 5, map = { ArrowLeft: -step, ArrowDown: -step, ArrowRight: step, ArrowUp: step, PageDown: -20, PageUp: 20 };
+        let v = null;
+        if (e.key in map) v = pos + map[e.key]; else if (e.key === "Home") v = 0; else if (e.key === "End") v = 100;
+        if (v == null) return; e.preventDefault(); take(); setPos(v);
+      });
+      knob.addEventListener("focus", () => { if (knob.matches(":focus-visible")) take(); });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; fulls(); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; fulls(); }
+
+      fig.hc = { get pos() { return pos; }, get auto() { return auto; }, get seconds() { return T / 1000; } };
+      if (reduce.matches) { posters(); fulls(); setPos(50); setAuto(false); dirty = true; }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+
+  // SI pass 6: two states behind two tabs (two-events, hero-configs). Autoplay is the demo: the cursor (a finger dot on
+  // touch or narrow cards) goes to the other tab, presses it, and the content responds the way that control would:
+  // "load" = a page load in the browser (the address bar's progress line runs, then the new page cross-fades in under
+  // the same toolbar); "fade" = tabs switching in place (a short cross-fade). Then it clicks back (the loop seam).
+  // The visitor takes over by clicking a tab, the page, or a hotspot in the comp (the event nav and Follow flash: the
+  // deck has no page for them). Plays only in view; Pause/Play; reduced motion: the first tab, still, tabs still work
+  // (instantly).
+  // Pass 6b: config "start" (default 0) is the tab the piece opens and rests on (and the reduced-motion still); the
+  // demo clicks on from there and comes back to it. two-events starts on NFL Draft 2022 (tab 2 of 2).
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const touch = matchMedia("(hover: none)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1), easeOut = bez(.2, .7, .2, 1), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const dec = (im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
+    const lerp = (a, b, p) => a + (b - a) * p;
+
+    document.querySelectorAll("[data-tg]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-tg-config]").textContent);
+      const stage = fig.querySelector(".loop__stage"), area = fig.querySelector(C.area || ".bx__vp");
+      const tabs = [...fig.querySelectorAll(".tg__tabs button")], n = tabs.length;
+      const layers = (i) => [...fig.querySelectorAll(`[data-layer="${i}"]`)];
+      const ims = [...fig.querySelectorAll("img[data-poster]")];
+      const cur = fig.querySelector(".bx__cursor"), bar = fig.querySelector(".sf__load"), press = fig.querySelector(".bx__press");
+      const hots = [...fig.querySelectorAll(".bx__hot")];
+      const live = fig.querySelector("[data-live]"), btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+
+      // ---------- load gate ----------
+      let pOk = false, fOk = false, pr = null, fr = null;
+      const posters = () => pr || (pr = Promise.all(ims.map((im) => { im.src = im.dataset.poster; return dec(im); })).then(() => { pOk = true; kick(); }));
+      const fulls = () => fr || (fr = posters().then(() => Promise.all(ims.map((im) => {
+        const nI = new Image(); if (im.dataset.srcset) { nI.sizes = im.dataset.sizes; nI.srcset = im.dataset.srcset; } else nI.src = im.dataset.src;
+        return dec(nI).then(() => nI);
+      }))).then((ns) => { ns.forEach((nI, k) => { const im = ims[k]; if (im.dataset.srcset) { im.sizes = im.dataset.sizes; im.srcset = im.dataset.srcset; } else im.src = im.dataset.src; });
+        return Promise.all(ims.map(dec)); }).then(() => { fOk = true; fig.classList.add("is-ready"); kick(); }));
+
+      // ---------- state ----------
+      let on = -1;
+      function show(i, j = -1, q = 0) { // i is on; j (if any) fades in over it at q
+        for (let k = 0; k < n; k++) layers(k).forEach((el) => {
+          const o = k === j ? q : k === i ? 1 : 0;
+          el.style.opacity = o; el.style.visibility = o > 0 ? "visible" : "hidden"; el.style.zIndex = k === j ? 2 : 1;
+        });
+      }
+      function setTab(i, say) {
+        tabs.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+        fig.dataset.tab = i;
+        if (say && on !== i) live.textContent = C.tabs[i].say;
+        on = i;
+      }
+      const loadBar = (w, o) => { if (bar) { bar.style.width = w * 100 + "%"; bar.style.opacity = o; } };
+      // a change from i to j at progress p (0..1)
+      function change(i, j, p) {
+        if (C.mode === "load") {
+          loadBar(p < .45 ? .75 * easeOut(p / .45) : lerp(.75, 1, clamp((p - .45) / .35)), p < .85 ? 1 : clamp(1 - (p - .85) / .15));
+          show(i, j, inOut(clamp((p - .45) / .5)));
+        } else { loadBar(0, 0); show(i, j, inOut(p)); }
+      }
+
+      // ---------- the pointer ----------
+      const narrow = () => touch.matches || fig.clientWidth <= 700;
+      function pt(el) { const r = stage.getBoundingClientRect(), b = el.getBoundingClientRect(); return [b.left - r.left + b.width * .42, b.top - r.top + b.height * .55]; }
+      function rest() { const r = stage.getBoundingClientRect(), b = area.getBoundingClientRect(); return [b.left - r.left + b.width * .62, b.top - r.top + b.height * .55]; }
+      function off() { const r = stage.getBoundingClientRect(), b = area.getBoundingClientRect(); return [b.left - r.left + b.width * .9, b.top - r.top + b.height * 1.04]; }
+      function place([x, yy], o, sc = 1) { cur.style.transform = `translate(${x.toFixed(1)}px, ${yy.toFixed(1)}px) scale(${sc})`; cur.style.opacity = o; }
+      const mix = (a, b, p) => [lerp(a[0], b[0], p), lerp(a[1], b[1], p)];
+
+      // ---------- timeline ----------
+      const segs = []; let T = 0; const s0 = C.start || 0;
+      const add = (o) => { o.t0 = T; T += o.d; segs.push(o); };
+      add({ k: "hold", i: s0, d: C.hold[s0], enter: true });
+      for (let m = 0; m < n; m++) {
+        const i = (s0 + m) % n, j = (i + 1) % n;
+        add({ k: "move", i, j, d: C.move, first: m === 0 });
+        add({ k: "press", i, j, d: 240 });
+        add({ k: "change", i, j, d: C.change });
+        if (j !== s0) add({ k: "hold", i: j, d: C.hold[j] });
+      }
+      add({ k: "hold", i: s0, d: C.out, leave: true });
+      const segAt = (t) => segs.find((g) => t < g.t0 + g.d) || segs[segs.length - 1];
+      const canRun = (g) => (g.k === "hold" && g.enter ? pOk : fOk);
+
+      function renderAt(t) {
+        const g = segAt(t), p = clamp((t - g.t0) / g.d), fing = narrow();
+        cur.classList.toggle("is-finger", fing);
+        tabs.forEach((b) => b.classList.remove("is-pressed"));
+        if (g.k === "hold") {
+          setTab(g.i); show(g.i); loadBar(0, 0);
+          if (fing) place(pt(tabs[g.i]), g.enter ? 0 : g.leave ? 0 : clamp(1 - p / .25));
+          else if (g.enter) { const q = clamp((p - .5) / .4); place(mix(off(), rest(), easeOut(q)), Math.min(1, q * 2)); }
+          else if (g.leave) place(pt(tabs[g.i]), clamp(1 - p / .7));
+          else place(pt(tabs[g.i]), 1);
+        } else if (g.k === "move") {
+          setTab(g.i); show(g.i); loadBar(0, 0);
+          if (fing) place(pt(tabs[g.j]), clamp((p - .4) / .4), 1.15 - .15 * clamp((p - .4) / .6));
+          else place(mix(g.first ? rest() : pt(tabs[g.i]), pt(tabs[g.j]), inOut(p)), 1);
+        } else if (g.k === "press") {
+          setTab(g.i); show(g.i); loadBar(0, 0);
+          const down = p > .15 && p < .75; tabs[g.j].classList.toggle("is-pressed", down);
+          place(pt(tabs[g.j]), 1, down ? (fing ? .82 : .86) : 1);
+        } else {
+          setTab(g.j); change(g.i, g.j, p);
+          place(pt(tabs[g.j]), fing ? clamp(1 - p / .4) : 1);
+        }
+      }
+
+      // ---------- clock ----------
+      let t = 0, auto = !reduce.matches, inView = false, raf = 0, last = 0, near = false, taken = false, anim = null;
+      const running = () => inView && (auto || anim);
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (anim) { const p = clamp((performance.now() - anim.t0) / anim.d); anim.fn(p); if (p >= 1) anim = null; }
+        else if (auto) { const nt = (t + dt) % T, g = segAt(nt); if (canRun(g)) t = nt; renderAt(t); }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+      function goTab(j) {
+        const i = on; if (j === i && !anim) return;
+        setTab(j, true);
+        if (reduce.matches || !fOk) { show(j); loadBar(0, 0); return; }
+        anim = { t0: performance.now(), d: C.change, fn: (p) => { change(i, j, p); if (p >= 1) { show(j); loadBar(0, 0); } } };
+        kick();
+      }
+      function setAuto(v) {
+        auto = v; fig.classList.toggle("is-paused", !v);
+        btn.setAttribute("aria-pressed", String(!v)); btnLabel.textContent = v ? "Pause" : "Play";
+        if (v && taken) { taken = false; const g = segs.find((s) => s.k === "hold" && s.i === on && !s.leave); t = g.t0 + (g.enter ? g.d * .5 : 1); }
+        if (!v) cur.style.opacity = 0;
+        kick();
+      }
+      btn.addEventListener("click", () => setAuto(!auto));
+      function take() { if (auto) setAuto(false); taken = true; cur.style.opacity = 0; tabs.forEach((b) => b.classList.remove("is-pressed")); }
+      let hintT = 0;
+      function hint() { fig.classList.add("is-hint"); clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hint"), 900); }
+      function pressOn(el) {
+        if (!press || reduce.matches) return;
+        const v = press.parentElement.getBoundingClientRect(), r = el.getBoundingClientRect();
+        Object.assign(press.style, { left: r.left - v.left + "px", top: r.top - v.top + "px", width: r.width + "px", height: r.height + "px" });
+        press.animate([{ opacity: .16 }, { opacity: 0 }], { duration: 260, easing: "ease-out" });
+      }
+
+      tabs.forEach((b, j) => b.addEventListener("click", () => { take(); goTab(j); }));
+      hots.forEach((h) => h.addEventListener("click", (e) => {
+        e.stopPropagation(); take(); pressOn(h); hint();
+        live.textContent = `${h.getAttribute("aria-label")}: not in the deck. Click the page to switch events.`;
+      }));
+      area.addEventListener("click", () => { take(); hint(); live.textContent = C.hintSay; });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; fulls(); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; fulls(); }
+
+      fig.tg = { get tab() { return on; }, get auto() { return auto; }, get seconds() { return T / 1000; } };
+      setTab(s0); show(s0);
+      if (reduce.matches) { posters(); fulls(); setAuto(false); }
+      else { renderAt(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (T / 1000).toFixed(1);
+    });
+  })();
+  </script>
+  <script>
+  /* loop component: the SI app onboarding prototype ([data-pk], motion pass 7, _intake/motion/sports-illustrated/pick-team/),
+     page-scoped; belongs in ringer.js later (see BUILD.md). Its own closure and selector, so it shares no names with the
+     four engines above. Review aids (#t=, .at()) dropped. Change from the piece: the home indicator holds still during
+     the "room" beat (it used to slide and then show twice for about 0.15 s). */
+  // Prototype engine for a short app flow with in-screen state. Same look and controls as the meter (finger dot, tap
+  // ripple, numbered rail, Back / Next, hotspots that flash on a stray click, Pause, play only in view, reduced-motion
+  // still), built around "beats" because this flow has state inside a screen: text typed into a field, teams picked.
+  //   A beat is hold | tap (the finger glides in and presses a control) | ripple (a visitor's own click) | type | sel |
+  //   go (a screen change). Every beat knows the state before it, so drawing is a pure function of (beat, progress):
+  //   the autoplay (one long list, looping), Next / Back and the hotspots (short lists played once) share one renderer.
+  //   Screen changes match the control: "sheet" (the keyboard slides up from the bottom edge while the card fades in;
+  //   reversed it drops away, which is what Cancel and Sign Up do), "pushk" (a forward step inside the card: the card
+  //   pushes, the keyboard stays still), "tab" (in place: only the grid changes), "room" (the picks become chips: the
+  //   header cross-fades and everything below slides down 14 pt to make room), "push" / pop and "fade".
+  // Vanilla JS, no libraries.
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const bez = (x1, y1, x2, y2) => (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let lo = 0, hi = 1, t = x;
+      for (let k = 0; k < 20; k++) { t = (lo + hi) / 2; const bx = 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3; if (bx < x) lo = t; else hi = t; }
+      return 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    };
+    const inOut = bez(.65, 0, .35, 1), ios = bez(.32, .72, 0, 1);
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const dec = (im) => (im.decode ? im.decode() : Promise.resolve()).catch(() => {});
+    const TAP = 620, TAP_FROM = 520, RIPPLE = 380, TYPE = { e: 950, c: 650 };
+    const DUR = { fade: 560, tab: 300, sheet: 600, pushk: 460, push: 480, room: 560 };
+    const EASE = { fade: inOut, tab: inOut, sheet: inOut, pushk: ios, push: ios, room: inOut };
+
+    document.querySelectorAll("[data-pk]").forEach((fig) => {
+      const C = JSON.parse(fig.querySelector("script[data-pk-config]").textContent);
+      const VW = C.vw, VH = C.vh, S = C.screens, N = S.length;
+      const vp = fig.querySelector("[data-vp]"), layers = vp.querySelector(".cx__layers");
+      const tapEl = vp.querySelector(".cx__tap"), fingerEl = vp.querySelector(".cx__cursor");
+      const pc = (v, of) => `${(v / of * 100).toFixed(4)}%`;
+      const kbCut = `inset(0 0 ${pc(VH - C.kb, VH)} 0)`, kbOff = (VH - C.kb) / VH * 100;
+      const mk = (cls, html = "") => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; return d; };
+      const pageImg = (file) => `<img alt="" width="${VW}" height="${VH}" data-src="${C.img}${file}">`;
+
+      // ---------- build the screens ----------
+      const scr = S.map((s, i) => {
+        const el = mk("cx__screen"), body = mk("cx__body", pageImg(s.file));
+        const o = { el, body, dim: null, field: null, txt: null, tiles: null, kb: null, hots: null };
+        if (s.field) {
+          const f = s.field;
+          o.field = mk("pk__field", `<span class="pk__cover"></span><span class="pk__val${f.code ? " is-code" : ""}"><span></span><i class="pk__caret"></i></span>`);
+          Object.assign(o.field.firstChild.style, { left: pc(f.cover[0], VW), top: pc(f.cover[1], VH), width: pc(f.cover[2], VW), height: pc(f.cover[3], VH) });
+          Object.assign(o.field.children[1].style, { left: pc(f.x, VW), top: pc(f.base, VH) });
+          o.txt = o.field.children[1].firstChild;
+          body.append(o.field);
+        }
+        if (s.tiles) {   // the picked look of each tile, cut from the My Teams frame (where the grid sits 14 pt lower)
+          const T = s.tiles;
+          o.tiles = T.rects.map(([x, y, w, h]) => {
+            const t = mk("pk__sel", pageImg(S[T.from].file));
+            t.style.clipPath = `inset(${pc(y - .5, VH)} ${pc(VW - x - w - .5, VW)} ${pc(VH - y - h - .5, VH)} ${pc(x - .5, VW)} round ${(T.r / VW * 100).toFixed(3)}cqw)`;
+            t.style.transformOrigin = `${pc(x + w / 2, VW)} ${pc(y + h / 2, VH)}`;
+            t.hidden = true; body.append(t); return t;
+          });
+        }
+        o.dim = mk("cx__dim"); body.append(o.dim);
+        el.append(body);
+        if (s.kb) { o.kb = mk("cx__kb", pageImg(s.file)); o.kb.style.clipPath = `inset(${pc(C.kb, VH)} 0 0 0)`; el.append(o.kb); }
+        o.hots = mk("cx__hots");
+        s.hots.forEach((h) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "cx__hot"; b.setAttribute("aria-label", h.label);
+          Object.assign(b.style, { left: pc(h.x, VW), top: pc(h.y, VH), width: pc(h.w, VW), height: pc(h.h, VH) });
+          b.addEventListener("click", (e) => { e.stopPropagation(); hotGo(i, h, e.detail === 0); });
+          o.hots.append(b);
+        });
+        el.append(o.hots);
+        layers.append(el);
+        return o;
+      });
+      // the home indicator belongs to the phone, not the page: while the grid slides down to make room for the chips it
+      // would slide too, then show twice in the cross-fade. So during "room" a still copy (cut from My Teams) sits on top,
+      // and the sliding layer's mask has a hole where its own indicator is.
+      const ind = C.ind ? mk("pk__ind", pageImg(S[C.ind.from].file)) : null;
+      if (ind) {
+        const [x, y, w, h] = C.ind.rect;
+        ind.style.clipPath = `inset(${pc(y, VH)} ${pc(VW - x - w, VW)} ${pc(VH - y - h, VH)} ${pc(x, VW)} round ${(h / 2 / VW * 100).toFixed(3)}cqw)`;
+        layers.append(ind);
+      }
+      const hot = (i, id) => S[i].hots.find((h) => h.id === id);
+      const mid = (h) => ({ x: h.x + h.w / 2, y: h.y + h.h / 2 });
+
+      // ---------- state: screen, typed share of each field, picked tiles ----------
+      const entry = (i) => ({ s: i, e: i >= 2 ? 1 : 0, c: i >= 3 ? 1 : 0, sel: i >= 6 ? [1, 1, 1] : [0, 0, 0] });
+      const copy = (st) => ({ ...st, sel: [...st.sel] });
+      function after(st, g) {
+        const n = copy(st);
+        if (g.k === "type") n[g.f] = 1;
+        else if (g.k === "sel") n.sel[g.i] = g.v;
+        else if (g.k === "go") { n.s = g.to; if (g.reset) Object.assign(n, entry(0)); if (g.set != null) Object.assign(n, entry(g.set)); }
+        return n;
+      }
+      // a beat list from a state: fills in t0, the state before each beat, and the finger hand-offs between taps
+      function fold(beats, st) {
+        let t = 0;
+        beats.forEach((g, j) => {
+          g.t0 = t; t += g.d; g.before = st; st = after(st, g); g.after = st;
+          const prev = beats[j - 1];
+          if (prev && prev.k === "tap") { g.lift = prev.at; const nx = beats[j + 1]; if (g.k === "sel" && nx && nx.k === "tap") { g.keep = true; nx.from = prev.at; nx.d = TAP_FROM; } }
+        });
+        return { beats, T: t, end: st };
+      }
+      // the moves: what each control does, as beats, starting from a state
+      const B = {
+        hold: (d) => ({ k: "hold", d }),
+        tap: (i, id) => ({ k: "tap", at: mid(hot(i, id)), d: TAP }),
+        type: (st) => { const f = S[st.s].field.key; return { k: "type", f, d: TYPE[f] }; },
+        sel: (i, v) => ({ k: "sel", i, v, d: 230 }),
+        go: (to, mode, o = {}) => ({ k: "go", to, mode, rev: !!o.rev, reset: !!o.reset, set: o.set, d: DUR[mode] }),
+      };
+      function act(st, a) {   // a control's own action (no finger: the visitor's click is the cause)
+        if (a.go != null) return [B.go(a.go, a.mode, { rev: a.rev, reset: a.reset })];
+        if (a.type) return st[S[st.s].field.key] < 1 ? [B.type(st)] : [];
+        if (a.sel != null) {
+          const v = st.sel[a.sel] ? 0 : 1, out = [B.sel(a.sel, v)];
+          if (v && st.sel.every((x, k) => k === a.sel || x)) out.push(B.hold(260), B.go(6, "room"));
+          return out;
+        }
+        if (a.unsel != null) return [B.go(3, "room", { rev: 1 }), B.sel(a.unsel, 0)];
+        return [];
+      }
+      function next(st) {     // Next: the finger does what the autoplay does on this screen
+        const i = st.s, T = (id) => B.tap(i, id);
+        switch (i) {
+          case 0: return [T("signup"), B.go(1, "sheet")];
+          case 1: return [...(st.e < 1 ? [T("email"), B.type(st), B.hold(380)] : []), T("next"), B.go(2, "pushk")];
+          case 2: return [...(st.c < 1 ? [T("code"), B.type(st), B.hold(380)] : []), T("signupBtn"), B.go(3, "sheet", { rev: 1 })];
+          case 3: return [T("nba"), B.go(4, "tab")];
+          case 4: return [T("mlb"), B.go(5, "tab")];
+          case 5: {
+            const out = [T("nfl"), B.go(3, "tab"), B.hold(500)];
+            st.sel.forEach((v, k) => { if (!v) out.push(B.tap(3, "t" + k), B.sel(k, 1)); });
+            return [...out, B.hold(280), B.go(6, "room")];
+          }
+          case 6: return [T("done"), B.go(7, "push")];
+          default: return [T("start"), B.go(0, "fade", { reset: 1 })];
+        }
+      }
+      function back(st) {     // Back: the control that goes back, where the comp has one
+        const i = st.s, T = (id) => B.tap(i, id);
+        switch (i) {
+          case 1: return [T("cancel"), B.go(0, "sheet", { rev: 1, reset: 1 })];
+          case 2: return [T("change"), B.go(1, "pushk", { rev: 1 })];
+          case 3: return [B.go(2, "sheet")];
+          case 4: return [T("nfl"), B.go(3, "tab")];
+          case 5: return [T("nba"), B.go(4, "tab")];
+          case 6: return [B.go(3, "room", { rev: 1 }), B.hold(240), B.tap(3, "mlb"), B.go(5, "tab")];
+          case 7: return [T("add"), B.go(6, "push", { rev: 1 })];
+          default: return [B.go(7, "fade", { set: 7 })];
+        }
+      }
+
+      // ---------- the autoplay: a hold on each screen, then what Next does there; it ends where it starts ----------
+      const auto0 = [], stepStart = [];
+      { let st = entry(0);
+        for (let i = 0; i < N; i++) { const h = B.hold(C.holds[i]); const f = fold([h, ...next(st)], st); auto0.push(...f.beats); st = f.end; } }
+      const AUTO = fold(auto0, entry(0));
+      AUTO.beats.forEach((g) => { if (g.k === "hold" && stepStart[g.before.s] == null && g.d >= 400) stepStart[g.before.s] = g.t0; });
+      const segAt = (L, t) => L.beats.find((g) => t < g.t0 + g.d) || L.beats[L.beats.length - 1];
+
+      // ---------- drawing ----------
+      let shown = [];
+      function clear(o) {
+        o.el.style.cssText = ""; o.body.style.cssText = ""; o.dim.style.opacity = 0;
+        o.el.classList.remove("is-front", "has-kb"); o.hots.style.opacity = ""; if (o.kb) o.kb.style.transform = "";
+      }
+      function overlays(i, st) {
+        const o = scr[i], s = S[i];
+        if (o.field) {
+          const v = st[s.field.key], n = Math.round(clamp(v) * s.field.text.length);
+          o.field.classList.toggle("is-on", v > 0);
+          o.field.classList.toggle("is-typing", v > 0 && v < 1);
+          o.txt.textContent = s.field.text.slice(0, n);
+        }
+        if (o.tiles) o.tiles.forEach((t, k) => {
+          const v = st.sel[k]; t.hidden = v <= 0;
+          t.style.opacity = clamp(v * 1.4);
+          t.style.transform = `translateY(-${(S[i].tiles.dy / VH * 100).toFixed(4)}%) scale(${(.93 + .07 * inOut(v)).toFixed(4)})`;
+        });
+      }
+      function show(list) {
+        if (ind) ind.classList.remove("is-on");
+        shown.forEach((i) => { if (!list.includes(i)) { scr[i].el.classList.remove("is-on"); clear(scr[i]); } });
+        list.forEach((i) => { scr[i].el.classList.add("is-on"); clear(scr[i]); });
+        shown = list;
+      }
+      function drawRest(st) { show([st.s]); overlays(st.s, st); }
+      // a screen change from a to b at eased progress e (a reversed change draws the forward one backwards)
+      function drawMode(mode, a, b, e) {
+        const A = scr[a], Bo = scr[b];
+        if (mode === "sheet") {          // b's keyboard slides up from the bottom edge while its card fades in
+          Bo.el.style.zIndex = 2; Bo.el.classList.add("has-kb");
+          Bo.body.style.clipPath = kbCut; Bo.body.style.opacity = clamp(e * 1.6);
+          Bo.kb.style.transform = `translateY(${(kbOff * (1 - e)).toFixed(3)}%)`;
+          Bo.hots.style.opacity = e >= 1 ? "" : 0;
+        } else if (mode === "pushk") {   // the card pushes, the keyboard stays where it is
+          Bo.el.style.zIndex = 2; Bo.el.classList.add("has-kb");
+          A.body.style.clipPath = kbCut; Bo.body.style.clipPath = kbCut;
+          A.body.style.transform = `translateX(${(-28 * e).toFixed(3)}%)`; A.dim.style.opacity = .35 * e;
+          Bo.body.style.transform = `translateX(${(100 * (1 - e)).toFixed(3)}%)`;
+        } else if (mode === "push") {
+          A.el.style.transform = `translateX(${(-28 * e).toFixed(3)}%)`; A.dim.style.opacity = .35 * e;
+          Bo.el.style.transform = `translateX(${(100 * (1 - e)).toFixed(3)}%)`; Bo.el.style.zIndex = 2; Bo.el.classList.add("is-front");
+        } else if (mode === "room") {    // a = the grid, b = My Teams: below the header, a slides down to b's place
+          const dy = S[a].tiles.dy, sb = 44 / VH * 100, cut = 120 / VH * 100, top = 1 - clamp(e / .6), low = 1 - clamp((e - .72) / .28);
+          A.el.style.zIndex = 2;
+          A.el.style.transform = `translateY(${(dy * e / VH * 100).toFixed(4)}%)`;
+          const m = `linear-gradient(to bottom, transparent 0 ${sb}%, rgb(0 0 0 / ${top}) ${sb}% ${cut}%, rgb(0 0 0 / ${low}) ${cut}%)`;
+          if (ind) {             // cut the indicator out of the sliding layer; the still copy shows instead
+            const [x, y, w, h] = C.ind.rect;
+            Object.assign(A.el.style, { maskImage: `${m}, linear-gradient(#000 0 0)`, maskRepeat: "no-repeat",
+              maskSize: `100% 100%, ${pc(w, VW)} ${pc(h, VH)}`,
+              maskPosition: `0 0, ${(x / (VW - w) * 100).toFixed(4)}% ${(y / (VH - h) * 100).toFixed(4)}%`,
+              webkitMaskComposite: "source-out", maskComposite: "subtract, add" });
+            ind.classList.add("is-on");
+          } else { A.el.style.maskImage = m; A.el.style.webkitMaskImage = m; }
+        } else { Bo.el.style.opacity = e; Bo.el.style.zIndex = 2; }   // fade, tab: in place
+      }
+      function drawGo(g, p) {
+        const a = g.before.s, b = g.to, e = EASE[g.mode](p);
+        show([a, b]); overlays(a, g.before); overlays(b, g.after);
+        if (g.rev) drawMode(g.mode, b, a, 1 - e); else drawMode(g.mode, a, b, e);
+      }
+      // the finger: glides in (or over from the last tap), presses; the ripple spreads from the press
+      function ripple(q, p) {
+        if (!q || p <= 0 || p >= 1) { tapEl.style.opacity = 0; return; }
+        tapEl.style.left = pc(q.x, VW); tapEl.style.top = pc(q.y, VH);
+        tapEl.style.opacity = p < .25 ? p / .25 : 1 - (p - .25) / .75;
+        tapEl.style.transform = `scale(${.45 + .85 * Math.min(1, p / .7)})`;
+      }
+      function finger(q, op, x = q && q.x, y = q && q.y, pressed = false) {
+        if (!q || op <= 0) { fingerEl.style.opacity = 0; return; }
+        fingerEl.style.left = pc(x, VW); fingerEl.style.top = pc(y, VH); fingerEl.style.opacity = op;
+        fingerEl.style.transform = pressed ? "scale(.86)" : "";
+      }
+      function drawBeat(g, p) {
+        ripple(null); finger(null);
+        if (g.k === "go") drawGo(g, p);
+        else if (g.k === "type") { const st = copy(g.before); st[g.f] = Math.max(.001, p); drawRest(st); }
+        else if (g.k === "sel") { const st = copy(g.before); st.sel[g.i] = g.before.sel[g.i] + (g.v - g.before.sel[g.i]) * p; drawRest(st); }
+        else drawRest(g.before);
+        if (g.k === "tap") {
+          const q = g.at, s = g.from || { x: q.x + VW * .07, y: q.y + VH * .09 }, m = inOut(clamp(p / .45));
+          finger(q, g.from ? 1 : Math.min(1, p / .15), s.x + (q.x - s.x) * m, s.y + (q.y - s.y) * m, p > .45 && p < .62);
+          ripple(q, (p - .45) / .55);
+        } else if (g.k === "ripple") ripple(g.at, p);
+        else if (g.lift) finger(g.lift, g.keep ? 1 : 1 - (p * g.d) / 200);
+      }
+      const stepOf = (g, p) => (g.k === "go" && p >= .5 ? g.after.s : g.before.s);
+
+      // ---------- rail, label, live region ----------
+      const stepsBox = fig.querySelector("[data-steps]"), descEl = fig.querySelector("[data-desc]");
+      const stepBtns = S.map((s, i) => {
+        const li = document.createElement("li"), b = document.createElement("button");
+        b.type = "button"; b.innerHTML = `<span>0${i + 1}</span>${s.label}`;
+        b.addEventListener("click", () => jump(i));
+        li.append(b); stepsBox.append(li); return b;
+      });
+      const labelNum = fig.querySelector(".cx__label b"), labelTxt = fig.querySelector(".cx__label span");
+      const live = fig.querySelector("[data-live]"), btn = fig.querySelector(".loop__toggle"), btnLabel = btn.querySelector(".loop__label");
+      let cur = -1, wantFocus = false;
+      const say = (i) => { live.textContent = `${S[i].label}, ${i + 1} of ${N}. ${S[i].desc}`; };
+      function setStep(i, announce) {
+        if (i !== cur) {
+          cur = i;
+          labelNum.textContent = `0${i + 1}/0${N}`; labelTxt.textContent = S[i].label; descEl.textContent = S[i].desc;
+          stepBtns.forEach((b, k) => (k === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
+        }
+        if (announce) say(i);
+        if (announce && wantFocus) { wantFocus = false; scr[i].el.querySelector(".cx__hot")?.focus({ preventScroll: true }); }
+      }
+
+      // ---------- loading: every frame decoded before the clock runs (about 470 KB in all) ----------
+      let ready = false, loading = null;
+      const loadAll = () => loading || (loading = Promise.all([...vp.querySelectorAll("img[data-src]")].map((im) => { im.src = im.dataset.src; return dec(im); }))
+        .then(() => { ready = true; kick(); }));
+
+      // ---------- clock: autoplay, manual moves, pause, in view ----------
+      let t = 0, auto = !reduce.matches, inView = false, raf = 0, last = 0, dirty = false, tween = null;
+      let st = entry(0);
+      const running = () => inView && (tween || auto);
+      function renderAuto(time) {
+        const g = segAt(AUTO, time), p = clamp((time - g.t0) / g.d);
+        drawBeat(g, p); setStep(stepOf(g, p), false);
+        st = p < .5 ? g.before : g.after;
+      }
+      function frame(ts) {
+        raf = 0;
+        const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+        if (tween) {
+          tween.e += dt; const time = Math.min(tween.L.T, tween.e), g = segAt(tween.L, time), p = clamp((time - g.t0) / g.d);
+          drawBeat(g, p); setStep(stepOf(g, p), false);
+          if (tween.e >= tween.L.T) finish();
+        } else if (auto && ready) { t = (t + dt) % AUTO.T; renderAuto(t); }
+        if (running()) raf = requestAnimationFrame(frame); else last = 0;
+      }
+      const kick = () => { if (!raf && running()) { last = 0; raf = requestAnimationFrame(frame); } };
+      function setAuto(on) {
+        auto = on;
+        fig.classList.toggle("is-paused", !on);
+        btn.setAttribute("aria-pressed", String(!on)); btnLabel.textContent = on ? "Pause" : "Play";
+        if (on && dirty) { t = stepStart[st.s] ?? 0; dirty = false; }   // go on from the start of the screen the visitor left
+        kick();
+      }
+      btn.addEventListener("click", () => { if (tween) finish(); setAuto(!auto); });
+      reduce.addEventListener?.("change", () => { btn.hidden = reduce.matches; if (reduce.matches) setAuto(false); });
+
+      // the visitor takes over: stop the autoplay at the nearest resting state
+      function take() {
+        if (auto) setAuto(false);
+        dirty = true; drawRest(st); ripple(null); finger(null); setStep(st.s, false);
+      }
+      function play(beats) {
+        const L = fold(beats, st);
+        if (!L.beats.length) return;
+        if (reduce.matches) { st = L.end; drawRest(st); ripple(null); finger(null); setStep(st.s, true); return; }
+        tween = { L, e: 0 }; fig.classList.add("is-moving"); kick();
+      }
+      function finish() {
+        const L = tween.L; tween = null; fig.classList.remove("is-moving");
+        st = L.end; drawRest(st); ripple(null); finger(null); setStep(st.s, true);
+      }
+      // during a long beat (05 MLB to 07 My Teams is about 3.5 s) Next jumps to the beat's end state, Back cancels it
+      // back to the state it started from (st is only updated when a beat finishes) (build fix, 2026-11-30)
+      function cancel() {
+        tween = null; fig.classList.remove("is-moving");
+        drawRest(st); ripple(null); finger(null); setStep(st.s, true);
+      }
+      fig.querySelector("[data-next]").addEventListener("click", () => { if (tween) { finish(); return; } take(); play(next(st)); });
+      fig.querySelector("[data-prev]").addEventListener("click", () => { if (tween) { cancel(); return; } take(); play(back(st)); });
+      function jump(i) {   // a step on the rail: that screen as it first looks, by a cross-fade
+        if (tween) return;
+        take();
+        if (i === st.s) { say(i); return; }
+        play([{ ...B.go(i, "fade", { set: i }), d: 320 }]);
+      }
+      function hotGo(i, h, kb) {
+        if (tween) return;
+        take();
+        if (i !== st.s) return;
+        wantFocus = kb;
+        const beats = act(st, h.act);
+        play(reduce.matches ? beats : [{ k: "ripple", at: mid(h), d: RIPPLE }, ...beats]);
+      }
+      // a click anywhere but a control: take over (no advance) and briefly show every control on the screen
+      let hintT = 0;
+      vp.addEventListener("click", (e) => {
+        if (e.target.closest(".cx__hot")) return;
+        if (!tween) take();
+        fig.classList.remove("is-hinting"); void fig.offsetWidth; fig.classList.add("is-hinting");
+        clearTimeout(hintT); hintT = setTimeout(() => fig.classList.remove("is-hinting"), 900);
+      });
+
+      // ---------- start: frames load as the figure nears the viewport; the clock runs only while it is in view ----------
+      let near = false;
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(([e]) => {
+          if (e.isIntersecting && !near) { near = true; loadAll(); }
+          inView = e.intersectionRatio >= .25; fig.classList.toggle("is-offscreen", !inView); kick();
+        }, { threshold: [0, .25], rootMargin: "300px 0px" }).observe(fig);
+      } else { inView = near = true; loadAll(); }
+
+      if (reduce.matches) { st = entry(C.poster); drawRest(st); setStep(st.s, false); setAuto(false); dirty = true; loadAll(); fig.querySelectorAll(".pk__field").forEach((f) => f.classList.add("is-still")); }
+      else { renderAuto(0); setAuto(true); }
+      btn.hidden = reduce.matches;
+      fig.dataset.loopSeconds = (AUTO.T / 1000).toFixed(1);
+    });
+  })();
+  </script>
+</body>
+</html>
